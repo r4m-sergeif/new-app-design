@@ -503,6 +503,20 @@
   }
   const splitLayers = v => { const out = []; let d = 0, cur = ''; for (const ch of v) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && !d) { out.push(cur.trim()); cur = ''; } else cur += ch; } if (cur.trim()) out.push(cur.trim()); return out; };
   const normTokDef = t => normFor('shadow', t.def);
+  /* A shadow that equals a shadow token as resolved for this element (themes set the tokens on .r4m-next, not on :root)
+   * is that token: a card stays --shadow-card instead of being guessed from its shape. */
+  const _shNorm = new Map();
+  function shadowTokenOf(s, v) {
+    for (const t of TOK) {
+      if (t.kind !== 'shadow') continue;
+      const raw = s.getPropertyValue(t.name).trim();
+      if (!raw || raw === 'none') continue;
+      let n = _shNorm.get(raw);
+      if (n === undefined) { n = normFor('shadow', raw); _shNorm.set(raw, n); }
+      if (n === v) return t.name;
+    }
+    return null;
+  }
   function snapShadow(v) {
     if (!v || v === 'none') return null;
     if (TOK.filter(t => t.kind === 'shadow').some(t => normTokDef(t) === v)) return null;   // already a token value
@@ -534,7 +548,7 @@
       if (!el.hasAttribute('data-tf-bg') && s.backgroundImage === 'none') o.bg = s.backgroundColor;
       const bc = [s.borderTopColor, s.borderRightColor, s.borderBottomColor, s.borderLeftColor];
       if (!el.hasAttribute('data-tf-bd') && parseFloat(s.borderTopWidth) > 0 && s.borderTopStyle !== 'none' && bc.every(x => x === bc[0])) o.bd = bc[0];
-      if (!el.hasAttribute('data-tf-sh') && s.boxShadow !== 'none') o.sh = s.boxShadow;
+      if (!el.hasAttribute('data-tf-sh') && s.boxShadow !== 'none') { o.sh = s.boxShadow; o.shTok = shadowTokenOf(s, o.sh); }
       return o;
     });
     let newCombo = false;
@@ -556,7 +570,7 @@
         if (r.token) { el.setAttribute('data-tf-' + k, r.token); if (!CUSE[k].has(r.token)) { CUSE[k].add(r.token); newCombo = true; } const key = v + ' → ' + r.token; REPORT[k][key] = (REPORT[k][key] || 0) + 1; }
         else if (r.left) REPORT.left[k + ' ' + r.left] = (REPORT.left[k + ' ' + r.left] || 0) + 1;
       });
-      if (o.sh) { const tk = snapShadow(o.sh); if (tk && TOKMAP[tk]) { el.setAttribute('data-tf-sh', tk); if (!CUSE.sh.has(tk)) { CUSE.sh.add(tk); newCombo = true; } const key = o.sh.slice(0, 70) + ' → ' + tk; REPORT.sh[key] = (REPORT.sh[key] || 0) + 1; } }
+      if (o.sh) { const tk = o.shTok || snapShadow(o.sh); if (tk && TOKMAP[tk]) { el.setAttribute('data-tf-sh', tk); if (!CUSE.sh.has(tk)) { CUSE.sh.add(tk); newCombo = true; } const key = o.sh.slice(0, 70) + ' → ' + tk; REPORT.sh[key] = (REPORT.sh[key] || 0) + 1; } }
       if (o.t) { const id = snapText(o.t); if (byId(id)) el.setAttribute('data-tf-ts', id); }
       if (o.r && o.r.every(r => /^[\d.]+px$/.test(r))) {
         const px = o.r.map(parseFloat), half = Math.min(o.w, o.h) / 2;

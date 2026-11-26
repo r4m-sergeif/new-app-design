@@ -41,9 +41,12 @@ html .mv__row.mv__row { gap: 8px; }
  * Same component, so the same on Route Settings (e-settings) and the date / time pickers over it (e-date, e-time). */
 html .settings__body.settings__body > .group:nth-child(4) { margin-top: -16px; }
 
-/* Hint under "Split into Multiple Routes": starts under the start of the label and ends at the end of the switch
- * (the row's inner edge: 1px border + 16px padding = 17px). Same component: New Route Settings, Route Settings, date / time pickers. */
-html .settings__body.settings__body > .group:nth-child(4) > .group__footer { padding-left: 17px; padding-right: 17px; }
+/* Description under a group (every screen): the text starts under the start of the row's text and ends under the end of the
+ * row's right element (value, switch, chevron). Row inner edge: 1px border + 16px padding = 17px on both sides; a row that starts
+ * with an icon has its text at 17 + 30px icon + 12px gap = 59px. Fixes: Route Details ("Driven distance merges..." now runs from
+ * under "Distance" to under "4.1 mi"), Split into Multiple Routes, Order Prices, Notes, Map Clustering and the other settings groups. */
+html .group.group > .group__footer { padding-left: 17px; padding-right: 17px; }
+html .group.group:has(> .group__card > .row:first-child > .row__icon) > .group__footer { padding-left: 59px; }
 
 /* Destination Detail: the sheet's scroll area cut the last group ("Service Time") under the footer buttons.
  * Nothing is clipped now: the map is 38px shorter (196 -> 158), the sheet grows by the same amount and holds all of its
@@ -99,6 +102,10 @@ html .cells__cell.cells__cell:not(.cells__cell--completed):not(.cells__cell--fai
 html .r4m-next .assets__body.assets__body > .search + .assets__groups { margin-top: 32px; }
 html .r4m-next .assets__body.assets__body > .assets__groups { gap: 16px; }
 html .assets__group.assets__group > .section { align-items: center; margin-bottom: 4px; }
+/* The counter pill is 22px tall but its text has the 16px Overline line, so the digit sat at the top of the pill, 3px above the
+ * label's baseline. The line is centred in the pill (flex, not line-height: Typeface owns the Overline line-height), which puts
+ * the digit on the label's baseline: label and counter share the Overline style. */
+html .assets__group.assets__group > .section > .section__count { display: flex; align-items: center; justify-content: center; }
 
 /* One pinned footer everywhere. These footers were a gradient fade (transparent at the top), so the scrolling list showed
  * through behind the buttons. They now match the footer of the Destinations list: surface fill, 1px line on top, 14 / 20 / 34 padding.
@@ -123,3 +130,55 @@ html .summary__footer.summary__footer {
  * Fixes: t-info-visit. */
 html .tl__row.tl__row, html .tl__legend.tl__legend { grid-template-columns: minmax(0, 1fr) 92px 96px; }
 html .tl__plan.tl__plan, html .tl__now.tl__now { white-space: nowrap; }
+
+/* One shadow for groups and cards: everything that used --shadow-float (button groups and zoom stacks on the map, chips,
+ * banners, speed signs, round buttons, the address bar, suggestions) now uses --shadow-card, the shadow of the list groups.
+ * Float at the current preset strength was much heavier than the cards beside it.
+ * Not changed: the horizontal card deck on Next Destination (2/2) and the Destination Card screen (its cards already use
+ * --shadow-card, and the green Navigate button there keeps --shadow-float). */
+html .icon-btn--float.icon-btn--float,
+html .bar__card.bar__card,
+html .tools__stack.tools__stack,
+html .tool--solo.tool--solo,
+html .addr.addr[data-v-230c37e1],
+html .no__top.no__top,
+html .detail__shoot.detail__shoot,
+html .banner.banner[data-v-e65ca1d5],
+html .banner.banner[data-v-50775bb8],
+html .nv__sign.nv__sign,
+html .nv__now.nv__now,
+html .nav__eta-chip.nav__eta-chip,
+html .nx-group.nx-group,
+html .nx-speed__now.nx-speed__now,
+html .nav__speed.nav__speed,
+html .limit__sign.limit__sign,
+html .limit__now.limit__now,
+html .ro__chip.ro__chip,
+html .rp__chip.rp__chip,
+html .lc__zoom.lc__zoom,
+html .lc__search.lc__search,
+html .lc__suggest.lc__suggest,
+html .lc__hint.lc__hint,
+html .mo-pill.mo-pill,
+html .close.close[data-v-eb3d97c8],
+html .rnd.rnd[data-v-56428ccb],
+html .rnd.rnd[data-v-50775bb8],
+html .map__adjust.map__adjust { box-shadow: var(--shadow-card); }
+html .panel__now.panel__now { box-shadow: 0 0 0 1px var(--c-line), var(--shadow-card); }
+/* Arrival (hero): the customer card had its own hard-coded shadow, which Typeface read as Float. It is a card. */
+html .arrival--hero.arrival--hero .customer[data-v-e8ad6e82] { box-shadow: var(--shadow-card); }
+
+/* Scan Asset (assets-scan and the other scanner screens): the glass buttons and title at the top were lost on a bright camera
+ * picture. A short dark gradient from the top edge sits under the status bar and the header (0-98px) and fades out at 150px,
+ * well above the scanner frame (from 178px), so the frame and the label inside it are not darkened. */
+html .scanner.scanner > .camera::after {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 150px; pointer-events: none;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 50%) 0%, rgb(0 0 0 / 38%) 45%, rgb(0 0 0 / 16%) 75%, rgb(0 0 0 / 0%) 100%);
+}
+
+/* My Routes (empty): the three steps card (At Destination / Set the start time / Plan the route) had no dividers between the
+ * steps. Full-width 1px dividers, edge to edge of the card (rule 9). The 16px card padding and 16px gap become 8px + 8px around
+ * each divider, so the steps keep their place and the card keeps its height (+2px of lines). Fixes: my-routes-empty. */
+html .steps.steps[data-v-855bc986] { padding: 8px 0; gap: 0; }
+html .steps.steps[data-v-855bc986] > .steps__item { padding: 8px var(--sp-card); }
+html .steps.steps[data-v-855bc986] > .steps__item + .steps__item { border-top: 1px solid var(--c-line); }
