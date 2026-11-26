@@ -245,7 +245,8 @@
     const colors = {}; C_KEYS.concat(['--c-control', '--c-on-control']).forEach(n => { colors[n] = getHex(n); });
     const weights = {}; S.styles.forEach(s => { if (s.id in P_GRP) weights[s.id] = s.value.weight; });
     const t = TH();
-    return { id: uid(), name, mode: curMode(), colors, weights, radii: P_RN.map(n => parseFloat(tokVal(TOKMAP[n]))), ts: t.ts, th: { shOn: t.shOn, shK: t.shK, shB: t.shB, glOn: t.glOn, glK: t.glK, glB: t.glB, pc: t.pc, pz: t.pz, pnum: t.pnum, pout: t.pout, psh: t.psh, hls: t.hls, pstk: t.pstk, pw: t.pw, ptx: t.ptx }, ls: (() => { const m = {}; S.styles.forEach(s => { if (s.id in P_GRP) m[s.id] = s.value.ls; }); return m; })() };
+    const ic = ICS();
+    return { id: uid(), name, mode: curMode(), iconSet: { set: ic.set, weight: ic.weight }, colors, weights, radii: P_RN.map(n => parseFloat(tokVal(TOKMAP[n]))), ts: t.ts, th: { shOn: t.shOn, shK: t.shK, shB: t.shB, glOn: t.glOn, glK: t.glK, glB: t.glB, pc: t.pc, pz: t.pz, pnum: t.pnum, pout: t.pout, psh: t.psh, hls: t.hls, pstk: t.pstk, pw: t.pw, ptx: t.ptx }, ls: (() => { const m = {}; S.styles.forEach(s => { if (s.id in P_GRP) m[s.id] = s.value.ls; }); return m; })() };
   }
   function savePreset() {
     const inp = $('[data-pn]', bodyEl); const name = (inp && inp.value.trim()) || 'Preset ' + (UP().length + 1);
@@ -259,7 +260,9 @@
     P_RN.forEach((n, i) => setTok(n, p.radii[i] + 'px'));
     S.th = Object.assign(TH_DEF(), p.th, { ts: p.ts == null ? null : p.ts });
     if (p.ts == null) S.styles.forEach(s => { if (s.scale && s.orig) { s.value.size = s.orig.size; s.value.lh = s.orig.lh; } });
-    applyTheme(); S.presetOn = id; commit();
+    const pi = p.iconSet || { set: 'default', weight: 'regular' };   // presets saved before icon sets existed mean "default"
+    S.iconSet = { set: pi.set || 'default', weight: pi.weight || 'regular' };
+    applyTheme(); applyIcons(); S.presetOn = id; commit();
   }
   function updateSaved(id) {
     const i = UP().findIndex(x => x.id === id); if (i < 0) return;
@@ -731,7 +734,11 @@
   const tokensByValue = (kind, normed) => normed ? TOK.filter(t => t.kind === kind && !isHidden(t) && normTok(t) === normed) : [];
 
   /* ───────────────────────── mutations from the inspector ───────────────────────── */
-  function commit(noRender) { _normTok.clear(); _ctab = null; emitCSS(); save(); if (!noRender) scheduleRender(); }
+  /* text and icons on a filled button are binary: white or dark ink, whichever contrasts more with the fill (on every change, not only via the colour roles) */
+  function syncOnInk() {
+    [['--c-action', '--c-on-action'], ['--c-control', '--c-on-control']].forEach(p => { if (TOKMAP[p[0]] && TOKMAP[p[1]]) setTok(p[1], inkFor(getHex(p[0]))); });
+  }
+  function commit(noRender) { syncOnInk(); _normTok.clear(); _ctab = null; emitCSS(); save(); if (!noRender) scheduleRender(); }
   function setProp(prop, val) {
     const sc = curScope(); const r = ruleFor(sc.sel, true);
     if (prop === 'border-radius') ['border-top-left-radius', 'border-top-right-radius', 'border-bottom-right-radius', 'border-bottom-left-radius'].forEach(k => delete r.decl[k]);
@@ -1531,7 +1538,8 @@
     // keep the glyph's own colour: outline icons drew it with stroke, the swapped set draws with fill
     const sa = svg.getAttribute('stroke'), fa = svg.getAttribute('fill');
     let spec = null;
-    if (sa && sa !== 'none' && sa !== 'currentColor') spec = sa;
+    if (sa === 'currentColor' || (fa === 'currentColor' && (!sa || sa === 'none'))) spec = null;   // follows the text colour: never freeze it (a button mid-transition would freeze the wrong ink)
+    else if (sa && sa !== 'none') spec = sa;
     else if (info && info.stroke && info.stroke !== 'none' && info.stroke !== info.color) spec = info.stroke;
     else if ((!sa || sa === 'none') && fa && fa !== 'none' && fa !== 'currentColor') spec = fa;
     if (!svg.hasAttribute('data-tf-orig')) {
@@ -1539,7 +1547,7 @@
       svg.setAttribute('data-tf-od', sig); svg.setAttribute('data-tf-orig', JSON.stringify(d));
     }
     svg.innerHTML = inner;
-    if (spec) { svg.style.fill = spec; svg.setAttribute('data-tf-fs', '1'); }
+    if (spec && !svg.closest('button, [role=button], .btn')) { svg.style.fill = spec; svg.setAttribute('data-tf-fs', '1'); }
     svg.setAttribute('viewBox', vb); svg.setAttribute('fill', 'currentColor'); svg.setAttribute('stroke', 'none');
     svg.removeAttribute('stroke-width'); svg.removeAttribute('stroke-linecap'); svg.removeAttribute('stroke-linejoin');
     svg.setAttribute('data-tf-ph', key);

@@ -182,3 +182,29 @@ html .scanner.scanner > .camera::after {
 html .steps.steps[data-v-855bc986] { padding: 8px 0; gap: 0; }
 html .steps.steps[data-v-855bc986] > .steps__item { padding: 8px var(--sp-card); }
 html .steps.steps[data-v-855bc986] > .steps__item + .steps__item { border-top: 1px solid var(--c-line); }
+
+/* My Routes (empty): the steps card ran 40px under the pinned "Plan New Route" footer and the screen does not scroll, so
+ * "Plan the route" was half hidden (rule 26). The block now fits with 18px above the footer line: the illustration is 112x84
+ * (was 176x132, it scales from its viewBox), and the off-grid gaps go to the 4px grid (rule 37): 16px above the art (was 20),
+ * 12px art -> title (was 14), 4px title -> text (was 6), 24px text -> steps card (was 26). Type is untouched (Typeface).
+ * Fixes: my-routes-empty. */
+html .routes.routes[data-v-855bc986] > .empty { padding-top: 16px; }
+html .empty__art.empty__art[data-v-855bc986] { width: 112px; height: 84px; }
+html .empty__title.empty__title[data-v-855bc986] { margin-top: 4px; }
+html .empty__text.empty__text[data-v-855bc986] { margin-top: 4px; }
+html .steps.steps[data-v-855bc986] { margin-top: 24px; }
+
+/* Header avatar = the neighbouring icon button: 44px with the same 1px line border.
+   Fixes My Routes (was 40px, no border) and Today (44px, no border). */
+html .routes__avatar.routes__avatar[data-v-855bc986],
+html .today__avatar.today__avatar { box-sizing: border-box; width: 44px; height: 44px; border: 1px solid var(--c-line); }
+
+/* Icons in buttons always take the button's text colour (which is white or dark by contrast with the fill),
+   never their own. Fixes every .btn: Primary, Success, Danger, Secondary, Quiet. */
+html .btn.btn svg, html .hold.hold svg, html .go.go svg { color: inherit !important; }
+html .btn.btn svg[stroke="currentColor"] { stroke: currentColor !important; }
+html .btn.btn svg[fill="currentColor"] { fill: currentColor !important; }
+
+html .btn.btn svg[fill="none"] { fill: none !important; }
+html .hold.hold svg[fill="currentColor"], html .go.go svg[fill="currentColor"] { fill: currentColor !important; }
+html .hold.hold svg[stroke="currentColor"], html .go.go svg[stroke="currentColor"] { stroke: currentColor !important; }
