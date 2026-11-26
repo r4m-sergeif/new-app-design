@@ -182,3 +182,11 @@ html .scanner.scanner > .camera::after {
 html .steps.steps[data-v-855bc986] { padding: 8px 0; gap: 0; }
 html .steps.steps[data-v-855bc986] > .steps__item { padding: 8px var(--sp-card); }
 html .steps.steps[data-v-855bc986] > .steps__item + .steps__item { border-top: 1px solid var(--c-line); }
+
+/* My Routes (empty): the illustration sits close to the "No Routes Yet" title (14px -> 4px). */
+html .empty__title.empty__title[data-v-855bc986] { margin-top: 4px; }
+
+/* Every section title with a counter (Destination Assets groups, Add Destination "Suggestions", ...):
+   the pill is centred on the label and the digit is centred in the pill. */
+html .section.section:has(> .section__count) { align-items: center; }
+html .section.section > .section__count { display: flex; align-items: center; justify-content: center; }
