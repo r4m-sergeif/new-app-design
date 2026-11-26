@@ -1,0 +1,1239 @@
+<title>R4M Next Wow-фичи</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: reading column. Summary → shared assumptions (calculator) → ranking with modeled monthly effect → one dossier per idea (demo, mechanics, baseline vs feature, implementation, costs, model) → sources. Brand tokens from the R4M Next prototype. */
+:root{
+  --bg:#f4f7fb; --surface:#ffffff; --surface-2:#eef1f8; --line:#e3e7f0;
+  --ink:#1e2b48; --ink-2:#55627f; --ink-3:#7a849c;
+  --primary:#333e94; --primary-soft:#ebedf8;
+  --action:#5f8f00; --action-soft:#eef7dc;
+  --pin:#d45400; --pin-soft:#fff1e6;
+  --neg:#c23d3d; --dot-off:#d6dbe7;
+  --f-body:"Open Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111829; --surface:#18213a; --surface-2:#1f2a47; --line:#2b375a;
+  --ink:#e8ecf6; --ink-2:#a9b3cc; --ink-3:#8590ab;
+  --primary:#9aa4f2; --primary-soft:#262f57;
+  --action:#a6dc3c; --action-soft:#25351a;
+  --pin:#ff8a3d; --pin-soft:#3a2617; --neg:#ff7b7b; --dot-off:#34405f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111829; --surface:#18213a; --surface-2:#1f2a47; --line:#2b375a;
+  --ink:#e8ecf6; --ink-2:#a9b3cc; --ink-3:#8590ab;
+  --primary:#9aa4f2; --primary-soft:#262f57;
+  --action:#a6dc3c; --action-soft:#25351a;
+  --pin:#ff8a3d; --pin-soft:#3a2617; --neg:#ff7b7b; --dot-off:#34405f; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 72px}
+.wrap{max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:48px}
+a{color:var(--primary);text-underline-offset:2px}
+a:focus-visible,input:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:clamp(30px,5vw,44px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:24px;font-weight:800;letter-spacing:-.01em}
+h3{font-size:21px;font-weight:800}
+p{margin:0}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3)}
+.lede{font-size:18px;color:var(--ink-2);max-width:68ch}
+.muted{color:var(--ink-2);max-width:70ch}
+section{display:flex;flex-direction:column;gap:14px}
+.num{font-variant-numeric:tabular-nums}
+
+header{display:flex;flex-direction:column;gap:16px}
+.method{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:8px}
+.method div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.method b{display:block;font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--primary)}
+.method span{font-size:13px;color:var(--ink-2);line-height:1.4;display:block}
+@media (max-width:720px){.method{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* assumptions */
+.assume{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 18px}
+@media (max-width:760px){.fields{grid-template-columns:minmax(0,1fr)}}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:13px;color:var(--ink-2);line-height:1.35}
+.field input{font:inherit;font-variant-numeric:tabular-nums;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);width:100%}
+.field small{font-size:12px;color:var(--ink-3);line-height:1.35}
+.derived{font-size:14px;color:var(--ink-2)}
+.derived b{color:var(--ink)}
+
+/* ranking */
+.tablebox{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+.rank-table{min-width:860px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:700;background:var(--surface-2)}
+tr:last-child td{border-bottom:none}
+td.n{font-family:var(--f-mono);color:var(--ink-3);width:40px}
+td.name a{font-weight:700;color:var(--ink);text-decoration:none}
+td.name a:hover{color:var(--primary)}
+td.name small{display:block;color:var(--ink-2);font-size:13px;font-weight:400;line-height:1.45;margin-top:2px}
+td.money{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.pos{color:var(--action)} .neg{color:var(--neg)} .na{color:var(--ink-3);font-weight:400}
+.dots{display:inline-flex;gap:3px;vertical-align:middle}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--dot-off)}
+.dots i.on{background:var(--primary)}
+.dots.act i.on{background:var(--action)}
+.effort{font-family:var(--f-mono);font-size:12.5px;padding:2px 8px;border-radius:999px;background:var(--surface-2);color:var(--ink-2);white-space:nowrap}
+.legend{font-size:13px;color:var(--ink-3)}
+
+.patterns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.pat{padding:16px 18px;border-top:3px solid var(--primary);background:var(--surface);border-radius:0 0 12px 12px}
+.pat b{display:block;font-size:15.5px;margin-bottom:4px}
+.pat p{font-size:14px;color:var(--ink-2);line-height:1.5}
+@media (max-width:820px){.patterns{grid-template-columns:minmax(0,1fr)}}
+
+/* dossiers */
+.idea{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:22px;scroll-margin-top:16px}
+.idea-head{display:flex;gap:18px;align-items:flex-start}
+.rank{flex:none;font-family:var(--f-mono);font-size:15px;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--primary-soft);color:var(--primary)}
+.idea-head .tag{font-size:15px;color:var(--ink-2);margin-top:4px}
+.scores{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--ink-2);margin-top:10px}
+.scores span{display:inline-flex;gap:8px;align-items:center}
+.demo{background:var(--action-soft);border-radius:14px;padding:16px 18px}
+.demo .eyebrow{color:var(--action)}
+.demo p{margin-top:6px;font-size:15.5px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 28px}
+@media (max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.idea{padding:20px}}
+.block{min-width:0}
+.block h4{margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.block p,.block li{font-size:15px}
+.block ul,.block ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px}
+code{font-family:var(--f-mono);font-size:12.5px;background:var(--surface-2);padding:1px 6px;border-radius:5px;overflow-wrap:anywhere}
+.part{font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--primary);border-top:1px solid var(--line);padding-top:18px}
+
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.vs > div{padding:14px 16px;min-width:0}
+.vs .old{background:var(--surface-2)}
+.vs h5{margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.vs ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:14.5px}
+@media (max-width:760px){.vs{grid-template-columns:minmax(0,1fr)}}
+
+.costs{min-width:520px}
+.costs td,.costs th{padding:9px 12px;font-size:14px}
+.costs td:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.model{background:var(--primary-soft);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.model .pfields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px}
+@media (max-width:760px){.model .pfields{grid-template-columns:minmax(0,1fr)}}
+.model .field input{background:var(--surface)}
+.model .lines{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.model .lines div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding-block:3px}
+.model .lines div span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.model .total{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:15px}
+.model .total b{font-variant-numeric:tabular-nums}
+.model .note{font-size:13px;color:var(--ink-2)}
+
+.src{display:flex;flex-wrap:wrap;gap:8px}
+.src a,.src span{font-size:13.5px;text-decoration:none;border:1px solid var(--line);padding:4px 10px;border-radius:999px;color:var(--ink-2)}
+.src a b{color:var(--ink);font-weight:700}
+.src a:hover{border-color:var(--primary);color:var(--primary)}
+.risk{font-size:14px;color:var(--ink-2);border-left:3px solid var(--pin);background:var(--pin-soft);padding:10px 14px;border-radius:0 10px 10px 0}
+.risk b{color:var(--ink)}
+
+.notes{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px 24px;display:flex;flex-direction:column;gap:10px}
+.notes li{font-size:14.5px;color:var(--ink-2)}
+.notes ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+@media (prefers-reduced-motion:no-preference){.src a,td.name a{transition:color .15s,border-color .15s}}
+
+/* ---------- two views + nav ---------- */
+[hidden]{display:none!important}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--primary);color:var(--primary)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--bg)}
+.btn.primary:hover{color:var(--bg);opacity:.92}
+.btn:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+
+/* ---------- demo panels ---------- */
+.viz{position:relative;margin:0;background:var(--surface-2);border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:8px}
+.viz .stage{overflow-x:auto}
+.viz svg{display:block;width:100%;min-width:600px;height:auto}
+.viz figcaption{font-size:13.5px;color:var(--ink-2);line-height:1.5}
+.see{font-size:14px;color:var(--ink-2);background:var(--surface-2);border-radius:12px;padding:10px 14px}
+.see a{font-weight:700}
+.demos{display:flex;flex-direction:column;gap:22px}
+.viz-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.viz-head h3{margin:0;font-size:16px;line-height:1.35}
+.viz-head h3 a{color:var(--ink);text-decoration:none}
+.viz-head h3 a:hover{color:var(--primary)}
+.viz-head .num{color:var(--primary);margin-right:6px}
+.replay{flex:none;display:inline-grid;place-items:center;width:26px;height:26px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ink-3);opacity:.45;cursor:pointer}
+.replay:hover,.replay:focus-visible{opacity:1;color:var(--primary);background:var(--surface)}
+.replay:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+.replay svg{width:15px;height:15px;min-width:0;display:block}
+.viz [data-go]{cursor:pointer}
+@media (hover:hover){.viz [data-go]:hover{opacity:.82}}
+
+.viz text{font-family:var(--f-body);fill:var(--ink);font-size:13px}
+.viz .t-x{font-size:12px}
+.viz .t-s{font-size:11px;fill:var(--ink-2)}
+.viz .t-sd{font-size:11px;fill:var(--ink)}
+.viz .t-b{font-weight:700}
+.viz .t-on{fill:var(--bg)}
+.viz .t-ons{fill:var(--bg);font-size:11px;opacity:.85}
+.viz .n{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.viz .np{fill:var(--primary-soft);stroke:var(--primary);stroke-width:1.5}
+.viz .nfill{fill:var(--primary)}
+.viz .na{fill:var(--action-soft);stroke:var(--action);stroke-width:1.5}
+.viz .nw{fill:var(--pin-soft);stroke:var(--pin);stroke-width:1.5}
+.viz .nd{fill:var(--surface);stroke:var(--ink-3);stroke-width:1.5;stroke-dasharray:6 5}
+.viz .box{fill:var(--surface-2);stroke:var(--line);stroke-width:1.2}
+.viz .ln{fill:none;stroke:var(--ink-3);stroke-width:1.6}
+.viz .flow{fill:none;stroke:var(--primary);stroke-width:2;stroke-dasharray:6 7}
+.viz .ah{fill:var(--primary)}
+.viz .road{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.viz .roadmark{stroke:var(--ink-3);stroke-width:1.5;stroke-dasharray:10 10}
+.viz .fence{fill:var(--primary);fill-opacity:.07;stroke:var(--primary);stroke-width:1.5;stroke-dasharray:6 6}
+.viz .map{fill:var(--primary-soft);stroke:none}
+.viz .route{fill:none;stroke:var(--primary);stroke-width:3;stroke-linecap:round}
+.viz .curve{fill:none;stroke:var(--primary);stroke-width:3;stroke-linecap:round;stroke-dasharray:900}
+.viz .thr{stroke:var(--pin);stroke-width:1.5;stroke-dasharray:5 5}
+.viz .prim{fill:var(--primary)} .viz .ink{fill:var(--ink)} .viz .act{fill:var(--action)} .viz .pin{fill:var(--pin)}
+.viz .track{fill:var(--dot-off)} .viz .win{fill:var(--surface)} .viz .cam{fill:var(--surface)}
+.viz .grow{transform-box:fill-box;transform-origin:left center}
+
+@keyframes flow{to{stroke-dashoffset:-26}}
+@keyframes car{0%{transform:translateX(0)}40%,100%{transform:translateX(300px)}}
+@keyframes fenceHit{0%,38%{fill-opacity:.07;stroke-width:1.5}44%,100%{fill-opacity:.2;stroke-width:3}}
+@keyframes ap1{0%,40%{opacity:0}46%,100%{opacity:1}}
+@keyframes ap2{0%,48%{opacity:0}54%,100%{opacity:1}}
+@keyframes ap3{0%,60%{opacity:0}66%,100%{opacity:1}}
+@keyframes ap4{0%,74%{opacity:0}80%,100%{opacity:1}}
+@keyframes draw{0%{stroke-dashoffset:900}45%,100%{stroke-dashoffset:0}}
+@keyframes shift{0%,52%{transform:translateX(0)}60%,100%{transform:translateX(130px)}}
+@keyframes grow{0%{transform:scaleX(.2)}100%{transform:scaleX(1)}}
+@keyframes drive{0%{transform:translate(0,0)}75%,100%{transform:translate(100px,-60px)}}
+@keyframes pulse{0%,100%{stroke-width:1.5}50%{stroke-width:4}}
+@keyframes glow{0%,100%{opacity:1}50%{opacity:.8}}
+@keyframes shift2{0%,74%{transform:translateX(0)}80%,100%{transform:translateX(106px)}}
+@keyframes fo{0%,74%{opacity:1}80%,100%{opacity:.25}}
+
+/* one run, then hold the final frame; paused until the figure scrolls into view */
+.viz .flow{animation:flow 1.1s linear 9}
+.viz .car{animation:car 10s ease-in-out 1 both}
+.viz .fence-hit{animation:fenceHit 10s linear 1 both}
+.viz .a1{animation:ap1 10s linear 1 both}
+.viz .a2{animation:ap2 10s linear 1 both}
+.viz .a3{animation:ap3 10s linear 1 both}
+.viz .a4{animation:ap4 10s linear 1 both}
+.viz .draw{animation:draw 10s ease-out 1 both}
+.viz .shift{animation:shift 10s ease-in-out 1 both}
+.viz .grow{animation:grow 5s ease-out 1 both}
+.viz .g2{animation-delay:.4s} .viz .g3{animation-delay:.8s} .viz .g4{animation-delay:1.2s}
+.viz .drive{animation:drive 8s ease-in-out 1 both}
+.viz .shift2{animation:shift2 10s ease-in-out 1 both}
+.viz .fo{animation:fo 10s linear 1 both}
+.viz .pulse{animation:pulse 1.6s ease-in-out 5}
+.viz .glow{animation:glow 2.4s ease-in-out 4}
+.viz svg *{animation-play-state:paused}
+.viz.play svg *{animation-play-state:running}
+@media (prefers-reduced-motion:reduce){
+  .viz *{animation:none!important}
+  .viz .car{transform:translateX(300px)}
+  .viz .shift{transform:translateX(130px)}
+  .viz .drive{transform:translate(100px,-60px)}
+  .viz .shift2{transform:translateX(106px)}
+  .viz .fo{opacity:.25}
+}
+</style>
+
+<div class="wrap" id="features">
+  <header>
+    <div class="topbar">
+      <span class="eyebrow">Route4Me · R4M Next</span>
+      <a class="btn" href="#archive">Архив</a>
+    </div>
+    <h1>Wow-фичи для мобильного приложения</h1>
+  </header>
+
+  <section>
+    <p class="lede">Новая подборка в работе. Две предыдущие подборки не подошли — они в архиве вместе со схемами, расчётами и исследованием.</p>
+    <p><a class="btn primary" href="#archive">Открыть архив</a></p>
+  </section>
+</div>
+
+<div class="wrap" id="archive" hidden>
+  <header>
+    <div class="topbar">
+      <span class="eyebrow">Route4Me · R4M Next</span>
+      <span style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#features">← На главную</a><a class="btn" href="#research">Исследование →</a></span>
+    </div>
+    <h1>Архив идей</h1>
+    <p class="lede">Обе подборки не подошли. Они сохранены вместе со схемами и расчётами.</p>
+    <p style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#b-set">Подборка 2 · Swagger и конкуренты</a><a class="btn" href="#a-set">Подборка 1 · каталог лендингов</a></p>
+  </header>
+
+  <section aria-labelledby="a-as-h">
+    <h2 id="a-as-h">Допущения для расчёта</h2>
+    <p class="muted">Все денежные оценки ниже считаются от этих цифр. Значения по умолчанию — пример для автопарка из 50 водителей. Замените их цифрами конкретного клиента, и все расчёты на странице пересчитаются.</p>
+    <div class="assume">
+      <div class="fields" id="fields-archive"></div>
+      <p class="derived"></p>
+    </div>
+  </section>
+
+  <section aria-labelledby="b-set">
+    <h2 id="b-set" style="font-size:26px">Подборка 2 · Swagger и конкуренты, 23 ноября 2026</h2>
+    <p class="muted">10 идей на основе API Route4Me и того, что делают конкуренты. Порядок — по сумме оценок Wow, «Продаётся» и «Реализуемость».</p>
+  </section>
+  <section aria-labelledby="b-demos-h">
+    <h2 id="b-demos-h">Схемы</h2>
+    <p class="muted">Нажмите на схему или на её блок, чтобы перейти к подробному описанию фичи.</p>
+    <div class="demos" id="demos-b"></div>
+  </section>
+  <section aria-labelledby="b-ideas-h">
+    <h2 id="b-ideas-h">Идеи подробно</h2>
+    <div id="ideas-b" style="display:flex;flex-direction:column;gap:22px"></div>
+  </section>
+  <div id="notes-b" style="display:flex;flex-direction:column;gap:48px"></div>
+
+  <section aria-labelledby="a-set">
+    <h2 id="a-set" style="font-size:26px">Подборка 1 · каталог лендингов lapa.ninja, 20 ноября 2026</h2>
+    <p class="muted">11 идей из каталога AI-продуктов. Полное исследование — по кнопке «Исследование».</p>
+  </section>
+  <section aria-labelledby="a-demos-h">
+    <h2 id="a-demos-h">Схемы</h2>
+    <p class="muted">Нажмите на схему или на её блок, чтобы перейти к подробному описанию фичи.</p>
+    <div class="demos" id="demos-archive"></div>
+  </section>
+
+  <section aria-labelledby="a-ideas-h">
+    <h2 id="a-ideas-h">Идеи подробно</h2>
+    <div id="ideas-archive" style="display:flex;flex-direction:column;gap:22px"></div>
+  </section>
+
+  <div class="notes-slot" style="display:flex;flex-direction:column;gap:48px"></div>
+</div>
+
+<div class="wrap" id="research" hidden>
+  <header>
+    <div class="topbar">
+      <span class="eyebrow">Route4Me · R4M Next · исследование для директора</span>
+      <a class="btn" href="#archive">← В архив</a>
+    </div>
+    <h1>Топ-10 wow-фич для мобильного приложения</h1>
+    <p class="lede">Идеи найдены в каталоге лендингов lapa.ninja: что сейчас делают самые смелые AI- и mobile-продукты, и как перенести это в приложение водителя R4M Next. По каждой идее: как внедрить, сколько стоит, кому платить и чем это выгоднее обычного способа.</p>
+    <div class="method" aria-label="Объём исследования">
+      <div><b>3 881</b><span>продукт из 16 категорий lapa.ninja загружен с описаниями</span></div>
+      <div><b>1 117</b><span>прочитаны полностью: AI, App, Hardware, Wearable, Bot, Automotive</span></div>
+      <div><b>337</b><span>отобраны фильтром механик из остальных 2 764</span></div>
+      <div><b>18</b><span>сайтов изучены вручную до уровня конкретных механик</span></div>
+    </div>
+  </header>
+
+  <section aria-labelledby="ras-h">
+    <h2 id="ras-h">Допущения для расчёта</h2>
+    <p class="muted">Все денежные оценки ниже считаются от этих цифр. Значения общие с основной страницей.</p>
+    <div class="assume">
+      <div class="fields" id="fields-research"></div>
+      <p class="derived"></p>
+    </div>
+  </section>
+
+  <section aria-labelledby="rank-h">
+    <h2 id="rank-h">Рейтинг</h2>
+    <p class="muted">Порядок учитывает эффектность в 30-секундном демо, лёгкость продажи и реализуемость в 2026 году. Денежные колонки — модель при допущениях выше, а не обещание.</p>
+    <div class="tablebox">
+      <table class="rank-table">
+        <thead><tr><th>#</th><th>Фича</th><th>Wow</th><th>Продаётся</th><th>Реализуемость</th><th>Разработка</th><th>Эффект в месяц</th><th>Окупаемость</th></tr></thead>
+        <tbody id="rank-body"></tbody>
+      </table>
+    </div>
+    <p class="legend">Оценки по 5-балльной шкале, экспертные. «Разработка» — человеко-месяцы команды. «Эффект в месяц» — модельная выгода клиента минус затраты на AI и связь. «Окупаемость» — разработка ÷ эффект одного такого клиента; при продаже многим клиентам срок делится на их число.</p>
+  </section>
+
+  <section aria-labelledby="pat-h">
+    <h2 id="pat-h">Шесть сдвигов, которые видно по каталогу</h2>
+    <div class="patterns">
+      <div class="pat"><b>Агент делает, человек одобряет</b><p>Sol, Cobot, Merlin: ИИ находит задачу, готовит результат и ждёт одного «да». Не чат, а готовое действие.</p></div>
+      <div class="pat"><b>Захват без усилий</b><p>Bee, Granola, Monologue: речь и разговоры сами превращаются в структурированные заметки и задачи.</p></div>
+      <div class="pat"><b>ИИ с памятью о людях</b><p>Merlin, Rewind, Tavus: продукт помнит контекст каждого человека и подсказывает его в нужный момент.</p></div>
+      <div class="pat"><b>Коуч в реальном времени</b><p>Carv, Cluely: датчики и ИИ разбирают действия по ходу дела и подсказывают, как сделать лучше.</p></div>
+      <div class="pat"><b>Голос вместо экрана</b><p>Vapi, Humane, Heyato: голосовые агенты звонят, отвечают и договариваются сами.</p></div>
+      <div class="pat"><b>Камера как датчик</b><p>Be My Eyes, Flyreel, SOMAREALITY: камера читает сцену, документы и даже состояние человека.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="rideas-h">
+    <h2 id="rideas-h">Десять идей подробно</h2>
+    <div id="ideas-research" style="display:flex;flex-direction:column;gap:22px"></div>
+  </section>
+
+  <div class="notes-slot" style="display:flex;flex-direction:column;gap:48px"></div>
+</div>
+
+<script>
+/* ---------- global assumptions ---------- */
+const G=[
+ {k:"drivers",label:"Водителей в автопарке",val:50,note:""},
+ {k:"stops",label:"Остановок на водителя в день",val:80,note:"Для parcel 80–150, для service 8–20"},
+ {k:"days",label:"Рабочих дней в месяц",val:22,note:""},
+ {k:"wage",label:"Полная стоимость часа водителя, $",val:30,note:"Медиана зарплаты BLS $21.13 + налоги и накладные"},
+ {k:"disp",label:"Полная стоимость часа диспетчера, $",val:35,note:"Допущение"},
+ {k:"fail",label:"Стоимость одной неудачной доставки, $",val:15,note:"Повторный рейс, поддержка, возврат. Взять у клиента"},
+ {k:"pm",label:"Стоимость человеко-месяца разработки, $",val:12000,note:"Допущение для расчёта окупаемости"},
+ {k:"clients",label:"Клиентов, которым продаём фичу",val:1,note:"Окупаемость делится на это число"}
+];
+const g={};G.forEach(f=>g[f.k]=f.val);
+
+/* ---------- ideas ---------- */
+const ideas=[
+{
+ id:"rescue", name:"Rescue Call Agent", ru:"ИИ звонит клиенту, пока водитель занят делом",
+ wow:5, sellScore:5, feas:4, pm:7,
+ demo:"Водитель у двери жмёт «Клиент не открывает» и не берёт телефон в руки: фотографирует вход, проверяет домофон. ИИ параллельно звонит Sam Okafor по-английски. Через 40 секунд в наушнике: «Оставить у консьержа». Водитель оставляет, stop закрыт с нужным статусом, расшифровка разговора прикреплена.",
+ what:"Голосовой агент звонит получателю от имени компании, когда тот не открывает, и уточняет, где оставить или когда перенести. Во второй версии агент звонит или пишет заранее, за 10–15 минут до прибытия, если остановка рискованная: нет подтверждённого окна, были неудачи по этому адресу.",
+ fit:["Экраны: <b>POD Tasks</b>, <b>Can't Complete</b>, <b>Destination Info</b>","API: телефон и имя на адресе, <code>time_window_start/end</code>, notes с <code>activity_type</code> <code>noanswer</code> / <code>notpresent</code> / <code>left_information</code>","Перенос — через <code>Find Best Insertion Positions</code>"],
+ sell:"Неудачная доставка — прямые деньги: повторный рейс, поддержка, недовольный клиент. Это фича, которую клиент считает в долларах.",
+ old:["Водитель звонит сам со своего телефона или через подменный номер.","За рулём звонить нельзя, поэтому заранее никто не звонит: о проблеме узнают уже у двери.","Пока идёт звонок, водитель стоит и ждёт — это оплачиваемые минуты.","Многие водители не звонят вовсе: спешат, не знают языка, не хотят светить номер. Итог — неудачная попытка.","Итог разговора записывается вручную или никак, в споре нечего показать."],
+ neu:["Звонок идёт параллельно, водитель не прерывает работу.","Проактивный звонок до прибытия предотвращает неудачу, а не разбирается с ней.","Звонок происходит всегда, по единому сценарию, на языке клиента.","Результат сам попадает в stop: статус, причина, расшифровка.","Главная выгода не в минутах водителя, а в спасённых доставках."],
+ impl:["Неделя 1–2: сценарии по индустриям, юридическая проверка согласия на звонки.","Неделя 3–8 (MVP): кнопка в приложении → бэкенд Route4Me запускает звонок через голосовую платформу с номера компании. Агенту даются функции: записать note, сменить статус, предложить перенос.","Ответ водителю — голосом в наушник и карточкой с кнопкой «Принять».","Месяц 3: проактивные звонки и SMS до прибытия по правилам риска. Отчёт для диспетчера: сколько доставок спасено.","Команда: 1 backend, 1 mobile, 0.5 дизайнера диалогов, QA."],
+ costs:[["Голосовая платформа Vapi (хостинг)","$0.05/мин"],["Распознавание речи (Deepgram и др.)","≈$0.005–0.01/мин"],["Синтез голоса (зависит от провайдера)","≈$0.01–0.045/мин"],["LLM для диалога","≈$0.005–0.02/мин"],["Телефония Twilio, исходящий US","$0.014/мин"],["Номер компании Twilio","$1.15/мес"],["Альтернатива: OpenAI GPT-Live + Twilio","≈$0.064/мин + хостинг"],["Итого на звонок 1.5 мин","≈$0.10–0.20"]],
+ params:[{k:"rate",label:"Доля остановок «клиент не открыл», %",val:3},{k:"save",label:"Из них ИИ спасает доставку, %",val:15},{k:"min",label:"Минут водителя экономит один случай",val:1.5},{k:"price",label:"Цена минуты звонка, $",val:0.12},{k:"len",label:"Длина звонка, мин",val:1.5}],
+ calc:(g,p,S)=>{const inc=S*p.rate/100;const saved=inc*p.save/100*g.fail;const time=inc*p.min*g.wage/60;const cost=inc*p.len*p.price+5;return{lines:[["Случаев в месяц",fmtN(inc)],["Спасённые доставки × стоимость неудачи",fmt$(saved)],["Минуты водителя",fmt$(time)],["Звонки ИИ и номера",fmt$(-cost)]],benefit:saved+time,cost}},
+ when:"Не окупается, если у клиента почти все получатели дома и окна подтверждены. Дешёвая альтернатива для старта — автоматическое SMS «курьер будет через 5 минут» за $0.0083 вместо звонка. AI-звонок стоит включать для рискованных остановок и для получателей, которые не читают SMS.",
+ src:[["Vapi","https://vapi.ai/","голосовые агенты"],["Steno","https://www.steno.ai/","AI-двойник, который говорит голосом бренда"],["Rylo","https://rylo.com/","живые субтитры звонков"]],
+ risk:"Нужны согласие получателя на звонок с ИИ-голосом (TCPA в США) и правила записи разговоров по странам."
+},
+{
+ id:"copilot", name:"Route Copilot", ru:"Говоришь — сделано, руки на руле",
+ wow:5, sellScore:4, feas:4, pm:7,
+ demo:"Водитель говорит в машине: «Пятьдесят пятый закрыт, сделаю его завтра, и добавь забор на Бродвее после обеда». Copilot показывает одну карточку: что изменится, новое время финиша, кому уйдёт новый ETA. Одно нажатие «Да» — маршрут перестроен.",
+ what:"Голосовой агент понимает намерение, а не команды. Фраза превращается в действия над маршрутом: статусы, переносы, новые остановки, заметки. Всё, что меняет маршрут, показывается одной карточкой на подтверждение, и есть отмена последнего действия.",
+ fit:["Экраны: <b>Route Overview — Started</b>, <b>Edit Route</b>, <b>Destination Menu</b>, уже есть <b>Voice Address Input</b>","API: <code>Find Best Insertion Positions</code>, <code>Re-run Optimization</code>, <code>Update Route</code>, notes","Правило прототипа «delivered stops are locked» сохраняется"],
+ sell:"Безопасность (телефон не в руках), меньше звонков диспетчеру, демонстрация силы API Route4Me.",
+ old:["Водитель останавливается и тыкает в экран: 30–60 секунд на каждое изменение.","Или звонит диспетчеру, и тот меняет маршрут сам: заняты два человека.","Изменения на ходу — нарушение правил о телефоне за рулём во многих штатах США.","Заметки после остановки часто не пишутся вовсе."],
+ neu:["Изменение занимает одну фразу и одно нажатие.","Диспетчер освобождается от рутинных звонков и может вести больше водителей.","Заметки появляются, потому что их достаточно сказать.","Агент сам считает последствия: новый ETA и время финиша."],
+ impl:["MVP 6–8 недель: кнопка push-to-talk (на экране и на гарнитуре), распознавание речи, LLM с ограниченным списком действий, карточка подтверждения, отмена.","Для MVP можно взять бесплатное распознавание речи на устройстве (Apple Speech, Android SpeechRecognizer), облачное — для шумной кабины и других языков.","Месяц 3: голосовые ответы и вопросы к маршруту («успею до 12?»).","Команда: 1 mobile, 1 backend, 0.5 ML-инженера."],
+ costs:[["Распознавание речи Deepgram Nova-3, мультиязычное","$0.35/час ≈ $0.006/мин"],["LLM-команда на дешёвой модели (GPT-6 Luna)","<$0.001 за команду"],["5 минут речи в день на водителя","≈$0.03/день"],["Итого на водителя","≈$1/мес"]],
+ params:[{k:"acts",label:"Изменений маршрута на водителя в день",val:4},{k:"sec",label:"Экономия на изменение, сек",val:40},{k:"calls",label:"Звонков диспетчеру в день, которые уйдут",val:1.5},{k:"cmin",label:"Минут на звонок (у каждого из двоих)",val:3}],
+ calc:(g,p,S)=>{const d=g.drivers*g.days;const t=d*p.acts*p.sec/3600*g.wage;const disp=d*p.calls*p.cmin/60*(g.wage+g.disp);const cost=g.drivers*1;return{lines:[["Время водителя на изменения",fmt$(t)],["Звонки диспетчеру (оба участника)",fmt$(disp)],["Распознавание речи и LLM",fmt$(-cost)]],benefit:t+disp,cost}},
+ when:"Слабо окупается, если маршруты почти не меняются в течение дня. Тогда ценность — безопасность и заметки, а не экономия.",
+ src:[["Monologue","https://www.monologue.to/","диктовка, которая пишет то, что ты имел в виду"],["Sol","https://hellosol.app/","находит обещанное и начинает делать"],["Cobot","https://www.lapa.ninja/post/cobot/","to-do, который делает сам (продукт закрыт)"],["Humane Ai Pin","https://www.lapa.ninja/post/humane/","голосовой помощник без экрана (продукт закрыт)"]],
+ risk:"Шум в кабине и акценты: нужна дорожная проверка распознавания и понятная отмена последнего действия."
+},
+{
+ id:"proof", name:"Proof Vision", ru:"Камера сама проверяет доказательство доставки",
+ wow:4, sellScore:5, feas:4, pm:7,
+ demo:"Водитель фотографирует посылку у двери. Камера сразу подсвечивает: «Номер дома не виден, отойдите на шаг». На втором фото — зелёная галочка, и ИИ уже заполнил отчёт: где оставлено, состояние упаковки, совпадение адреса.",
+ what:"ИИ оценивает фото в момент съёмки: видна ли посылка и номер дома, читается ли этикетка и совпадает ли она с заказом, нет ли повреждений. При споре сразу готов отчёт с фото, временем и геоточкой.",
+ fit:["Экраны: <b>Proof Photo</b>, <b>Scan Label</b>, чек-лист <b>Scan Matched</b> (Seal intact, No new damage)","API: notes с <code>upload_type</code> и <code>custom_types</code>, <code>visited_lat/lng</code>, <code>tracking_number</code>","Тот же механизм подходит для активов: трейлер, контейнер, пломба"],
+ sell:"Меньше проигранных споров и возвратов денег, меньше ручной проверки фото. Сильный аргумент для Parcel, Big and Bulky и Rx.",
+ old:["Водитель снимает «как получится», качество никто не проверяет в момент съёмки.","Плохое фото обнаруживается только при жалобе, когда переснять уже нельзя.","Спор без доказательства проигран: возврат денег и повторная отправка.","Менеджер вручную просматривает фото выборочно или при жалобах."],
+ neu:["Плохое фото исправляется сразу, пока водитель у двери.","Каждое доказательство проходит проверку, а не выборочные 1–2%.","Отчёт для спора собирается автоматически за секунды.","Этикетка сверяется с заказом: ошибочная доставка ловится до ухода с адреса."],
+ impl:["Этап 1 (на устройстве, мгновенно, бесплатно за использование): проверка резкости и света, детекция посылки и таблички с номером, чтение этикетки через Apple Vision / Google ML Kit.","Этап 2 (сервер): дешёвая vision-модель делает структурированный отчёт и оценку повреждений.","Нужно 2–5 тысяч реальных фото с маршрутов клиентов для настройки порогов.","Команда: 1 ML-инженер, 1 mobile, 0.5 backend; 2–3 месяца."],
+ costs:[["Проверка на устройстве (Core ML / ML Kit)","$0 за фото"],["Серверный отчёт, GPT-6 Luna ($0.10 за 1M входных токенов)","≈$0.0005–0.002 за фото"],["Хранение фото","уже есть в Route4Me"]],
+ params:[{k:"disp",label:"Споров на 1000 доставок",val:2},{k:"win",label:"Из них ИИ-доказательство выигрывает дополнительно, %",val:30},{k:"loss",label:"Потеря на проигранном споре, $",val:40},{k:"rev",label:"Минут менеджера на разбор спора",val:10},{k:"ppc",label:"Цена серверной проверки фото, $",val:0.001}],
+ calc:(g,p,S)=>{const n=S/1000*p.disp;const won=n*p.win/100*p.loss;const rev=n*p.rev/60*g.disp;const cost=S*p.ppc;return{lines:[["Споров в месяц",fmtN(n)],["Дополнительно выигранные споры",fmt$(won)],["Время менеджера на разбор",fmt$(rev)],["Проверка фото",fmt$(-cost)]],benefit:won+rev,cost}},
+ when:"Выгода мала там, где фото не используется в спорах (например, сервисные визиты без доставки товара). Там ценность — в чек-листе активов и повреждений.",
+ src:[["Flyreel / LexisNexis","https://www.flyreel.co/","AI-инспекция объектов в 2–3 раза быстрее"],["Be My Eyes","https://www.bemyeyes.com/","ИИ описывает сцену с камеры"],["CarLens","https://www.lapa.ninja/post/carlens/","распознавание объектов камерой"]],
+ risk:"Без настройки на реальных фото будет много ложных предупреждений, и водители начнут игнорировать подсказки."
+},
+{
+ id:"memory", name:"Doorstep Memory", ru:"Приложение помнит каждый адрес за водителя",
+ wow:4, sellScore:5, feas:5, pm:3,
+ demo:"Новый водитель подъезжает к 200 E 61st St. Ещё до прибытия всплывает: «Код ворот 4512. Собака во дворе. В прошлый раз оставили у консьержа, клиент доволен». Можно спросить голосом: «Где я оставил посылку у Sam в прошлый раз?» — и увидеть фото.",
+ what:"Все заметки, фото, голосовые реплики и причины неудач по адресу ИИ сводит в карточку из 3–5 строк и обновляет после каждого визита. Карточка показывается на подъезде к адресу, а не лежит в истории.",
+ fit:["Экраны: <b>Destination Card</b>, <b>Destination Info</b>, <b>Locations</b>","API: Address Book contacts (<code>contact_id</code>), история notes и вложений, <code>activity_type</code>, <code>curbside_lat/lng</code>","Работает и для новичка, и для замены в смене"],
+ sell:"Новичок работает как ветеран с первого дня. Компания не теряет знания при уходе водителя.",
+ old:["Знания об адресах живут в голове опытного водителя и уходят вместе с ним.","Заметки в адресной книге есть, только если диспетчер их завёл, и они устаревают.","История notes длинная: на ходу её никто не читает.","Новичок на незнакомом адресе ищет вход и звонит диспетчеру или клиенту."],
+ neu:["Карточка адреса пополняется сама после каждого визита.","Показывается только суть, в нужный момент — на подъезде.","Новичок и подменный водитель сразу знают коды, вход и предпочтения клиента.","Меньше звонков и меньше неудач на «трудных» адресах."],
+ impl:["MVP 4–6 недель: при каждой новой note, фото или неудаче бэкенд вызывает дешёвую LLM, которая обновляет карточку адреса в custom field контакта.","Показ карточки на Destination Card за 200 м до прибытия.","Этап 2: голосовые вопросы по истории адреса (поиск по смыслу).","Роли доступа: коды и личные пометки видят только назначенные водители.","Команда: 1 backend, 0.5 mobile."],
+ costs:[["Обновление карточки, GPT-6 Luna (≈2 тыс. токенов)","<$0.001 за визит"],["1000 визитов","<$1"],["Хранение","в Address Book Route4Me"]],
+ params:[{k:"share",label:"Доля визитов на незнакомые водителю адреса, %",val:15},{k:"min",label:"Экономия минут на таком визите",val:2},{k:"fails",label:"Неудачных из них предотвращено, % от визитов",val:0.5},{k:"ppv",label:"Цена обновления карточки, $",val:0.0008}],
+ calc:(g,p,S)=>{const v=S*p.share/100;const t=v*p.min*g.wage/60;const f=v*p.fails/100*g.fail;const cost=S*p.ppv;return{lines:[["Визитов на незнакомые адреса",fmtN(v)],["Время водителя",fmt$(t)],["Предотвращённые неудачи",fmt$(f)],["LLM-обновления карточек",fmt$(-cost)]],benefit:t+f,cost}},
+ when:"Малый эффект, если водители годами ездят по одним и тем же адресам и текучки нет. Но это редкость для last mile.",
+ src:[["Rewind","https://www.lapa.ninja/post/rewind/","всё увиденное доступно поиском (продукт закрыт)"],["Bee","https://www.bee.computer/","превращает разговоры в выводы"],["Merlin","https://www.merlin.computer/","помнит людей и кто чего ждёт"],["Granola","https://www.granola.ai/","разговор превращается в заметки"]],
+ risk:"Коды доступа и личные пометки о клиентах — чувствительные данные: нужны роли доступа и срок хранения."
+},
+{
+ id:"live", name:"Doorstep Live Link", ru:"Видео и переводчик прямо у двери",
+ wow:5, sellScore:4, feas:4, pm:8,
+ demo:"Водитель не может найти вход. Он нажимает «Показать», получатель открывает ссылку из SMS и видит камеру водителя: «Левая дверь, за лестницей». У двери водитель говорит по-английски, а клиент слышит и читает ответ на испанском — и наоборот.",
+ what:"Живое видео от водителя к получателю или диспетчеру по ссылке, без установки приложения, плюс синхронный перевод речи с субтитрами.",
+ fit:["Экраны: <b>Destination Card</b>, <b>Navigation</b>, <b>Live Chat</b>","API: телефон и email получателя, <code>tracking_number</code> для безопасной ссылки","Языковые настройки уже есть в <b>Settings → Language</b>"],
+ sell:"Многоязычные города, сложные кампусы, больницы, жилые комплексы. Хорошо продаётся в Rx, Healthcare и Government.",
+ old:["Телефонный звонок: «Где вы? Я у синей двери» — объяснение словами по 3–5 минут.","Если языки разные, разговор не получается, доставка срывается.","Диспетчер помочь не может: он не видит, где водитель."],
+ neu:["Получатель видит то же, что водитель, и показывает дорогу за секунды.","Перевод снимает языковой барьер у двери и в разговоре.","Диспетчер может подключиться к той же ссылке."],
+ impl:["Видео: LiveKit или Twilio Video (WebRTC), страница для получателя в браузере, ссылка по SMS.","Перевод: голосовая модель реального времени (OpenAI GPT-Live) или цепочка распознавание → перевод → синтез.","Видео не записывается по умолчанию, обе стороны дают согласие.","Команда: 1 mobile, 1 web, 1 backend; 2–3 месяца."],
+ costs:[["SMS со ссылкой (Twilio)","$0.0083"],["Видео 3 мин (трафик ≈30 МБ по $0.10–0.12/ГБ)","≈$0.01"],["Перевод голоса, GPT-Live","$0.05/мин"],["Платформа LiveKit","$0–500/мес по плану"],["Итого на сеанс 3 мин с переводом","≈$0.17"]],
+ params:[{k:"share",label:"Доля остановок со сложным поиском входа, %",val:2},{k:"min",label:"Экономия минут на такой остановке",val:3},{k:"lang",label:"Доля остановок с языковым барьером, %",val:1},{k:"lsave",label:"Из них доставка спасена, %",val:20},{k:"sess",label:"Цена сеанса, $",val:0.17}],
+ calc:(g,p,S)=>{const h=S*p.share/100;const t=h*p.min*g.wage/60;const l=S*p.lang/100;const f=l*p.lsave/100*g.fail;const cost=(h+l)*p.sess+50;return{lines:[["Сеансов поиска входа",fmtN(h)],["Время водителя",fmt$(t)],["Спасённые доставки при языковом барьере",fmt$(f)],["Сеансы и платформа",fmt$(-cost)]],benefit:t+f,cost}},
+ when:"Слабо окупается в пригородах с частными домами: вход и так виден, языковой барьер редкий.",
+ src:[["Be My Eyes","https://www.bemyeyes.com/","живое видео с помощником, 180+ языков"],["Tavus","https://www.tavus.io/","ИИ, который видит, слышит и отвечает"],["Rylo","https://rylo.com/","живые субтитры разговора"]],
+ risk:"Видео на частной территории: явное согласие обеих сторон и отказ от записи по умолчанию."
+},
+{
+ id:"coach", name:"Live Coach + Safe Score", ru:"Персональный тренер водителя и балл для страховки",
+ wow:4, sellScore:4, feas:3, pm:10,
+ demo:"После смены водитель получает 60-секундный голосовой разбор: «На трёх последних адресах ты 6 минут искал парковку. В этом комплексе вход для курьеров сзади». У менеджера — рост команды за месяц и Safe Score для разговора со страховщиком.",
+ what:"ИИ разбирает каждую смену по фактическим данным: время на точке против плана и против других водителей на тех же адресах, простой, резкие манёвры. Даёт один-два совета, а не таблицу. Из тех же данных — балл безопасности.",
+ fit:["Данные уже в API: <code>geofence_detected_service_time</code>, <code>idling_time</code>, <code>driving_time</code>, <code>actual_travel_distance</code>, <code>timeframe_violation_*</code>","Экраны: <b>Route Details</b> (Distance & Duration, Utilization), <b>Route Ended</b>","Telematics Connections дают данные о вождении"],
+ sell:"Рост производительности без давления на водителя и аргумент для снижения страховки. Тема для CFO.",
+ old:["Менеджер смотрит отчёты раз в месяц, если успевает, и говорит о проблемах только с худшими.","Поездка супервайзера с водителем — целый рабочий день на одного человека.","Водитель не знает, где теряет время, пока ему не скажут."],
+ neu:["Каждый водитель получает разбор каждый день, автоматически.","Совет конкретный: адрес, минуты, что сделать.","Менеджер видит динамику команды и тратит время только на исключения."],
+ impl:["Ночная задача на данных Route4Me: сравнение времени на точке с нормой адреса и коллег, поиск повторяющихся потерь.","Дешёвая LLM пишет два совета, синтез голоса зачитывает их в приложении.","Safe Score: телематика через Telematics Connections или SDK датчиков смартфона (цена SDK по запросу у поставщиков).","Партнёрство со страховщиком — отдельный бизнес-проект.","Команда: 1 data-инженер, 1 backend, 0.5 mobile; 3–4 месяца."],
+ costs:[["Разбор смены, дешёвая LLM","≈$0.01 на водителя в день"],["Синтез голоса 1 мин","≈$0.01–0.04"],["SDK телематики смартфона","по запросу"]],
+ params:[{k:"sec",label:"Экономия секунд на остановку через 3 месяца",val:10},{k:"cost",label:"AI на водителя в день, $",val:0.03}],
+ calc:(g,p,S)=>{const t=S*p.sec/3600*g.wage;const cost=g.drivers*g.days*p.cost;return{lines:[["Время водителей",fmt$(t)],["LLM и синтез голоса",fmt$(-cost)],["Страховка","не моделируется"]],benefit:t,cost}},
+ when:"Если коучинг воспринимается как слежка и балл используют для наказаний, водители будут саботировать фичу, и эффект исчезнет.",
+ src:[["Carv","https://getcarv.com/","датчики и голосовой коуч"],["Cluely","https://cluely.com/","подсказки в реальном времени"],["Cuvva","https://www.cuvva.com/","страховка, привязанная к реальному использованию"]],
+ risk:"Партнёрство со страховщиками строится отдельно, без него Safe Score — только внутренняя метрика."
+},
+{
+ id:"quests", name:"Route Quests", ru:"Смена как игра с квестами и прокачкой",
+ wow:3, sellScore:4, feas:5, pm:3,
+ demo:"Утром водитель видит квест дня: «Ноль неудачных доставок до 14:00». Вечером растут четыре характеристики — Скорость, Точность, Забота, Безопасность. У экипажа «Crew of 4» общий счёт недели.",
+ what:"Ежедневные короткие задания с таймером и четыре характеристики, которые растут от реальной работы. Командные цели вместо гонки одиночек. Награды настраивает компания.",
+ fit:["Экраны: <b>My Routes</b>, <b>Route Ended</b>, вкладка <b>You</b>, экипаж <b>Crew of 4</b>","API: статусы visited/failed, Proof Score из идеи 3, время на точке","Можно запустить на текущих данных без нового AI"],
+ sell:"Удержание водителей и меньше текучки. Самая быстрая в разработке идея из списка.",
+ old:["Обратная связь — месячные KPI и бонусы, которые приходят с опозданием.","Хорошая работа за день никак не видна водителю.","Текучка: каждого ушедшего нужно найти, нанять и обучить."],
+ neu:["Обратная связь в тот же день, понятная и на языке игры.","Командные цели снижают соперничество и поддерживают новичков.","Компания управляет поведением через квесты: качество фото, безопасность, ноль неудач."],
+ impl:["Движок правил на событиях Route4Me, без AI.","Админка квестов и наград для компании.","Командные цели на базе экипажей.","Команда: 1 mobile, 1 backend; 6–8 недель."],
+ costs:[["Внешние сервисы","не нужны"],["Награды","бюджет клиента"]],
+ params:[{k:"turn",label:"Годовая текучка водителей, %",val:40},{k:"red",label:"Снижение текучки благодаря фиче, % от неё",val:10},{k:"repl",label:"Стоимость замены водителя, $",val:4000}],
+ calc:(g,p,S)=>{const left=g.drivers*p.turn/100/12;const kept=left*p.red/100;const b=kept*p.repl;return{lines:[["Уходит водителей в месяц",fmtN(left,1)],["Удержано",fmtN(kept,2)],["Сэкономлено на найме и обучении",fmt$(b)]],benefit:b,cost:0}},
+ when:"Если награды завязаны только на скорость, игра толкает к нарушениям ПДД и небрежности.",
+ src:[["Grail","https://grail-app.com/","один квест в день и четыре характеристики"],["Stompers","https://www.lapa.ninja/post/stompers/","соревнования с друзьями"],["SquadEasy","https://www.lapa.ninja/post/squadeasy/","командные челленджи в компаниях"]],
+ risk:"Метрики нужно балансировать безопасностью и качеством, а не только скоростью."
+},
+{
+ id:"fatigue", name:"Fatigue Guard", ru:"Приложение замечает усталость раньше водителя",
+ wow:4, sellScore:3, feas:3, pm:12,
+ demo:"На четвёртом часу смены приложение мягко говорит: «Похоже, ты устал. Через 2 км кофейня, 10 минут отдыха не сорвут ни одно окно доставки». Перерыв уже вставлен в маршрут, ETA клиентам пересчитаны.",
+ what:"Оценка усталости по поведению (часы за рулём без перерыва, резкие манёвры, замедление относительно нормы водителя), во второй версии — по фронтальной камере. При сигнале — перерыв, встроенный в маршрут без нарушения окон.",
+ fit:["API: тип остановки <code>BREAK</code> в <code>address_stop_type</code>, повторная оптимизация, <code>time_window_*</code>","Экраны: <b>Navigation — Live Map</b>, <b>Running Late</b> с автоматическим Share ETA"],
+ sell:"Безопасность и снижение аварийности. Аргумент для крупных автопарков и регулируемых отраслей: Utilities, Oil and Gas, Government.",
+ old:["Правила рабочего времени и самоконтроль: водитель сам решает, когда отдохнуть.","Перерыв воспринимается как риск опоздать, поэтому его пропускают.","Усталость замечают после инцидента."],
+ neu:["Сигнал приходит до инцидента.","Перерыв сразу встроен в маршрут, и видно, что окна не сорвутся.","Клиенты автоматически получают новый ETA."],
+ impl:["Этап 1 без камеры: поведенческие сигналы из данных смены, вставка BREAK и пересчёт.","Этап 2: камера, анализ только на устройстве (ARKit Face Tracking, ML Kit), изображения не покидают телефон.","Юридическая проверка биометрии (например, закон BIPA в Иллинойсе).","Команда: 1 ML, 1 mobile, 0.5 backend; 4–6 месяцев с пилотом."],
+ costs:[["Анализ на устройстве","$0 за использование"],["Нагрузка на батарею","проверить в пилоте"]],
+ params:[],
+ calc:null,
+ when:"Денежный эффект — редкие, но дорогие аварии. Посчитать его честно можно только с данными страховщика или истории аварий клиента, поэтому здесь он не моделируется.",
+ src:[["SOMAREALITY","https://somareality.com/","отслеживание взгляда, когнитивная усталость"],["Dawn","https://www.lapa.ninja/post/joindawn/","ИИ-поддержка эмоционального состояния (сайт недоступен)"],["Headspace","https://www.headspace.com/","короткие практики восстановления"]],
+ risk:"Биометрия: строгие требования к согласию и хранению. Никаких медицинских формулировок, только «предложение отдохнуть»."
+},
+{
+ id:"track", name:"Live Arrival Link", ru:"Получатель по ссылке видит машину в пути и отвечает водителю",
+ wow:3, sellScore:4, feas:5, pm:3,
+ demo:"В 8:00 приёмщику склада приходит SMS: «Сегодня 2 поставки, первая около 10:40». За 20 минут до прибытия — вторая SMS со ссылкой. Открывается экран: машина на карте, ETA 10:38, «перед вами 1 остановка», водитель, номер машины, 12 паллет по заказу 92632013. Приёмщик жмёт «Ворота 4 свободны». У водителя в приложении на карточке остановки: «Подъезжай к воротам 4, приёмщик ждёт».",
+ what:"Цепочка уведомлений получателю: утром — что сегодня придёт и примерно когда, при приближении — ссылка на экран отслеживания, после доставки — подтверждение с фото. На экране: машина на карте в реальном времени, ETA и сколько остановок до вас, водитель и транспорт, состав груза. Главное отличие от обычного трекинга — обратная связь: получатель может ответить «меня не будет», «перенесите», «ворота 4», оставить инструкцию, и это сразу попадает к водителю. Для складов и B2B-приёмки — режим с воротами, контактом приёмщика и сводкой всех поставок дня.",
+ fit:["В Route4Me уже есть Customer Notifications и Online Order Tracking по <code>tracking_number</code> (по сайту и API). Фича — их развитие, а не новый продукт","API: <code>tracking_number</code>, ETA, <code>time_window_*</code>, водитель и <code>vehicle_alias</code>, <code>pieces</code>, <code>weight</code>, <code>order_inventory</code>, notes","Экраны приложения: <b>Share ETA</b>, <b>Running Late</b>, <b>Destination Card</b> — сюда приходит ответ получателя","Позиция водителя уже передаётся из приложения для Real-Time GPS Tracking"],
+ sell:"Получатель перестаёт ждать «весь день», склад готовит ворота и людей к нужному времени, водитель меньше простаивает на приёмке. Для заказчика Route4Me это ещё и заметный бренд-опыт для его клиентов, как у Яндекс Доставки или Amazon.",
+ old:["Получатель знает только дату или широкое окно и ждёт весь день.","Склад не знает точного времени: ворота заняты, приёмщика нет, водитель ждёт разгрузки.","Вопросы «где машина?» идут звонками диспетчеру или водителю.","О том, что получателя не будет, узнают только у двери — неудачный рейс.","Инструкции («въезд с другой улицы») передаются звонком, если повезёт."],
+ neu:["Точное время и живая позиция машины без звонков.","Склад готовит ворота к прибытию, разгрузка начинается сразу.","«Меня не будет» приходит до выезда — остановка переносится, рейс не тратится.","Ответы получателя сразу видны водителю на карточке остановки.","ИИ-слой: прогноз ETA с учётом опоздания и автоматическое сообщение, если окно сдвигается; ответы на простые вопросы в чате на языке получателя."],
+ impl:["Этап 1 (4–6 недель): взять существующие уведомления и трекинг Route4Me, добавить мобильный экран отслеживания по ссылке с живой позицией и «сколько остановок до вас».","Этап 2 (4 недели): ответы получателя (не будет дома, перенос, инструкция, ворота) → в notes и custom fields остановки → показ водителю на Destination Card, перенос через <code>Find Best Insertion Positions</code>.","Этап 3: режим B2B-приёмки — сводка поставок дня для склада, ворота, контакт приёмщика; автоматические сообщения при сдвиге ETA.","В США для SMS с бизнес-номеров нужна регистрация A2P 10DLC и согласие получателя.","Команда: 1 backend, 1 web, 0.5 mobile."],
+ costs:[["SMS Twilio US","$0.0083 за сообщение"],["2–3 SMS на остановку","≈$0.017–0.025"],["Email-уведомления","почти бесплатно"],["Позиция водителя и карта","уже есть в инфраструктуре Route4Me; цену карты для внешней страницы уточнить у текущего поставщика карт"]],
+ params:[{k:"sms",label:"SMS на остановку",val:2},{k:"wismo",label:"Звонков «где машина?» на 100 остановок",val:3},{k:"red",label:"Снижение таких звонков, %",val:40},{k:"ccost",label:"Стоимость одного звонка в поддержку, $",val:5},{k:"pre",label:"Неудач предотвращено ответом «меня не будет», % от остановок",val:0.5},{k:"b2b",label:"Доля остановок со складской приёмкой, %",val:2},{k:"dock",label:"Экономия минут ожидания на приёмке",val:5}],
+ calc:(g,p,S)=>{const sms=S*p.sms*0.0083;const w=S*p.wismo/100*p.red/100*p.ccost;const f=S*p.pre/100*g.fail;const d=S*p.b2b/100*p.dock*g.wage/60;return{lines:[["Меньше звонков «где машина?»",fmt$(w)],["Предотвращённые неудачные рейсы",fmt$(f)],["Меньше ожидания на складской приёмке",fmt$(d)],["SMS",fmt$(-sms)]],benefit:w+f+d,cost:sms}},
+ when:"Для маршрутов с поставками на склады (Big and Bulky, Food and Beverage, дистрибуция) поднимите долю складской приёмки: там это главный эффект, потому что каждая минута ожидания у ворот — оплачиваемый простой водителя и машины. Выгода мала, если у клиента уже включены уведомления Route4Me и получатели — склады с фиксированными окнами, которые и так всегда готовы к приёму. Тогда новое — только обратная связь от получателя к водителю.",
+ src:[["Onfleet","https://www.lapa.ninja/post/onfleet/","управление доставками с отслеживанием для получателя"],["Arrive","https://www.lapa.ninja/post/try-arrive/","статусы всех заказов в одном месте (продукт закрыт)"],["Weezy","https://www.lapa.ninja/post/weezy/","доставка за 15 минут с отслеживанием"]],
+ risk:"Сначала проверить, что именно уже умеет трекинг Route4Me, чтобы не продавать существующее как новое. Позицию водителя показывать только на подходе к адресу, а не всю смену."
+},
+{
+ id:"ar", name:"Last 50 Meters AR", ru:"Стрелка дополненной реальности до нужной двери",
+ wow:5, sellScore:3, feas:2, pm:18,
+ demo:"Водитель выходит из машины и поднимает телефон. Поверх камеры видна стрелка к нужному подъезду и метка «Вход для курьеров». В фургоне камера подсвечивает нужную коробку среди двадцати.",
+ what:"Навигация последних метров в дополненной реальности по точной точке входа, плюс поиск нужной посылки в кузове по камере. В будущем — то же в AR-очках.",
+ fit:["API: <code>curbside_lat/lng</code>, геокодинги адреса, <code>pieces</code> и инвентарь заказа","Экраны: <b>Navigation</b>, <b>Destination Card</b>, <b>Adjust Pin</b>","Точки входа можно копить из Doorstep Memory (идея 4)"],
+ sell:"Самый зрелищный слайд для презентации и выставки. Реальная польза — в больших комплексах и на складах.",
+ old:["Пин на карте ведёт к зданию, а не к двери; вход ищут глазами.","Посылку в кузове ищут перебором, особенно в конце смены.","Дешёвые решения уже закрывают часть проблемы: точный пин входа, фото входа, нумерация полок при погрузке."],
+ neu:["Стрелка ведёт прямо к двери даже в незнакомом комплексе.","Нужная коробка подсвечивается камерой.","Сильный эффект в демо и маркетинге."],
+ impl:["Позиционирование: ARCore Geospatial API (VPS на базе Street View) и ARKit Location Anchors; работает там, где есть покрытие Street View. Условия использования и цену — уточнить у Google и Apple.","Поиск посылки: распознавание этикеток и коробок на устройстве.","Точные точки входов — накопленные из Doorstep Memory.","Команда: 2 mobile (AR), 1 ML; 6+ месяцев."],
+ costs:[["ARCore Geospatial / ARKit","уточнить условия"],["Распознавание на устройстве","$0 за использование"]],
+ params:[{k:"share",label:"Доля остановок со сложным поиском входа, %",val:2},{k:"min",label:"Экономия минут на такой остановке",val:2},{k:"van",label:"Экономия секунд на поиске посылки, на остановку",val:5}],
+ calc:(g,p,S)=>{const t=S*p.share/100*p.min*g.wage/60;const v=S*p.van/3600*g.wage;return{lines:[["Поиск входа",fmt$(t)],["Поиск посылки в кузове",fmt$(v)]],benefit:t+v,cost:0}},
+ when:"Большую часть выгоды можно получить дешевле: точный пин входа и фото из Doorstep Memory, нумерация полок. AR оправдан как витрина и для сложных объектов.",
+ src:[["Specs","https://www.specs.com/","AR-очки с подсказками направления"],["Serve Robotics","https://www.serverobotics.com/","автономная доставка последней мили"],["Lens Studio","https://www.lapa.ninja/post/lens-studio/","инструменты AR-опыта"]],
+ risk:"Точности GPS у зданий не хватает: нужны накопленные точки входа и визуальное позиционирование. Это проект на несколько кварталов."
+}
+];
+
+ideas.push({
+ id:"van", mainOnly:true, name:"Van Finder + AI Address Intake", ru:"Нужная коробка за секунды, адреса из любого источника",
+ wow:4, sellScore:4, feas:4, pm:5,
+ demo:"Утром водитель фотографирует стопку накладных и пересылает скриншот из мессенджера. Через 10 секунд в маршруте 24 адреса: 2 дубля объединены, у одного адреса пометка «проверьте номер дома». На точке водитель открывает кузов и говорит «седьмая» — приложение показывает «полка B3», камера подсвечивает коробку.",
+ what:"Две связанные функции. AI Address Intake превращает любой источник — фото накладных, рукописный список, скриншот, PDF, голос — в проверенный список адресов с окнами и телефонами, объединяет дубли и помечает сомнительные адреса до выезда. Van Finder при погрузке привязывает каждую коробку к полке (скан этикетки + выбор полки), а на точке подсказывает полку и подсвечивает коробку камерой по этикетке. Это отдельная, более дешёвая версия поиска посылки без AR из идеи 10.",
+ fit:["В прототипе уже есть <b>Import Addresses</b> (Spreadsheet, contacts or photo), <b>Scan Address</b> с ручным режимом и рукописными этикетками, <b>Voice Address Input</b>. Фича делает их умнее, а не создаёт заново","API: <code>Bulk Geocode</code>, <code>Create Addresses</code>, <code>geocodings</code> с уровнем уверенности, <code>custom_fields</code>","Кузов: <code>order_inventory</code>, <code>pieces</code>, <code>Deliver Destination Inventory (Barcode)</code>"],
+ sell:"Короче утро: планирование и погрузка. Меньше ошибок в адресах и «не той коробки». Особенно сильно для небольших компаний, которые получают заказы не через API, а в мессенджерах и на бумаге.",
+ old:["Адреса вбиваются вручную или загружаются CSV с ошибками; дубли и опечатки находятся уже в пути.","Неверный адрес обнаруживается на месте — неудачный рейс.","Коробку в кузове ищут перебором, особенно к концу смены.","Ошибочная коробка обнаруживается у получателя."],
+ neu:["Любой источник превращается в список адресов за секунды, с проверкой до выезда.","Сомнительные адреса помечены, их правят заранее.","Полка подсказывается голосом или на экране, камера подсвечивает коробку.","Скан этикетки на точке подтверждает, что коробка та."],
+ impl:["Этап 1 (4–6 недель): AI Address Intake — vision-модель извлекает адреса и поля из фото, PDF и скриншотов → <code>Bulk Geocode</code> → экран проверки с уверенностью и дублями.","Этап 2 (4 недели): привязка к полке при погрузке — скан этикетки и выбор полки; подсказка полки на карточке остановки и голосом.","Этап 3: подсветка коробки камерой по этикетке, распознавание на устройстве.","Команда: 1 mobile, 1 backend, 0.5 ML; 4–5 месяцев на всё."],
+ costs:[["Извлечение адресов из фото, GPT-6 Luna","≈$0.001–0.005 за фото"],["Геокодинг","уже есть в Route4Me (Bulk Geocode)"],["Распознавание этикеток на устройстве (Apple Vision / ML Kit)","$0 за использование"]],
+ params:[{k:"van",label:"Экономия секунд на поиске коробки, на остановку",val:5},{k:"manual",label:"Доля адресов, которые сейчас вводят вручную, %",val:20},{k:"sec",label:"Экономия секунд диспетчера на адрес",val:30},{k:"bad",label:"Неудач из-за неверного адреса предотвращено, % от остановок",val:0.2},{k:"ppa",label:"Цена извлечения на адрес, $",val:0.002}],
+ calc:(g,p,S)=>{const v=S*p.van/3600*g.wage;const m=S*p.manual/100;const i=m*p.sec/3600*g.disp;const f=S*p.bad/100*g.fail;const cost=m*p.ppa;return{lines:[["Поиск коробки в кузове",fmt$(v)],["Ввод адресов диспетчером",fmt$(i)],["Предотвращённые неудачи из-за адреса",fmt$(f)],["Извлечение адресов AI",fmt$(-cost)]],benefit:v+i+f,cost}},
+ when:"AI-ввод не нужен, если все заказы приходят через API-интеграцию с чистыми адресами. Поиск в кузове мало что даёт на сервисных маршрутах с 8–20 остановками и без груза.",
+ src:[["Liist","https://www.lapa.ninja/post/liist/","скриншот превращается в сохранённое место"],["Alchemy.is","https://www.lapa.ninja/post/alchemy/","ИИ разбирает скриншоты"],["Behold","https://www.lapa.ninja/post/beholdcam/","камера находит и отмечает объекты"]],
+ risk:"Рукописные накладные распознаются с ошибками: экран проверки перед созданием маршрута обязателен. Привязка к полке работает, только если её делают при погрузке."
+});
+
+/* ---------- animated demos (main view) ---------- */
+const DEMOS={
+rescue:{cap:"Машина въезжает в геозону адреса — система сама предупреждает получателя: SMS или AI-звонок «Курьер будет через 5 минут». Канал выбирает клиент в настройках. Получателю ничего отвечать не нужно, а водитель видит в карточке, что его предупредили.",svg:`
+<svg viewBox="0 0 720 300" role="img" aria-label="Машина въезжает в геозону адреса, система отправляет получателю SMS или делает AI-звонок о том, что курьер будет через 5 минут">
+<defs><marker id="ah-r" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="ah" d="M0 0L8 4L0 8z"/></marker></defs>
+<text x="430" y="48" text-anchor="middle" class="t-s">Геозона: 5 минут до прибытия</text>
+<circle class="fence fence-hit" cx="430" cy="160" r="100"/>
+<rect class="road" x="10" y="170" width="545" height="28" rx="14"/>
+<line class="roadmark" x1="26" y1="184" x2="540" y2="184"/>
+<text x="430" y="110" text-anchor="middle" class="t-b t-x">200 E 61st St</text>
+<g transform="translate(408 118)"><path class="prim" d="M0 22L22 2L44 22Z"/><rect class="np" x="5" y="22" width="34" height="26" rx="3"/><rect class="prim" x="17" y="32" width="10" height="16" rx="2"/></g>
+<g transform="translate(20 151)"><g class="car"><rect class="prim" x="0" y="6" width="50" height="20" rx="6"/><rect class="prim" x="12" y="-5" width="26" height="14" rx="4"/><rect class="win" x="16" y="-2" width="18" height="8" rx="2"/><circle class="ink" cx="12" cy="27" r="5"/><circle class="ink" cx="38" cy="27" r="5"/></g></g>
+<path class="flow a1" d="M528 150C550 140 560 112 584 104" marker-end="url(#ah-r)"/>
+<rect class="n" x="586" y="30" width="124" height="232" rx="18"/>
+<text x="648" y="54" text-anchor="middle" class="t-s">Получатель</text>
+<g class="a2"><rect class="na" x="598" y="66" width="100" height="58" rx="10"/><text x="608" y="84" class="t-s">SMS · 10:33</text><text x="608" y="100" class="t-x">Курьер будет</text><text x="608" y="115" class="t-x">через 5 минут</text></g>
+<g class="a3"><text x="648" y="141" text-anchor="middle" class="t-b t-x">или</text><rect class="np" x="598" y="150" width="100" height="70" rx="10"/><text x="608" y="168" class="t-b t-x">AI-звонок</text><text x="608" y="186" class="t-sd">«Курьер будет</text><text x="608" y="202" class="t-sd">через 5 минут»</text></g>
+<g class="a4"><path class="flow" d="M586 236C560 252 545 266 520 272" marker-end="url(#ah-r)"/><rect class="na" x="190" y="258" width="326" height="32" rx="16"/><text x="353" y="279" text-anchor="middle" class="t-x">Водителю: «Получатель предупреждён · 10:33»</text></g>
+</svg>`},
+
+copilot:{cap:"Route Copilot (голос) и Proof Vision (камера) — два входа одного помощника на точке. Всё, что они собирают, питает Doorstep Memory и Doorstep Live Link, а следующим шагом — AR-навигацию последних 50 метров.",svg:`
+<svg viewBox="0 0 720 300" role="img" aria-label="Route Copilot и Proof Vision объединяются в помощника на точке, который питает Doorstep Memory, Doorstep Live Link и AR Last 50 Meters">
+<defs><marker id="ah-c" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="ah" d="M0 0L8 4L0 8z"/></marker></defs>
+<g data-go="copilot"><rect class="np" x="16" y="36" width="200" height="70" rx="14"/>
+<rect class="prim" x="34" y="54" width="12" height="20" rx="6"/><path class="ln" d="M28 68a12 12 0 0 0 24 0M40 80v8"/>
+<text x="64" y="66" class="t-b">02 Route Copilot</text><text x="64" y="86" class="t-s">голос → действие</text></g>
+<g data-go="proof"><rect class="np" x="16" y="150" width="200" height="70" rx="14"/>
+<rect class="prim" x="28" y="174" width="26" height="20" rx="4"/><rect class="prim" x="35" y="169" width="10" height="6" rx="2"/><circle class="cam" cx="41" cy="184" r="6"/>
+<text x="64" y="180" class="t-b">03 Proof Vision</text><text x="64" y="200" class="t-s">камера → проверка</text></g>
+<path class="flow" d="M216 71C246 71 244 122 272 122" marker-end="url(#ah-c)"/>
+<path class="flow" d="M216 185C246 185 244 140 272 140" marker-end="url(#ah-c)"/>
+<g class="glow"><rect class="nfill" x="274" y="92" width="176" height="76" rx="16"/></g>
+<text x="362" y="124" text-anchor="middle" class="t-on t-b">Водитель на точке</text>
+<text x="362" y="146" text-anchor="middle" class="t-ons">ИИ слышит и видит</text>
+<path class="flow" d="M450 118C475 118 474 64 498 64" marker-end="url(#ah-c)"/>
+<path class="flow" d="M450 130C474 130 474 142 498 142" marker-end="url(#ah-c)"/>
+<path class="flow" d="M450 142C475 142 474 224 498 224" marker-end="url(#ah-c)"/>
+<g data-go="memory"><rect class="n" x="500" y="32" width="204" height="64" rx="14"/><text x="516" y="58" class="t-b">04 Doorstep Memory</text><text x="516" y="78" class="t-s">помнит каждый адрес</text></g>
+<g data-go="live"><rect class="n" x="500" y="110" width="204" height="64" rx="14"/><text x="516" y="136" class="t-b">05 Doorstep Live Link</text><text x="516" y="156" class="t-s">видео и перевод у двери</text></g>
+<g data-go="ar"><rect class="nd" x="500" y="192" width="204" height="64" rx="14"/><text x="516" y="218" class="t-b">+ AR · Last 50 Meters</text><text x="516" y="238" class="t-s">идея 10: стрелка до двери</text></g>
+<text x="360" y="288" text-anchor="middle" class="t-s">Голос и камера собирают данные на точке → память адреса, живая связь и AR их используют</text>
+</svg>`},
+
+coach:{cap:"ИИ разбирает каждую смену: водитель получает личные советы и квест дня из тех же данных. Четыре характеристики растут от реальной работы.",svg:`
+<svg viewBox="0 0 720 300" role="img" aria-label="Данные смены проходят AI-разбор и превращаются в советы коуча, квест дня и рост характеристик водителя">
+<defs><marker id="ah-k" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="ah" d="M0 0L8 4L0 8z"/></marker></defs>
+<rect class="n" x="16" y="30" width="230" height="88" rx="14"/>
+<text x="32" y="54" class="t-b">Смена · 15 остановок</text>
+<circle class="prim" cx="38" cy="82" r="6"/><circle class="prim" cx="60" cy="82" r="6"/><circle class="prim" cx="82" cy="82" r="6"/><circle class="prim" cx="104" cy="82" r="6"/><circle class="prim" cx="126" cy="82" r="6"/><circle class="prim" cx="148" cy="82" r="6"/>
+<circle class="pin" cx="170" cy="82" r="7"/><circle class="track" cx="192" cy="82" r="6"/><circle class="track" cx="214" cy="82" r="6"/>
+<text x="170" y="106" text-anchor="middle" class="t-s">+6 мин</text>
+<path class="flow" d="M131 118L131 148" marker-end="url(#ah-k)"/>
+<rect class="nfill" x="40" y="150" width="182" height="56" rx="14"/>
+<text x="131" y="174" text-anchor="middle" class="t-on t-b">AI-разбор смены</text>
+<text x="131" y="193" text-anchor="middle" class="t-ons">время, простой, маршрут</text>
+<path class="flow" d="M222 166C256 166 254 80 288 80" marker-end="url(#ah-k)"/>
+<path class="flow" d="M222 190C256 190 254 210 288 210" marker-end="url(#ah-k)"/>
+<g data-go="coach"><rect class="np" x="290" y="30" width="200" height="100" rx="14"/>
+<text x="306" y="54" class="t-b">Коуч · 60 секунд</text>
+<text x="306" y="76" class="t-x">«На 3 адресах ты 6 минут</text><text x="306" y="93" class="t-x">искал парковку. Вход</text><text x="306" y="110" class="t-x">для курьеров — сзади»</text></g>
+<g data-go="quests"><rect class="na" x="290" y="160" width="200" height="100" rx="14"/>
+<text x="306" y="184" class="t-b">Квест дня</text>
+<text x="306" y="204" class="t-x">0 неудач до 14:00</text>
+<rect class="track" x="306" y="218" width="168" height="10" rx="5"/><rect class="act grow" x="306" y="218" width="118" height="10" rx="5"/>
+<text x="306" y="248" class="t-s">7 из 10 остановок без ошибок</text></g>
+<path class="flow" d="M490 210C506 210 504 150 520 150" marker-end="url(#ah-k)"/>
+<rect class="n" x="522" y="30" width="182" height="230" rx="14"/>
+<text x="538" y="54" class="t-b">Характеристики</text>
+<text x="538" y="82" class="t-s">Скорость</text><rect class="track" x="538" y="90" width="150" height="10" rx="5"/><rect class="prim grow" x="538" y="90" width="120" height="10" rx="5"/>
+<text x="538" y="132" class="t-s">Точность</text><rect class="track" x="538" y="140" width="150" height="10" rx="5"/><rect class="prim grow g2" x="538" y="140" width="96" height="10" rx="5"/>
+<text x="538" y="182" class="t-s">Забота</text><rect class="track" x="538" y="190" width="150" height="10" rx="5"/><rect class="prim grow g3" x="538" y="190" width="132" height="10" rx="5"/>
+<text x="538" y="232" class="t-s">Безопасность</text><rect class="track" x="538" y="240" width="150" height="10" rx="5"/><rect class="prim grow g4" x="538" y="240" width="108" height="10" rx="5"/>
+</svg>`},
+
+fatigue:{cap:"Кривая усталости пересекает порог → перерыв встраивается в маршрут, следующие остановки сдвигаются, окна доставки сохраняются, клиенты получают новый ETA.",svg:`
+<svg viewBox="0 0 720 300" role="img" aria-label="Сигнал усталости превышает порог, в маршрут вставляется перерыв, окна доставки соблюдены">
+<defs><marker id="ah-f" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="ah" d="M0 0L8 4L0 8z"/></marker></defs>
+<line class="ln" x1="40" y1="150" x2="680" y2="150"/>
+<text x="40" y="168" text-anchor="middle" class="t-s">0 ч</text><text x="200" y="168" text-anchor="middle" class="t-s">2 ч</text><text x="360" y="168" text-anchor="middle" class="t-s">4 ч</text><text x="520" y="168" text-anchor="middle" class="t-s">6 ч</text><text x="680" y="168" text-anchor="middle" class="t-s">8 ч</text>
+<line class="thr" x1="40" y1="80" x2="680" y2="80"/>
+<text x="44" y="72" class="t-s">Порог усталости</text>
+<path class="curve draw" d="M40 140C180 136 300 118 400 92S560 50 680 38"/>
+<g class="a2"><circle class="pin" cx="440" cy="80" r="7"/><text x="454" y="104" class="t-sd">Сигнал: 4 часа без перерыва</text></g>
+<path class="flow a2" d="M440 90C432 150 330 168 312 202" marker-end="url(#ah-f)"/>
+<g transform="translate(40 206)"><rect class="n" width="92" height="36" rx="10"/><text x="46" y="23" text-anchor="middle" class="t-x">Стоп 11</text></g>
+<g transform="translate(145 206)"><rect class="n" width="92" height="36" rx="10"/><text x="46" y="23" text-anchor="middle" class="t-x">Стоп 12</text></g>
+<g class="a3" transform="translate(250 206)"><rect class="na" width="120" height="36" rx="10"/><text x="60" y="23" text-anchor="middle" class="t-x t-b">Перерыв 10 мин</text></g>
+<g class="shift"><g transform="translate(250 206)"><rect class="n" width="92" height="36" rx="10"/><text x="46" y="23" text-anchor="middle" class="t-x">Стоп 13</text></g><g transform="translate(355 206)"><rect class="n" width="92" height="36" rx="10"/><text x="46" y="23" text-anchor="middle" class="t-x">Стоп 14</text></g></g>
+<g class="a4" transform="translate(592 206)"><rect class="na" width="116" height="36" rx="18"/><text x="58" y="23" text-anchor="middle" class="t-x">Окна соблюдены</text></g>
+<text x="40" y="276" class="t-s">BREAK вставляется в маршрут, ETA клиентам пересчитываются автоматически</text>
+</svg>`},
+
+track:{cap:"Получатель по ссылке видит машину и ETA, отвечает одной кнопкой — и ответ сразу появляется у водителя на карточке остановки.",svg:`
+<svg viewBox="0 0 720 300" role="img" aria-label="Получатель видит машину на карте по ссылке и отвечает водителю, ответ появляется в приложении водителя">
+<defs><marker id="ah-t" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="ah" d="M0 0L8 4L0 8z"/></marker></defs>
+<rect class="n" x="16" y="18" width="172" height="266" rx="18"/>
+<text x="102" y="40" text-anchor="middle" class="t-s">Получатель · склад</text>
+<rect class="na" x="28" y="50" width="148" height="42" rx="10"/><text x="38" y="66" class="t-s">SMS · 8:00</text><text x="38" y="83" class="t-sd">Первая поставка ~10:40</text>
+<rect class="map" x="28" y="100" width="148" height="100" rx="10"/>
+<path class="route" d="M44 186C70 170 90 180 110 150S150 128 160 118"/>
+<circle class="pin" cx="160" cy="118" r="6"/>
+<g transform="translate(44 186)"><g class="drive"><circle class="prim" r="7"/><circle class="win" r="3"/></g></g>
+<text x="38" y="220" class="t-b t-x">ETA 10:38</text><text x="38" y="236" class="t-s">Перед вами 1 остановка</text>
+<rect class="np pulse" x="28" y="248" width="148" height="26" rx="13"/><text x="102" y="265" text-anchor="middle" class="t-x t-b">Ворота 4 свободны</text>
+<path class="flow" d="M530 90L192 90" marker-end="url(#ah-t)"/>
+<text x="361" y="80" text-anchor="middle" class="t-s">Позиция машины и ETA → получателю</text>
+<rect class="nfill" x="300" y="128" width="122" height="40" rx="20"/><text x="361" y="153" text-anchor="middle" class="t-on t-b t-x">Route4Me</text>
+<g class="a3"><path class="flow" d="M190 260C330 260 400 172 530 166" marker-end="url(#ah-t)"/><text x="361" y="250" text-anchor="middle" class="t-s">Ответ: ворота, перенос, инструкция → водителю</text></g>
+<rect class="n" x="532" y="18" width="172" height="266" rx="18"/>
+<text x="618" y="40" text-anchor="middle" class="t-s">Водитель · R4M Next</text>
+<rect class="np" x="544" y="54" width="148" height="70" rx="10"/><text x="554" y="74" class="t-b t-x">Следующая</text><text x="554" y="92" class="t-x">Склад Lex Ave</text><text x="554" y="110" class="t-s">ETA 10:38 · 12 паллет</text>
+<g class="a4"><rect class="na" x="544" y="136" width="148" height="58" rx="10"/><text x="554" y="155" class="t-s">Ответ получателя</text><text x="554" y="173" class="t-b t-x">Ворота 4</text><text x="554" y="188" class="t-s">приёмщик ждёт</text></g>
+</svg>`},
+
+van:{cap:"Слева: адреса из фото, скриншота, голоса или таблицы превращаются в проверенный список. Справа: водитель говорит номер остановки — приложение показывает полку, камера подсвечивает коробку.",svg:`
+<svg viewBox="0 0 720 300" role="img" aria-label="AI извлекает адреса из разных источников в проверенный список; в кузове нужная коробка подсвечивается на полке B3">
+<defs><marker id="ah-v" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="ah" d="M0 0L8 4L0 8z"/></marker></defs>
+<text x="16" y="22" class="t-b t-x">AI-добавление адресов</text>
+<text x="430" y="22" class="t-b t-x">Поиск в кузове</text>
+<rect class="n" x="16" y="36" width="118" height="32" rx="10"/><text x="26" y="57" class="t-x">Фото накладной</text>
+<rect class="n" x="16" y="84" width="118" height="32" rx="10"/><text x="26" y="105" class="t-x">Скриншот</text>
+<rect class="n" x="16" y="132" width="118" height="32" rx="10"/><text x="26" y="153" class="t-x">Голос</text>
+<rect class="n" x="16" y="180" width="118" height="32" rx="10"/><text x="26" y="201" class="t-x">Таблица, PDF</text>
+<path class="flow" d="M134 52C144 52 140 120 148 124"/><path class="flow" d="M134 100C144 100 140 126 148 128"/><path class="flow" d="M134 148C144 148 140 132 148 132"/><path class="flow" d="M134 196C144 196 140 138 148 136"/>
+<g class="glow"><rect class="nfill" x="150" y="104" width="64" height="56" rx="14"/></g><text x="182" y="137" text-anchor="middle" class="t-on t-b">AI</text>
+<path class="flow" d="M214 132L232 132" marker-end="url(#ah-v)"/>
+<rect class="n" x="234" y="32" width="174" height="236" rx="14"/>
+<text x="248" y="56" class="t-b t-x">24 адреса в маршруте</text>
+<g class="a1"><text x="248" y="82" class="t-x">✓ 200 E 61st St</text><text x="248" y="102" class="t-x">✓ 1275 1st Ave</text></g>
+<g class="a2"><text x="248" y="122" class="t-x">✓ 1430 2nd Ave</text><text x="248" y="146" class="t-s">2 дубля объединены</text></g>
+<g class="a3"><rect class="nw" x="244" y="160" width="154" height="46" rx="8"/><text x="254" y="179" class="t-x t-b">55 E 96th St</text><text x="254" y="197" class="t-s">проверьте номер дома</text></g>
+<g class="a4"><text x="248" y="232" class="t-s">Окна и телефоны</text><text x="248" y="248" class="t-s">извлечены из накладных</text></g>
+<rect class="n" x="430" y="32" width="274" height="196" rx="18"/>
+<rect class="box" x="446" y="48" width="74" height="36" rx="6"/><text x="483" y="71" text-anchor="middle" class="t-s">A1</text>
+<rect class="box" x="530" y="48" width="74" height="36" rx="6"/><text x="567" y="71" text-anchor="middle" class="t-s">B1</text>
+<rect class="box" x="614" y="48" width="74" height="36" rx="6"/><text x="651" y="71" text-anchor="middle" class="t-s">C1</text>
+<rect class="box" x="446" y="92" width="74" height="36" rx="6"/><text x="483" y="115" text-anchor="middle" class="t-s">A2</text>
+<rect class="box" x="530" y="92" width="74" height="36" rx="6"/><text x="567" y="115" text-anchor="middle" class="t-s">B2</text>
+<rect class="box" x="614" y="92" width="74" height="36" rx="6"/><text x="651" y="115" text-anchor="middle" class="t-s">C2</text>
+<rect class="box" x="446" y="136" width="74" height="36" rx="6"/><text x="483" y="159" text-anchor="middle" class="t-s">A3</text>
+<rect class="nw pulse" x="530" y="136" width="74" height="36" rx="6"/><text x="567" y="159" text-anchor="middle" class="t-x t-b">B3 · стоп 7</text>
+<rect class="box" x="614" y="136" width="74" height="36" rx="6"/><text x="651" y="159" text-anchor="middle" class="t-s">C3</text>
+<rect class="box" x="446" y="180" width="74" height="36" rx="6"/><text x="483" y="203" text-anchor="middle" class="t-s">A4</text>
+<rect class="box" x="530" y="180" width="74" height="36" rx="6"/><text x="567" y="203" text-anchor="middle" class="t-s">B4</text>
+<rect class="box" x="614" y="180" width="74" height="36" rx="6"/><text x="651" y="203" text-anchor="middle" class="t-s">C4</text>
+<g class="a2"><rect class="np" x="430" y="242" width="140" height="40" rx="20"/><text x="500" y="267" text-anchor="middle" class="t-x">«Седьмая»</text></g>
+<path class="flow a3" d="M560 242C574 230 572 200 568 176" marker-end="url(#ah-v)"/>
+<g class="a4"><text x="590" y="256" class="t-sd">Полка B3</text><text x="590" y="272" class="t-s">камера подсвечивает</text></g>
+</svg>`}
+};
+const SEE={proof:"copilot",memory:"copilot",live:"copilot",ar:"copilot",quests:"coach"};
+const DEMO_TITLE={rescue:["01","Rescue Call Agent · геозона, SMS или AI-звонок"],copilot:["02 + 03 → 04 · 05 · 10","Помощник на точке: голос, камера, память адреса, живая связь, AR"],coach:["06 + 07","Live Coach и Route Quests · разбор смены"],fatigue:["08","Перерывы и Fatigue Guard"],track:["09","Live Arrival Link · ссылка с отслеживанием"],van:["11","Van Finder + AI Address Intake"]};
+const REPLAY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>';
+
+/* ---------- shared notes ---------- */
+const NOTES=`
+<section class="notes" aria-label="Откуда цены">
+  <h2 style="font-size:19px">Откуда цены</h2>
+  <ul>
+    <li>Цены поставщиков проверены на их сайтах 20 ноября 2026: <a href="https://vapi.ai/pricing" target="_blank" rel="noopener">Vapi</a> (хостинг $0.05/мин плюс провайдеры речи и связи), <a href="https://www.twilio.com/en-us/voice/pricing/us" target="_blank" rel="noopener">Twilio Voice US</a> (исходящий звонок $0.014/мин, местный номер $1.15/мес), <a href="https://www.twilio.com/en-us/sms/pricing/us" target="_blank" rel="noopener">Twilio SMS US</a> ($0.0083 за сообщение), <a href="https://deepgram.com/pricing" target="_blank" rel="noopener">Deepgram</a> (потоковое распознавание Nova-3 $0.29/час, мультиязычное $0.35/час), <a href="https://openai.com/api/pricing/" target="_blank" rel="noopener">OpenAI</a> (GPT-6 Luna $0.10 / $0.50 за 1M токенов, голосовая модель GPT-Live $0.05/мин), <a href="https://livekit.io/pricing" target="_blank" rel="noopener">LiveKit</a> (планы $0–500/мес, трафик $0.10–0.12/ГБ сверх лимита), <a href="https://www.heygen.com/pricing" target="_blank" rel="noopener">HeyGen</a> (планы от $29/мес, цена API за минуту на основной странице не опубликована).</li>
+    <li>Ставка водителя: медиана для водителей доставки в США — $21.13 в час (<a href="https://www.bls.gov/ooh/transportation-and-material-moving/delivery-truck-drivers-and-driver-sales-workers.htm" target="_blank" rel="noopener">BLS, май 2025</a>). В допущениях взято $30 в час как полная стоимость с налогами и накладными — это оценка, а не данные BLS.</li>
+    <li>Стоимость неудачной доставки, доля «клиент не открыл», стоимость спора и текучки — допущения без проверенного источника. Их нужно взять у клиента или из данных Route4Me.</li>
+  </ul>
+</section>
+<section class="notes" aria-label="Что не проверено">
+  <h2 style="font-size:19px">Что не проверено</h2>
+  <ul>
+    <li>Идеи не сверены с конкурентами (Onfleet, Circuit, Spoke, Samsara и другие). Часть механик у кого-то может уже быть, особенно анализ фото и коучинг водителей.</li>
+    <li>Трудоёмкость — экспертная оценка, не согласованная с командой разработки. Стоимость человеко-месяца — допущение.</li>
+    <li>Автоматические звонки с ИИ-голосом, видео и биометрия требуют юридической проверки. В США FCC в феврале 2024 года отнесла ИИ-голоса к «искусственным» по закону TCPA, поэтому для таких звонков нужно согласие получателя.</li>
+    <li>Часть продуктов из каталога уже закрыта: Rewind, Cobot, Humane Ai Pin, Dawn. Для них ссылка ведёт на сохранённую страницу в lapa.ninja. Домен heybicycle.com занят посторонним сайтом и в источники не включён.</li>
+  </ul>
+</section>`;
+document.querySelectorAll('.notes-slot').forEach(el=>el.innerHTML=NOTES);
+
+/* ---------- new ideas (main view) ---------- */
+const NEW=[
+{
+ id:"hot", name:"Hot Job", ru:"ИИ вставляет срочный заказ в маршрут ближайшего водителя",
+ wow:5, sellScore:5, feas:5, pm:4,
+ demo:"Клиент звонит в 11:42: «Заберите возврат сегодня». Через 5 секунд у ближайшего водителя всплывает карточка: «+6 минут к маршруту, 0 опозданий, $85. Взять?». Водитель жмёт «Взять», новый стоп встаёт после текущего, ETA всех следующих клиентов пересчитаны.",
+ what:"Когда в течение дня появляется новый заказ, сервер проверяет все маршруты в работе и выбирает того водителя, кому он обойдётся дешевле всего. Водитель видит цену решения в минутах, опозданиях и деньгах и принимает заказ одной кнопкой. ИИ объясняет выбор простыми словами и учитывает, кто сегодня уже перегружен.",
+ fit:["API уже есть: <b>Dynamic Insert</b> — <code>POST /routes/lookup-for-new-destination</code> возвращает <code>recommended_insertion_stop_number</code>, <code>percentage_time_increase</code>, <code>time_window_violations</code>","Режимы вставки: <code>optimal_after_last_visited</code>, <code>end_of_route</code>, <code>optimal_anywhere</code>","Экраны: Route Overview — Started, Destinations List, Route Editing (ETA пересчитываются)"],
+ sell:"Это видно в деньгах сразу: больше заказов в тот же день без лишних машин и без диспетчера на телефоне. Бэкенд уже написан — фича выглядит как магия, а стоит недорого.",
+ old:["Диспетчер смотрит на карту и прикидывает, кто ближе.","Звонит водителю, тот за рулём и не может ответить.","Вставляет стоп вручную, ETA следующих клиентов ломаются.","Часть срочных заказов отклоняют: проще сказать «завтра»."],
+ neu:["Расчёт по всем маршрутам за секунды, с учётом окон доставки.","Водитель видит цену: «+6 мин, 0 опозданий» и сам соглашается.","Маршрут и ETA пересчитываются автоматически.","Срочные заказы берут в тот же день — это дополнительная выручка."],
+ impl:["Неделя 1–2: сценарий и правила (кому предлагать, сколько ждать ответа, что делать при отказе).","Неделя 3–6: push-карточка в приложении, кнопки «Взять» / «Не могу», вызов Dynamic Insert, вставка в маршрут.","Неделя 7–8: объяснение выбора через LLM, отчёт диспетчеру «сколько заказов взято за день».","Команда: 1 backend, 1 mobile, QA."],
+ costs:[["Dynamic Insert (своё API)","$0"],["LLM для объяснения, Gemini 3.1 Flash-Lite","$0.25 / $1.50 за 1M токенов, < $0.001 на заказ"],["Push-уведомления","$0 (FCM / APNs)"]],
+ params:[{k:"hot",label:"Срочных заказов в день на автопарк",val:10},{k:"acc",label:"Из них теперь берут, а раньше отказывали, %",val:30},{k:"margin",label:"Маржа одного заказа, $",val:40},{k:"dmin",label:"Минут диспетчера на ручную вставку",val:6}],
+ calc:(g,p,S)=>{const n=p.hot*g.days;const rev=n*p.acc/100*p.margin;const d=n*p.dmin/60*g.disp;const cost=n*0.001;return{lines:[["Срочных заказов в месяц",fmtN(n)],["Дополнительная маржа",fmt$(rev)],["Время диспетчера",fmt$(d)],["LLM",fmt$(-cost)]],benefit:rev+d,cost}},
+ when:"Не нужно, если все заказы известны накануне и маршруты закрыты с утра. Мало пользы при 2–3 машинах: диспетчер и так знает, кто где.",
+ src:[["Swagger Route4Me","","Dynamic Insert API, режимы вставки и проверка окон"],["Upper","https://www.upperinc.com/","AI-диспетчер с оценкой уверенности назначения"],["Onfleet","https://onfleet.com/blog/onfleet-product-update-q1-2026/","водители сами берут свободные задачи"]],
+ risk:"Нужны правила справедливости: один и тот же водитель не должен получать все срочные заказы. Проверить скорость Dynamic Insert на 50+ маршрутах одновременно."
+},
+{
+ id:"resolve", name:"Exception Resolver", ru:"Одна кнопка «не получилось» — ИИ решает, что делать дальше",
+ wow:5, sellScore:5, feas:4, pm:6,
+ demo:"Водитель у закрытого офиса жмёт «Закрыто». Через 3 секунды: «Перенёс на завтра 10–12, получатель получил SMS, отправитель видит причину. Следующий стоп — 4 минуты». Водитель не звонил никому.",
+ what:"ИИ-агент получает причину неудачи и применяет правила конкретного клиента: сколько попыток, можно ли оставить у соседа, есть ли постамат рядом, когда вернуть на склад. Он сам переносит стоп через Dynamic Insert, отправляет SMS получателю и статус отправителю, а водителю показывает только следующий шаг.",
+ fit:["Экраны: <b>Can't Complete</b>, Destination Actions, Route Overview","API: notes с <code>activity_type</code>, <b>Dynamic Insert</b> для переноса, <b>Customer Notification History</b> для SMS","Правила клиента — новое: настройки в веб-части"],
+ sell:"Каждая неудача сейчас стоит денег и звонков. Здесь клиент видит, что неудачи закрываются за секунды и по его правилам. У конкурентов такие агенты есть только у диспетчера, не у водителя.",
+ old:["Водитель звонит диспетчеру и ждёт решения у двери.","Диспетчер вручную переносит стоп и пишет клиенту.","Решения разные у разных людей, правила клиента нарушаются.","Отправитель узнаёт о проблеме вечером из отчёта."],
+ neu:["Решение за секунды, без звонка.","Одинаковые правила для всех водителей.","Получатель и отправитель узнают сразу.","Часть неудач превращается в доставку: постамат, сосед, перенос в окно."],
+ impl:["Неделя 1–3: редактор правил клиента в веб-части (попытки, постаматы, соседи, возврат).","Неделя 4–8: агент на LLM с функциями: перенести, уведомить, сменить статус. Кнопки причин в приложении.","Неделя 9–12: отчёт «что агент решил и почему», ручное подтверждение для дорогих грузов.","Команда: 1 backend, 1 mobile, 0.5 дизайнера, QA."],
+ costs:[["LLM, Gemini 3.1 Flash-Lite","≈$0.002 на случай"],["SMS Twilio US, 2 сообщения","$0.0083 × 2"],["Dynamic Insert","$0, своё API"]],
+ params:[{k:"exc",label:"Доля остановок с проблемой, %",val:3},{k:"dmin",label:"Минут диспетчера на случай",val:3},{k:"vmin",label:"Минут водителя на звонок",val:2},{k:"save",label:"Из них ИИ спасает доставку, %",val:10}],
+ calc:(g,p,S)=>{const n=S*p.exc/100;const d=n*p.dmin/60*g.disp;const v=n*p.vmin/60*g.wage;const s=n*p.save/100*g.fail;const cost=n*(0.002+0.0166);return{lines:[["Случаев в месяц",fmtN(n)],["Время диспетчера",fmt$(d)],["Время водителя",fmt$(v)],["Спасённые доставки",fmt$(s)],["LLM и SMS",fmt$(-cost)]],benefit:d+v+s,cost}},
+ when:"Мало пользы, если неудач меньше 1% или у клиента одно правило на всё («вернуть на склад»). Тогда хватит простой кнопки без ИИ.",
+ src:[["FarEye PILOT","https://fareye.com/","ИИ-агенты для неудачных доставок у диспетчера"],["Nash","https://www.usenash.com/","агенты диспетчеризации и поддержки"],["Swagger Route4Me","","Dynamic Insert, Customer Notification History"]],
+ risk:"Агент не должен решать то, что может стоить клиенту денег (дорогой груз, лекарства) — там нужно подтверждение человека. Проверить согласие получателей на SMS."
+},
+{
+ id:"store", name:"Van Store", ru:"ИИ предлагает допродажу у двери из того, что лежит в машине",
+ wow:5, sellScore:5, feas:4, pm:6,
+ demo:"Водитель приезжает в кафе. На экране: «Обычно берут молоко 10 л ×2 — в машине есть 4». Водитель предлагает, кафе соглашается, позиция добавлена в счёт одной кнопкой.",
+ what:"ИИ смотрит историю заказов клиента и то, что сейчас лежит в машине, и предлагает одну-две позиции, которые клиент скорее всего возьмёт. Цена берётся из прайс-листа клиента, позиция сразу попадает в накладную, остаток в машине уменьшается.",
+ fit:["API уже есть: <b>Vehicle Inventory</b> — <code>GET/PATCH /vehicle-inventory/{vehicle_id}</code>","<b>ERP</b>: <code>destination-inventories/bulk-store</code> (позиции, цена, <code>pricing_list_id</code>), <code>/price-lists</code>, <code>/receipt</code>","Экраны: POD Tasks, Unload Items, Destination Info → Order"],
+ sell:"Это не экономия, а новая выручка клиента — такие фичи продаются легче всего. Для дистрибуции напитков, продуктов, расходников и сервисных компаний это прямые деньги с каждого маршрута.",
+ old:["Водитель не знает, что клиент обычно берёт.","Допродажа зависит от опыта конкретного водителя.","Лишний товар возвращается на склад.","Добавить позицию в накладную на месте сложно — проще не предлагать."],
+ neu:["Подсказка по истории клиента и остаткам в машине.","Каждый водитель продаёт как лучший.","Товар уходит с машины, а не возвращается.","Позиция и цена попадают в накладную одной кнопкой."],
+ impl:["Неделя 1–3: подключить ERP и Vehicle Inventory к приложению, экран «в машине».","Неделя 4–8: рекомендации — сначала правила (частые покупки), затем модель по истории заказов.","Неделя 9–12: добавление в накладную, отчёт «допродажи по водителям».","Команда: 1 backend, 1 mobile, 0.5 data-инженера, QA."],
+ costs:[["Рекомендации на своих данных","$0 сторонних затрат"],["LLM для формулировки подсказки (опционально)","< $0.001 на стоп"],["Платёжный SDK (если оплата на месте)","см. идею 09"]],
+ params:[{k:"share",label:"Остановок, где есть что предложить, %",val:20},{k:"conv",label:"Из них клиент соглашается, %",val:5},{k:"avg",label:"Средняя допродажа, $",val:30},{k:"mrg",label:"Маржа, %",val:35}],
+ calc:(g,p,S)=>{const n=S*p.share/100;const sold=n*p.conv/100;const m=sold*p.avg*p.mrg/100;const cost=n*0.0005;return{lines:[["Предложений в месяц",fmtN(n)],["Продаж",fmtN(sold)],["Маржа допродаж",fmt$(m)],["Подсказки ИИ",fmt$(-cost)]],benefit:m,cost}},
+ when:"Не работает в посылочной доставке: в машине чужие заказы, продавать нечего. Нужна дистрибуция, сервис или собственный товар клиента.",
+ src:[["Swagger Route4Me","","Vehicle Inventory, ERP: накладные, прайс-листы, чеки"],["ServiceTitan Atlas","https://help.servicetitan.com/","подсказки технику по оборудованию и запчастям"]],
+ risk:"Нужны точные остатки в машине — иначе ИИ предложит то, чего нет. Проверить, сколько клиентов Route4Me уже ведут склад и ERP в системе."
+},
+{
+ id:"shield", name:"Dispute Shield", ru:"Пакет доказательств на каждый стоп и ответ на претензию в один клик",
+ wow:3, sellScore:5, feas:5, pm:3,
+ demo:"Получатель пишет «посылку не привезли». Диспетчер открывает стоп и видит пакет: трек GPS у двери 2 минуты, фото, скан метки, время. Нажимает «Ответить» — письмо с доказательствами уходит. Отдельно: «3 стопа отмечены за 40 секунд в 300 м от адресов» — флаг на водителя.",
+ what:"Приложение само собирает доказательства по каждому стопу: точки GPS, время у двери, фото, скан, подпись. Пакет защищён от правки. ИИ готовит ответ на претензию и отдельно ищет подозрительные отметки: подтверждение вдали от адреса или пачкой за секунды.",
+ fit:["Данные уже есть: POD Tasks (фото, подпись, скан, код), трекинг, <b>Analytics</b> — логи прибытия, ухода и геозон","<b>Tracking Metrics</b>: <code>segments/actuals</code>","Новое: защищённый пакет и сравнение отметки с местом"],
+ sell:"Претензии «не получил» стоят денег и времени поддержки. Клиент видит, что спор закрывается за минуту, а нечестные отметки ловятся автоматически.",
+ old:["Поддержка вручную ищет фото и трек по разным экранам.","Часть споров проигрывают: доказательства не собраны.","Отметки «доставлено» издалека никто не проверяет.","Ответ клиенту занимает 15–30 минут."],
+ neu:["Все доказательства в одном пакете на каждый стоп.","Ответ на претензию за один клик.","Подозрительные отметки помечаются сами.","Меньше возвратов денег и повторных отправок."],
+ impl:["Неделя 1–3: сбор пакета на устройстве, хеш и хранение.","Неделя 4–6: экран стопа в веб-части с пакетом, шаблон ответа, генерация ответа LLM.","Неделя 7–8: правила аномалий (расстояние, скорость отметок).","Команда: 1 backend, 1 mobile."],
+ costs:[["Хранение фото и треков","копейки, уже в инфраструктуре"],["LLM для текста ответа","< $0.001 на претензию"]],
+ params:[{k:"claims",label:"Претензий на 1000 остановок",val:1.5},{k:"avg",label:"Средняя сумма претензии, $",val:45},{k:"won",label:"Дополнительно выигранных споров, %",val:40},{k:"cs",label:"Минут поддержки на спор сейчас",val:20}],
+ calc:(g,p,S)=>{const n=S*p.claims/1000;const won=n*p.won/100*p.avg;const t=n*Math.max(0,p.cs-5)/60*g.disp;const cost=5;return{lines:[["Претензий в месяц",fmtN(n)],["Выигранные споры",fmt$(won)],["Время поддержки",fmt$(t)],["Хранение и LLM",fmt$(-cost)]],benefit:won+t,cost}},
+ when:"Мало пользы, где претензий почти нет: B2B-поставки с подписью приёмщика. Основная выгода — посылки в частные дома и квартиры.",
+ src:[["Amazon","https://www.aboutamazon.com/news/transportation/smart-glasses-amazon-delivery-drivers","проверка фото доставки и предупреждение о неверном месте"],["Samsara","https://www.samsara.com/","отчёты для защиты водителей"]],
+ risk:"Флаги на водителей нужно показывать аккуратно — это не наказание, а повод проверить. Хранение треков — по правилам приватности страны."
+},
+{
+ id:"report", name:"Field Report Autopilot", ru:"Отчёт о работе, запчасти и предложение клиенту — пока техник ещё на объекте",
+ wow:4, sellScore:5, feas:4, pm:6,
+ demo:"Техник сканирует шильдик кондиционера, фотографирует до и после и говорит: «Заменил фильтр, течь в клапане». Через 10 секунд готовы: отчёт для клиента, списание фильтра из машины и предложение «Замена клапана — $240». Клиент подписывает на экране.",
+ what:"ИИ собирает отчёт из того, что техник и так делает: фото, скан шильдика, голосовая заметка, чеклист. Он распознаёт модель оборудования, пишет понятный отчёт, списывает запчасти из машины и предлагает следующую работу с ценой из прайса.",
+ fit:["Экраны: POD Tasks, Proof Photo, Scan Label, Signature","<b>ERP</b>: накладные, прайс-листы, <code>/receipt</code>; <b>Vehicle Inventory</b> для списания запчастей","<b>Notes API</b> — вложения и голосовые заметки"],
+ sell:"Сервисные компании теряют деньги, пока отчёт и счёт пишут вечером в офисе. Здесь счёт уходит до отъезда, а допродажа предлагается в момент, когда клиент видит проблему.",
+ old:["Техник пишет отчёт вечером или его пишет офис.","Счёт уходит через несколько дней.","Запчасти списываются по памяти, остатки врут.","Предложение следующей работы теряется."],
+ neu:["Отчёт и счёт готовы на объекте.","Модель оборудования распознана по фото шильдика.","Запчасти списаны из машины автоматически.","Предложение с ценой показано клиенту сразу."],
+ impl:["Неделя 1–3: сценарий отчёта, шаблоны для 2–3 отраслей (HVAC, сантехника, уборка).","Неделя 4–8: распознавание шильдика и голоса, сборка отчёта LLM, списание запчастей.","Неделя 9–12: предложение по прайсу, подпись, отправка клиенту.","Команда: 1 backend, 1 mobile, QA."],
+ costs:[["Gemini Flash (vision + текст)","$0.75 / $3.75 за 1M токенов до 31.12.2026, потом вдвое дороже; ≈$0.01 на отчёт"],["Распознавание речи (Deepgram Nova-3)","$0.29 в час"]],
+ params:[{k:"share",label:"Доля автопарка на сервисных визитах, %",val:30},{k:"visits",label:"Сервисных визитов на техника в день",val:8},{k:"min",label:"Минут экономит один отчёт",val:4},{k:"up",label:"Визитов, где клиент берёт предложение, %",val:2},{k:"upm",label:"Маржа одного предложения, $",val:80}],
+ calc:(g,p,S)=>{const n=g.drivers*p.share/100*p.visits*g.days;const t=n*p.min/60*g.wage;const u=n*p.up/100*p.upm;const cost=n*0.01;return{lines:[["Сервисных визитов в месяц",fmtN(n)],["Время техника",fmt$(t)],["Допродажи",fmt$(u)],["ИИ",fmt$(-cost)]],benefit:t+u,cost}},
+ when:"Не нужно для посылочной доставки. Окупается у сервисных компаний: монтаж, ремонт, обслуживание оборудования.",
+ src:[["ServiceTitan Atlas","https://help.servicetitan.com/","скан шильдика и подсказки в мобильном приложении"],["Swagger Route4Me","","ERP, Vehicle Inventory, Notes"]],
+ risk:"Распознавание шильдиков старого оборудования ошибается — нужен экран проверки. Отчёт должен соответствовать требованиям отрасли."
+},
+{
+ id:"market", name:"Route Marketplace", ru:"Свободные маршруты и доп. стопы с бонусом, который считает ИИ",
+ wow:4, sellScore:4, feas:4, pm:4,
+ demo:"Вечером в приложении: «Завтра свободный маршрут Бруклин, 42 стопа, бонус $25. Ваш прогноз на день: $310». Водитель жмёт «Взять» — диспетчеру не нужно обзванивать людей.",
+ what:"Когда маршрут остался без водителя, он появляется в приложении для подходящих людей. ИИ предлагает бонус в пределах бюджета диспетчера: выше для неудобных маршрутов, ниже для популярных. Водитель видит прогноз своего заработка за день.",
+ fit:["API: Routes (назначение маршрута), <b>Team Management</b>","<b>Dynamic Insert</b> — для отдельных доп. стопов","Новое: бонусы, бюджет и витрина в приложении"],
+ sell:"Незакрытый маршрут — это переработка, срыв окон или машина, которая стоит. Клиент закрывает дыры без обзвона и платит бонус только когда нужно.",
+ old:["Диспетчер обзванивает водителей вечером.","Маршрут уходит тому, кто ответил, а не тому, кому удобно.","Остаются дыры — переработка или перенос.","Бонусы назначаются наугад."],
+ neu:["Маршрут видят все подходящие водители.","Водитель сам выбирает и видит заработок.","Дыры закрываются без звонков.","Бонус считается по спросу и в рамках бюджета."],
+ impl:["Неделя 1–3: витрина маршрутов, правила, кому показывать.","Неделя 4–6: бонус по простым правилам, затем модель по истории.","Неделя 7–8: прогноз заработка, отчёт диспетчеру.","Команда: 1 backend, 1 mobile."],
+ costs:[["Сторонние сервисы","$0"],["Бонусы водителям","из бюджета клиента, учтены в модели"]],
+ params:[{k:"open",label:"Незакрытых маршрутов в неделю",val:3},{k:"call",label:"Минут диспетчера на поиск водителя",val:45},{k:"ot",label:"Экономия на переработке на маршрут, $",val:60},{k:"bonus",label:"Средний бонус, $",val:25}],
+ calc:(g,p,S)=>{const n=p.open*4.3;const d=n*p.call/60*g.disp;const o=n*p.ot;const cost=n*p.bonus;return{lines:[["Маршрутов в месяц",fmtN(n,1)],["Время диспетчера",fmt$(d)],["Переработка",fmt$(o)],["Бонусы водителям",fmt$(-cost)]],benefit:d+o,cost}},
+ when:"Не нужно, если у клиента фиксированные смены и маршруты закреплены за водителями. Работает у курьерских служб и подрядчиков с гибким графиком.",
+ src:[["DoorDash","https://ir.doordash.com/news/news-details/2026/New-AI-Tools-Helping-Dashers-Get-Started-and-Get-More-from-Every-Dash/default.aspx","ИИ подсказывает, когда и где работать"],["Onfleet","https://onfleet.com/","водители берут свободные задачи"]],
+ risk:"Бонусы не должны выглядеть как дискриминация по водителям. Проверить трудовые правила для подрядчиков в штатах."
+},
+{
+ id:"swap", name:"Van-to-Van Swap", ru:"Не хватает товара — ИИ находит ближайшую машину, где он есть",
+ wow:4, sellScore:4, feas:4, pm:4,
+ demo:"Перед стопом 9 приложение предупреждает: «Не хватает 2 упаковок зёрен. У Van 3 есть 6, он в 1,2 км. Встреча через 6 минут у заправки». Оба водителя получают точку встречи, стоп 9 спасён.",
+ what:"Приложение сверяет заказы на маршруте с тем, что есть в машине. Если не хватает, сервер ищет ближайшую машину с нужным товаром и место встречи с минимальным крюком для обоих. Остатки обеих машин обновляются автоматически.",
+ fit:["API уже есть: <b>Vehicle Inventory</b> — <code>POST /vehicle-inventory/search</code> с весами <code>importance_of_time</code> / <code>distance</code> / <code>inventory</code>, ответ: <code>score</code>, <code>estimated_inventory_after_order</code>","<b>Telematics</b>: <code>/locations</code> — где машины сейчас","Экраны: Route Overview, Navigation"],
+ sell:"Для сервисных компаний второй выезд из-за отсутствия запчасти стоит $100+. Клиент видит, что повторных визитов стало меньше, а машины помогают друг другу без диспетчера.",
+ old:["Водитель узнаёт о нехватке у клиента.","Звонок диспетчеру, тот звонит другим водителям.","Чаще всего — повторный визит завтра.","Остатки по машинам никто не видит."],
+ neu:["Нехватка видна до приезда к клиенту.","Ближайшая машина с товаром найдена сама.","Точка встречи с минимальным крюком.","Повторных визитов меньше."],
+ impl:["Неделя 1–3: сверка заказов и остатков в машине, предупреждение.","Неделя 4–6: поиск машины через Vehicle Inventory, точка встречи, уведомления обоим.","Неделя 7–8: обновление остатков, отчёт.","Команда: 1 backend, 1 mobile."],
+ costs:[["Сторонние сервисы","$0, всё на своих API"]],
+ params:[{k:"short",label:"Нехваток в день на автопарк",val:4},{k:"saved",label:"Из них спасено встречей, %",val:50},{k:"revisit",label:"Стоимость повторного визита, $",val:120},{k:"detour",label:"Минут крюка на двоих",val:30}],
+ calc:(g,p,S)=>{const n=p.short*g.days;const s=n*p.saved/100;const b=s*p.revisit;const cost=s*p.detour/60*g.wage;return{lines:[["Нехваток в месяц",fmtN(n)],["Спасённые визиты",fmt$(b)],["Крюк водителей",fmt$(-cost)]],benefit:b,cost}},
+ when:"Не работает в посылочной доставке. Нужны дистрибуция или сервис, где одинаковый товар возят несколько машин.",
+ src:[["Swagger Route4Me","","Vehicle Inventory search: «dynamic inventory dispatch»"]],
+ risk:"Нужны точные остатки в машинах. Встреча двух машин отнимает время у обоих — правило «только если повторный визит дороже крюка»."
+},
+{
+ id:"xray", name:"Stop X-ray", ru:"Перед каждым стопом ИИ знает здание, погоду и риск неудачи",
+ wow:4, sellScore:4, feas:4, pm:5,
+ demo:"Утром приложение говорит: «Стоп 14 — офис закрывается в 17:00, вы приедете в 16:50, высотка, 7 этажей, нужно 9 минут, а не 5. С 14:00 дождь. Поставить его после стопа 9?». Водитель жмёт «Да» — маршрут перестроен.",
+ what:"Для каждого стопа ИИ собирает то, что обычно узнают на месте: тип здания и время обслуживания, прогноз погоды на время прибытия, часы работы и историю неудач. Если риск высокий, предлагает переставить стоп и показывает, сколько минут это стоит.",
+ fit:["API уже есть: <b>Building Information</b> — <code>building_type</code>, <code>service_time</code>, коэффициент на этаж","<b>Weather</b>: <code>/forecast</code> — дождь и снег на время прибытия","История неудач: notes с <code>activity_type</code>; переоптимизация маршрута"],
+ sell:"Опоздания и неудачи из-за закрытых офисов и долгих высоток — частая жалоба. Клиент видит, что маршрут учитывает реальную жизнь, а не только расстояние.",
+ old:["Водитель узнаёт о высотке и закрытом офисе на месте.","Время обслуживания одинаковое для всех стопов — 5 минут.","Погода не учитывается.","Неудачи повторяются на тех же адресах."],
+ neu:["Реальное время обслуживания по типу здания.","Предупреждение о закрытии и погоде заранее.","Рискованные стопы переставляются одной кнопкой.","ETA клиентам точнее."],
+ impl:["Неделя 1–3: подключить Building Information и Weather к маршруту, бейдж риска на стопе.","Неделя 4–8: модель риска по истории неудач и часам работы, предложение переставить.","Неделя 9–10: утренняя сводка «3 рискованных стопа сегодня».","Команда: 1 backend, 1 mobile, 0.5 data-инженера."],
+ costs:[["Building Information, Weather","$0, свои API (погода — только да/нет дождь и снег)"],["Часы работы бизнеса (Google Places)","платно, проверить цену"],["LLM для сводки","< $0.001 на маршрут"]],
+ params:[{k:"risk",label:"Рискованных стопов, %",val:2},{k:"prev",label:"Из них неудачу удаётся избежать, %",val:15},{k:"late",label:"Опозданий меньше на 1000 стопов",val:3},{k:"latec",label:"Стоимость опоздания, $",val:5}],
+ calc:(g,p,S)=>{const f=S*p.risk/100*p.prev/100*g.fail;const l=S*p.late/1000*p.latec;const cost=50;return{lines:[["Предотвращённые неудачи",fmt$(f)],["Меньше опозданий",fmt$(l)],["Данные о бизнесах и LLM",fmt$(-cost)]],benefit:f+l,cost}},
+ when:"Мало пользы в пригородах с частными домами и без окон доставки. Окупается в городах с офисами, высотками и строгими окнами.",
+ src:[["Swagger Route4Me","","Building Information and Service Time, Weather"],["Locus","https://locus.sh/","прогноз неудачных доставок"],["Amazon Wellspring","https://www.aboutamazon.com/news/transportation/amazon-dsp-program-investment-2026","карты, которые учатся на каждой поездке"]],
+ risk:"Погода в API — только да/нет дождь и снег, без интенсивности. Модель риска требует 3–6 месяцев истории по клиенту."
+},
+{
+ id:"collect", name:"Smart Collect", ru:"Оплата, долги и чек прямо в приложении водителя",
+ wow:3, sellScore:5, feas:4, pm:5,
+ demo:"У двери экран: «К оплате $186, плюс долг с прошлого раза $40». Клиент прикладывает карту к телефону водителя. Чек уходит на почту, накладная закрыта, бухгалтерия видит оплату сразу.",
+ what:"Приложение показывает сумму к оплате, наложенный платёж и открытые счета клиента. Оплата картой прямо на телефоне водителя, чек и закрытие накладной — автоматически. ИИ помечает рискованных клиентов: долги растут, лучше взять оплату до разгрузки.",
+ fit:["API уже есть: <b>ERP</b> — <code>is_cash_on_delivery</code>, <code>cod_amount</code>, <code>receipt_id</code>, <code>invoice_id</code>, <code>/invoices</code>","Экраны: POD Tasks, Delivery Code, Route Details → Money (Collected %)","Новое: Tap to Pay SDK"],
+ sell:"Деньги приходят в день доставки, а не через 30 дней. Для дистрибуции и сервиса это оборотный капитал и меньше списанных долгов.",
+ old:["Водитель берёт наличные или бумажный чек.","Сверка в офисе вечером, ошибки и недостачи.","Долги клиентов водитель не видит.","Счёт уходит через несколько дней."],
+ neu:["Оплата картой на телефоне водителя.","Сверка автоматическая, недостач нет.","Долг виден у двери — его можно взять сразу.","Чек и закрытая накладная в ту же минуту."],
+ impl:["Неделя 1–3: экран оплаты из ERP-данных, наложенный платёж.","Неделя 4–8: Tap to Pay (Stripe Terminal или аналог), чек.","Неделя 9–10: флаг риска по истории счетов.","Команда: 1 backend, 1 mobile, QA, проверка PCI."],
+ costs:[["Эквайринг Tap to Pay (Stripe Terminal US)","≈2.7% + $0.05 за оплату — платит клиент, проверить тариф"],["ERP, накладные","$0, свои API"]],
+ params:[{k:"cod",label:"Остановок с оплатой на месте, %",val:10},{k:"rec",label:"Минут сверки на одну оплату сейчас",val:0.5},{k:"bad",label:"Списанные долги сейчас, % от оплат",val:0.5},{k:"avg",label:"Средний платёж, $",val:60}],
+ calc:(g,p,S)=>{const n=S*p.cod/100;const r=n*p.rec/60*g.disp;const b=n*p.bad/100*p.avg*0.5;const cost=20;return{lines:[["Оплат в месяц",fmtN(n)],["Сверка в офисе",fmt$(r)],["Меньше списанных долгов (половина)",fmt$(b)],["Сервисы",fmt$(-cost)]],benefit:r+b,cost}},
+ when:"Не нужно, если клиент работает только по предоплате или договору с отсрочкой без оплаты на месте.",
+ src:[["Swagger Route4Me","","ERP: наложенный платёж, счета, чеки"],["Shipday","https://www.shipday.com/","оплата при доставке в приложении водителя"]],
+ risk:"Платежи требуют PCI-совместимости и договоров с эквайером в каждой стране. Комиссия эквайринга ложится на клиента."
+},
+{
+ id:"witness", name:"Incident Witness", ru:"Телефон замечает удар, сохраняет видео и сам заполняет акт",
+ wow:5, sellScore:4, feas:3, pm:6,
+ demo:"Машину водителя задели на парковке. Телефон в держателе фиксирует удар 3,2 g и сохраняет 30 секунд видео до и 10 секунд после. Приложение ведёт водителя: «Сфотографируйте задний бампер, номер другой машины». Через 3 минуты акт заполнен и отправлен диспетчеру и страховой.",
+ what:"Пока идёт маршрут, приложение держит короткую запись с камеры телефона в памяти. Датчики фиксируют резкий удар — запись сохраняется. ИИ проводит водителя по фото повреждений и заполняет акт: место, время, скорость, маршрут, видео.",
+ fit:["<b>Telematics</b>: <code>/locations</code>, <code>video-requests</code> — для машин с видеорегистратором","<b>Route4Trucks</b>: события со скоростью и направлением","Экраны: Navigation (телефон и так в держателе), Proof Photo"],
+ sell:"Видео снимает с водителя вину в спорных ДТП — это тысячи долларов на одном случае. Без покупки видеорегистраторов.",
+ old:["Видео нет, если нет регистратора.","Водитель в стрессе забывает сфотографировать важное.","Акт пишут через день по памяти.","Спорные ДТП оплачивает компания."],
+ neu:["Видео удара с телефона.","Пошаговые фото — ничего не забыто.","Акт заполнен сам за минуты.","Больше споров выиграно."],
+ impl:["Неделя 1–4: кольцевая запись видео, детектор удара по акселерометру, тесты батареи и нагрева.","Неделя 5–8: пошаговые фото, заполнение акта LLM.","Неделя 9–12: отправка диспетчеру и страховой, хранение.","Команда: 2 mobile, 1 backend, QA на разных телефонах."],
+ costs:[["Обработка на устройстве","$0"],["LLM для акта","< $0.01 на случай"],["Хранение видео","≈$0.02 за ГБ в месяц"]],
+ params:[{k:"inc",label:"ДТП на 100 машин в год",val:20},{k:"clear",label:"Из них видео снимает вину, %",val:40},{k:"claim",label:"Средняя стоимость ДТП, $",val:8000},{k:"rep",label:"Часов диспетчера на акт",val:1}],
+ calc:(g,p,S)=>{const n=g.drivers*p.inc/100/12;const c=n*p.clear/100*p.claim;const r=n*p.rep*g.disp;const cost=10;return{lines:[["ДТП в месяц",fmtN(n,2)],["Выигранные споры",fmt$(c)],["Время на акт",fmt$(r)],["Хранение и ИИ",fmt$(-cost)]],benefit:c+r,cost}},
+ when:"Не нужно, если в машинах уже стоят видеорегистраторы. Не работает, если телефон лежит в кармане, а не в держателе.",
+ src:[["Motive","https://gomotive.com/blog/announced-at-vision-26-motive-ai-innovation/","ИИ-детекция столкновений (с их оборудованием)"],["Driver Technologies","https://www.drivertechnologies.com/","видеорегистратор в телефоне"]],
+ risk:"Батарея и нагрев телефона при постоянной записи. Правила записи видео в разных штатах и странах. Средняя стоимость ДТП — допущение, взять у клиента."
+}
+];
+
+const DEMOS2={
+hot:{cap:"Новый заказ появляется днём. Сервер считает цену для каждого маршрута, ближайший водитель видит «+6 мин, 0 опозданий, $85» и берёт заказ одной кнопкой. Стоп встаёт в маршрут, следующие сдвигаются. Ниже — свободный маршрут на завтра с бонусом (идея 06).",svg:`
+<svg viewBox="0 0 720 300" role="img" aria-label="Новый заказ вставляется в маршрут ближайшего водителя после его согласия; свободный маршрут с бонусом">
+<defs><marker id="ah-n1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="ah" d="M0 0L8 4L0 8z"/></marker></defs>
+<g class="a1"><rect class="nw" x="16" y="24" width="196" height="84" rx="14"/><text x="32" y="48" class="t-s">Новый заказ · 11:42</text><text x="32" y="70" class="t-b t-x">Забрать возврат</text><text x="32" y="90" class="t-s">5th Ave · сегодня до 17:00</text></g>
+<path class="flow a1" d="M212 66L252 66" marker-end="url(#ah-n1)"/>
+<g class="glow"><rect class="nfill" x="254" y="30" width="176" height="72" rx="16"/></g>
+<text x="342" y="60" text-anchor="middle" class="t-on t-b">Dynamic Insert + ИИ</text>
+<text x="342" y="82" text-anchor="middle" class="t-ons">12 маршрутов за 2 с</text>
+<path class="flow a2" d="M430 66L462 66" marker-end="url(#ah-n1)"/>
+<g class="a2" data-go="hot"><rect class="np" x="464" y="14" width="240" height="118" rx="16"/><text x="480" y="38" class="t-s">Водителю · Alex</text><text x="480" y="60" class="t-b">+6 мин · 0 опозданий</text><text x="480" y="80" class="t-x">$85 · после стопа 6</text><rect class="na pulse" x="480" y="92" width="96" height="28" rx="14"/><text x="528" y="111" text-anchor="middle" class="t-x t-b">Взять</text><rect class="n" x="586" y="92" width="104" height="28" rx="14"/><text x="638" y="111" text-anchor="middle" class="t-x">Не могу</text></g>
+<g transform="translate(16 158)"><rect class="n" width="92" height="36" rx="10"/><text x="46" y="23" text-anchor="middle" class="t-x">Стоп 5</text></g>
+<g transform="translate(118 158)"><rect class="n" width="92" height="36" rx="10"/><text x="46" y="23" text-anchor="middle" class="t-x">Стоп 6</text></g>
+<g class="a3" transform="translate(220 158)"><rect class="na" width="120" height="36" rx="10"/><text x="60" y="23" text-anchor="middle" class="t-x t-b">Новый · 7</text></g>
+<g class="shift"><g transform="translate(220 158)"><rect class="n" width="92" height="36" rx="10"/><text x="46" y="23" text-anchor="middle" class="t-x">Стоп 7</text></g><g transform="translate(322 158)"><rect class="n" width="92" height="36" rx="10"/><text x="46" y="23" text-anchor="middle" class="t-x">Стоп 8</text></g></g>
+<text class="a4 t-s" x="16" y="218">Вставлен после стопа 6 · ETA следующих клиентов пересчитаны</text>
+<g data-go="market"><rect class="nd" x="464" y="226" width="240" height="62" rx="14"/><text x="480" y="250" class="t-b t-x">06 · Свободный маршрут завтра</text><text x="480" y="272" class="t-s">42 стопа · бонус $25 от ИИ · Взять</text></g>
+</svg>`},
+
+resolve:{cap:"Водитель выбирает причину. ИИ-агент применяет правила клиента: переносит стоп в свободное окно, пишет получателю, сообщает отправителю — а водителю показывает только следующий шаг.",svg:`
+<svg viewBox="0 0 720 300" role="img" aria-label="Водитель нажимает Закрыто, ИИ-агент по правилам клиента переносит стоп и уведомляет получателя и отправителя">
+<defs><marker id="ah-n2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="ah" d="M0 0L8 4L0 8z"/></marker></defs>
+<rect class="n" x="16" y="18" width="176" height="266" rx="18"/>
+<text x="104" y="42" text-anchor="middle" class="t-s">Водитель · стоп 9</text>
+<text x="32" y="68" class="t-b t-x">Не удалось доставить</text>
+<rect class="nw pulse" x="28" y="80" width="152" height="34" rx="10"/><text x="44" y="102" class="t-x t-b">Закрыто</text>
+<rect class="box" x="28" y="122" width="152" height="34" rx="10"/><text x="44" y="144" class="t-x">Нет доступа</text>
+<rect class="box" x="28" y="164" width="152" height="34" rx="10"/><text x="44" y="186" class="t-x">Отказ</text>
+<rect class="box" x="28" y="206" width="152" height="34" rx="10"/><text x="44" y="228" class="t-x">Повреждено</text>
+<rect class="n" x="236" y="18" width="200" height="70" rx="14"/><text x="250" y="40" class="t-s">Правила клиента</text><text x="250" y="58" class="t-x">2 попытки · постамат</text><text x="250" y="76" class="t-x">потом — склад</text>
+<path class="ln" d="M336 88L336 116"/>
+<path class="flow" d="M192 97C214 97 214 150 234 150" marker-end="url(#ah-n2)"/>
+<g class="glow"><rect class="nfill" x="236" y="118" width="200" height="66" rx="16"/></g>
+<text x="336" y="146" text-anchor="middle" class="t-on t-b">ИИ-агент</text>
+<text x="336" y="167" text-anchor="middle" class="t-ons">решает за 3 секунды</text>
+<path class="flow" d="M436 140C458 140 456 50 478 50" marker-end="url(#ah-n2)"/>
+<path class="flow" d="M436 150C458 150 456 112 478 112" marker-end="url(#ah-n2)"/>
+<path class="flow" d="M436 160C458 160 456 174 478 174" marker-end="url(#ah-n2)"/>
+<path class="flow" d="M436 170C458 170 456 236 478 236" marker-end="url(#ah-n2)"/>
+<g class="a1"><rect class="na" x="480" y="26" width="224" height="48" rx="12"/><text x="494" y="46" class="t-b t-x">Перенос: завтра 10–12</text><text x="494" y="64" class="t-s">Dynamic Insert · 0 опозданий</text></g>
+<g class="a2"><rect class="n" x="480" y="88" width="224" height="48" rx="12"/><text x="494" y="108" class="t-b t-x">Получателю: SMS</text><text x="494" y="126" class="t-s">новое окно и ссылка на постамат</text></g>
+<g class="a3"><rect class="n" x="480" y="150" width="224" height="48" rx="12"/><text x="494" y="170" class="t-b t-x">Отправителю: статус</text><text x="494" y="188" class="t-s">причина и фото фасада</text></g>
+<g class="a4"><rect class="np" x="480" y="212" width="224" height="48" rx="12"/><text x="494" y="232" class="t-b t-x">Водителю: стоп 10 · 4 мин</text><text x="494" y="250" class="t-s">0 звонков диспетчеру</text></g>
+</svg>`},
+
+store:{cap:"Слева: ИИ предлагает допродажу из того, что лежит в машине. В центре: позиция попадает в счёт, клиент платит картой на телефоне водителя, долг закрыт. Справа: не хватает товара — ближайшая машина с остатком встречает по пути.",svg:`
+<svg viewBox="0 0 720 300" role="img" aria-label="ИИ предлагает допродажу из машины, счёт и оплата на месте, нехватку товара закрывает соседняя машина">
+<defs><marker id="ah-n3" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="ah" d="M0 0L8 4L0 8z"/></marker></defs>
+<text x="16" y="22" class="t-b t-x">03 · Магазин в кузове</text>
+<text x="252" y="22" class="t-b t-x">09 · Оплата и долги</text>
+<text x="490" y="22" class="t-b t-x">07 · Обмен между машинами</text>
+<g data-go="store"><rect class="n" x="16" y="34" width="206" height="50" rx="12"/><text x="30" y="55" class="t-b t-x">Café Luna · стоп 4</text><text x="30" y="73" class="t-s">заказ: 12 позиций</text>
+<g class="a1"><rect class="na" x="16" y="96" width="206" height="120" rx="12"/><text x="30" y="118" class="t-s">ИИ: обычно берут</text><text x="30" y="140" class="t-b t-x">Молоко 10 л × 2</text><text x="30" y="160" class="t-s">в машине: 4 · $28</text><rect class="np pulse" x="30" y="174" width="118" height="30" rx="15"/><text x="89" y="194" text-anchor="middle" class="t-x t-b">+ Добавить</text></g></g>
+<path class="flow a2" d="M222 150L248 150" marker-end="url(#ah-n3)"/>
+<g data-go="collect"><g class="a2"><rect class="np" x="250" y="34" width="210" height="150" rx="12"/><text x="264" y="56" class="t-b t-x">Счёт #2041</text><text x="264" y="80" class="t-x">Заказ</text><text x="446" y="80" text-anchor="end" class="t-x">$158</text><text x="264" y="100" class="t-x">+ Молоко × 2</text><text x="446" y="100" text-anchor="end" class="t-x">$28</text><rect class="nw" x="260" y="110" width="190" height="26" rx="8"/><text x="270" y="128" class="t-x">Долг с прошлого раза</text><text x="442" y="128" text-anchor="end" class="t-x">$40</text><text x="264" y="168" class="t-b">Итого</text><text x="446" y="168" text-anchor="end" class="t-b">$226</text></g>
+<g class="a3"><rect class="na" x="250" y="196" width="210" height="44" rx="12"/><text x="355" y="223" text-anchor="middle" class="t-x t-b">Оплачено · чек отправлен</text></g></g>
+<g data-go="swap"><rect class="n" x="490" y="34" width="214" height="150" rx="12"/>
+<rect class="map" x="502" y="46" width="190" height="96" rx="8"/>
+<g transform="translate(530 116)"><g class="drive"><circle class="prim" r="8"/><circle class="win" r="3"/></g></g>
+<circle class="pin" cx="650" cy="62" r="8"/><circle class="win" cx="650" cy="62" r="3"/>
+<text x="514" y="136" class="t-s">Вы</text><text x="606" y="88" class="t-s">Van 3 · 1,2 км</text>
+<text x="504" y="162" class="t-b t-x">Не хватает: зёрна × 2</text><text x="504" y="178" class="t-s">у Van 3 есть 6</text>
+<g class="a4"><rect class="na" x="490" y="196" width="214" height="44" rx="12"/><text x="597" y="223" text-anchor="middle" class="t-x t-b">Встреча через 6 мин</text></g></g>
+<text x="16" y="276" class="t-s">Остатки в машине, счёт и оплата — из Vehicle Inventory и ERP API Route4Me</text>
+</svg>`},
+
+shield:{cap:"Для каждого стопа приложение само собирает доказательства и защищает их от правки. На претензию «не привезли» отвечают одной кнопкой. Подозрительные отметки — издалека или пачкой — помечаются автоматически.",svg:`
+<svg viewBox="0 0 720 300" role="img" aria-label="GPS, фото, скан и время собираются в защищённый пакет доказательств; ответ на претензию в один клик и флаг подозрительных отметок">
+<defs><marker id="ah-n4" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="ah" d="M0 0L8 4L0 8z"/></marker></defs>
+<g class="a1"><rect class="n" x="16" y="24" width="180" height="44" rx="12"/><text x="30" y="44" class="t-b t-x">GPS-трек</text><text x="30" y="60" class="t-s">у двери 2 мин 10 с</text></g>
+<g class="a2"><rect class="n" x="16" y="80" width="180" height="44" rx="12"/><text x="30" y="100" class="t-b t-x">Фото у двери</text><text x="30" y="116" class="t-s">номер квартиры в кадре</text></g>
+<g class="a3"><rect class="n" x="16" y="136" width="180" height="44" rx="12"/><text x="30" y="156" class="t-b t-x">Скан метки</text><text x="30" y="172" class="t-s">совпадает с заказом</text></g>
+<g class="a4"><rect class="n" x="16" y="192" width="180" height="44" rx="12"/><text x="30" y="212" class="t-b t-x">Время 14:02:11</text><text x="30" y="228" class="t-s">в окне 14:00–16:00</text></g>
+<path class="flow" d="M196 46C226 46 220 120 248 124" marker-end="url(#ah-n4)"/><path class="flow" d="M196 102C222 102 224 126 248 128"/><path class="flow" d="M196 158C222 158 224 134 248 132"/><path class="flow" d="M196 214C226 214 220 140 248 136"/>
+<g class="glow"><rect class="nfill" x="250" y="92" width="170" height="80" rx="16"/></g>
+<rect class="win" x="272" y="118" width="22" height="18" rx="3"/><path d="M276 118v-6a7 7 0 0 1 14 0v6" fill="none" stroke="var(--bg)" stroke-width="2.5"/>
+<text x="304" y="126" class="t-on t-b t-x">Пакет</text><text x="304" y="144" class="t-on t-b t-x">доказательств</text><text x="272" y="160" class="t-ons">защищён от правки</text>
+<rect class="nw" x="474" y="24" width="230" height="50" rx="12"/><text x="488" y="45" class="t-s">Претензия получателя</text><text x="488" y="63" class="t-x t-b">«Посылку не привезли»</text>
+<path class="flow" d="M420 122C448 122 444 112 472 112" marker-end="url(#ah-n4)"/>
+<path class="ln" d="M589 74L589 88"/>
+<rect class="na pulse" x="474" y="88" width="230" height="50" rx="25"/><text x="589" y="118" text-anchor="middle" class="t-x t-b">Ответить с доказательствами</text>
+<g class="a4"><rect class="nw" x="250" y="210" width="454" height="56" rx="14"/><text x="266" y="233" class="t-b t-x">Флаг: 3 стопа отмечены за 40 секунд в 300 м от адресов</text><text x="266" y="252" class="t-s">водитель Sam · проверить, а не наказывать</text></g>
+</svg>`},
+
+report:{cap:"Техник делает то, что и так делает: фото, скан шильдика, голосовая заметка, чеклист. ИИ собирает из этого отчёт, списывает запчасти из машины и предлагает следующую работу с ценой — до отъезда с объекта.",svg:`
+<svg viewBox="0 0 720 300" role="img" aria-label="Фото, скан шильдика, голос и чеклист превращаются в отчёт, списание запчастей, предложение и счёт">
+<defs><marker id="ah-n5" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="ah" d="M0 0L8 4L0 8z"/></marker></defs>
+<rect class="n" x="16" y="28" width="190" height="44" rx="12"/><text x="30" y="48" class="t-b t-x">Скан шильдика</text><text x="30" y="64" class="t-s">Carrier 24ACC6 · 2019</text>
+<rect class="n" x="16" y="84" width="190" height="44" rx="12"/><text x="30" y="104" class="t-b t-x">Фото до и после</text><text x="30" y="120" class="t-s">6 снимков</text>
+<rect class="n" x="16" y="140" width="190" height="56" rx="12"/><rect class="prim" x="30" y="152" width="10" height="16" rx="5"/><text x="48" y="164" class="t-b t-x">Голос</text><text x="30" y="186" class="t-s">«заменил фильтр, течь в клапане»</text>
+<rect class="n" x="16" y="208" width="190" height="44" rx="12"/><text x="30" y="228" class="t-b t-x">Чеклист 8 из 8</text><text x="30" y="244" class="t-s">давление, утечки, слив</text>
+<path class="flow" d="M206 50C236 50 230 128 256 132"/><path class="flow" d="M206 106C232 106 232 134 256 136"/><path class="flow" d="M206 168C232 168 232 140 256 140"/><path class="flow" d="M206 230C236 230 230 146 256 144" marker-end="url(#ah-n5)"/>
+<g class="glow"><rect class="nfill" x="258" y="104" width="150" height="72" rx="16"/></g>
+<text x="333" y="134" text-anchor="middle" class="t-on t-b">ИИ</text><text x="333" y="155" text-anchor="middle" class="t-ons">10 секунд</text>
+<path class="flow" d="M408 128C436 128 432 52 460 52" marker-end="url(#ah-n5)"/><path class="flow" d="M408 136C436 136 432 112 460 112" marker-end="url(#ah-n5)"/><path class="flow" d="M408 144C436 144 432 172 460 172" marker-end="url(#ah-n5)"/><path class="flow" d="M408 152C436 152 432 232 460 232" marker-end="url(#ah-n5)"/>
+<g class="a1"><rect class="na" x="462" y="28" width="242" height="48" rx="12"/><text x="476" y="48" class="t-b t-x">Отчёт для клиента</text><text x="476" y="66" class="t-s">что сделано, фото, рекомендации</text></g>
+<g class="a2"><rect class="n" x="462" y="88" width="242" height="48" rx="12"/><text x="476" y="108" class="t-b t-x">Запчасти: фильтр × 1</text><text x="476" y="126" class="t-s">списан из машины</text></g>
+<g class="a3"><rect class="nw" x="462" y="148" width="242" height="48" rx="12"/><text x="476" y="168" class="t-b t-x">Предложение: замена клапана</text><text x="476" y="186" class="t-s">$240 по прайсу клиента</text></g>
+<g class="a4"><rect class="np" x="462" y="208" width="242" height="48" rx="12"/><text x="476" y="228" class="t-b t-x">Подпись и счёт</text><text x="476" y="246" class="t-s">отправлены до отъезда</text></g>
+</svg>`},
+
+xray:{cap:"Перед стартом ИИ проверяет каждый стоп: тип здания и реальное время обслуживания, погоду на время прибытия, часы работы и историю неудач. Рискованный стоп переставляется одной кнопкой.",svg:`
+<svg viewBox="0 0 720 300" role="img" aria-label="Для стопа 14 ИИ находит высотку, дождь и закрытие офиса и предлагает поставить его раньше">
+<defs><marker id="ah-n6" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="ah" d="M0 0L8 4L0 8z"/></marker></defs>
+<rect class="n" x="16" y="20" width="200" height="124" rx="14"/>
+<text x="30" y="42" class="t-s">Стоп 14</text><text x="30" y="62" class="t-b t-x">250 W 57th St</text><text x="30" y="80" class="t-s">ETA 16:50 · 5 мин</text>
+<g transform="translate(150 70)"><rect class="np" x="0" y="0" width="40" height="64" rx="3"/><rect class="prim" x="6" y="8" width="8" height="6"/><rect class="prim" x="26" y="8" width="8" height="6"/><rect class="prim" x="6" y="22" width="8" height="6"/><rect class="prim" x="26" y="22" width="8" height="6"/><rect class="prim" x="6" y="36" width="8" height="6"/><rect class="prim" x="26" y="36" width="8" height="6"/><rect class="prim" x="15" y="50" width="10" height="14"/></g>
+<path class="flow" d="M216 82L250 82" marker-end="url(#ah-n6)"/>
+<g class="a1"><rect class="n" x="252" y="20" width="210" height="36" rx="10"/><text x="266" y="43" class="t-x">Высотка, 7 этажей → <tspan class="t-b">9 мин</tspan></text></g>
+<g class="a2"><rect class="n" x="252" y="64" width="210" height="36" rx="10"/><text x="266" y="87" class="t-x">Дождь с 14:00</text></g>
+<g class="a3"><rect class="nw" x="252" y="108" width="210" height="36" rx="10"/><text x="266" y="131" class="t-x">Офис закрывается в 17:00</text></g>
+<path class="flow a4" d="M462 82L496 82" marker-end="url(#ah-n6)"/>
+<g class="a4"><rect class="np" x="498" y="20" width="206" height="124" rx="14"/><text x="512" y="44" class="t-b t-x">Риск неудачи: высокий</text><text x="512" y="66" class="t-x">Поставить после стопа 9?</text><text x="512" y="86" class="t-s">+3 мин к маршруту</text><rect class="na pulse" x="512" y="100" width="80" height="30" rx="15"/><text x="552" y="120" text-anchor="middle" class="t-x t-b">Да</text></g>
+<g transform="translate(16 186)"><rect class="n" width="84" height="36" rx="10"/><text x="42" y="23" text-anchor="middle" class="t-x">Стоп 9</text></g>
+<g class="a4" transform="translate(110 186)"><rect class="na" width="96" height="36" rx="10"/><text x="48" y="23" text-anchor="middle" class="t-x t-b">Стоп 14</text></g>
+<g class="shift2"><g transform="translate(110 186)"><rect class="n" width="84" height="36" rx="10"/><text x="42" y="23" text-anchor="middle" class="t-x">Стоп 10</text></g><g transform="translate(204 186)"><rect class="n" width="84" height="36" rx="10"/><text x="42" y="23" text-anchor="middle" class="t-x">Стоп 11</text></g><g transform="translate(298 186)"><rect class="n" width="84" height="36" rx="10"/><text x="42" y="23" text-anchor="middle" class="t-x">Стоп 12</text></g><g transform="translate(392 186)"><rect class="n" width="84" height="36" rx="10"/><text x="42" y="23" text-anchor="middle" class="t-x">Стоп 13</text></g></g>
+<g class="fo" transform="translate(592 186)"><rect class="nw" width="96" height="36" rx="10"/><text x="48" y="23" text-anchor="middle" class="t-x">Стоп 14</text></g>
+<text x="16" y="256" class="t-s">Данные: Building Information (тип здания, время на этаж), Weather (дождь, снег), история неудач</text>
+</svg>`},
+
+witness:{cap:"Телефон в держателе держит короткую запись. Датчик фиксирует удар — видео до и после сохраняется, приложение ведёт водителя по фото повреждений и само заполняет акт для диспетчера и страховой.",svg:`
+<svg viewBox="0 0 720 300" role="img" aria-label="Удар фиксируется акселерометром, видео сохраняется, водитель делает фото по подсказкам, акт заполняется автоматически">
+<defs><marker id="ah-n7" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="ah" d="M0 0L8 4L0 8z"/></marker></defs>
+<text x="16" y="24" class="t-s">Акселерометр телефона</text>
+<line class="ln" x1="16" y1="110" x2="704" y2="110"/>
+<line class="thr" x1="16" y1="60" x2="704" y2="60"/><text x="700" y="54" text-anchor="end" class="t-s">порог удара</text>
+<path class="curve draw" d="M16 108C60 104 90 112 130 106S200 112 240 104S300 110 330 104L344 34L356 120L368 96C400 108 440 104 480 106S600 108 704 106"/>
+<g class="a1"><circle class="pin" cx="344" cy="34" r="7"/><text x="358" y="38" class="t-sd t-b">Удар 3,2 g · 14:21:07</text></g>
+<path class="flow a1" d="M344 120L344 146" marker-end="url(#ah-n7)"/>
+<g class="a2"><rect class="np" x="16" y="150" width="160" height="96" rx="14"/><rect class="prim" x="30" y="166" width="26" height="20" rx="4"/><circle class="cam" cx="43" cy="176" r="6"/><text x="64" y="182" class="t-b t-x">Видео</text><text x="30" y="208" class="t-x">30 с до удара</text><text x="30" y="226" class="t-x">10 с после</text></g>
+<path class="flow a3" d="M176 198L198 198" marker-end="url(#ah-n7)"/>
+<g class="a3"><rect class="n" x="200" y="150" width="220" height="96" rx="14"/><text x="214" y="172" class="t-b t-x">Фото по подсказкам</text><text x="214" y="194" class="t-x">✓ Задний бампер</text><text x="214" y="212" class="t-x">✓ Номер другой машины</text><text x="214" y="230" class="t-x">✓ Общий план · 4 из 4</text></g>
+<path class="flow a4" d="M420 198L442 198" marker-end="url(#ah-n7)"/>
+<g class="a4"><rect class="na" x="444" y="150" width="260" height="96" rx="14"/><text x="458" y="172" class="t-b t-x">Акт заполнен за 3 минуты</text><text x="458" y="194" class="t-x">место, время, скорость 4 км/ч</text><text x="458" y="212" class="t-x">маршрут, стоп 11, видео</text><text x="458" y="232" class="t-s">→ диспетчеру и страховой</text></g>
+<text x="16" y="282" class="t-s">Работает на телефоне в держателе — без видеорегистратора</text>
+</svg>`}
+};
+const TITLES2={hot:["01 + 06","Hot Job и Route Marketplace · новые заказы в дороге"],resolve:["02","Exception Resolver · одна кнопка «не получилось»"],store:["03 + 07 + 09","Van Store, Van-to-Van Swap и Smart Collect · продажа, обмен и оплата"],shield:["04","Dispute Shield · доказательства на каждый стоп"],report:["05","Field Report Autopilot · отчёт до отъезда"],xray:["08","Stop X-ray · здание, погода и риск"],witness:["10","Incident Witness · телефон как видеорегистратор"]};
+const SEE2={market:"hot",swap:"store",collect:"store"};
+const NOTES2=`
+<section class="notes" aria-label="Откуда идеи и цены">
+  <h2 style="font-size:19px">Откуда идеи и цены</h2>
+  <ul>
+    <li><b>Swagger Route4Me</b> (23 ноября 2026, только чтение спецификаций): Dynamic Insert, Vehicle Inventory, ERP (наложенный платёж, счета, прайс-листы, чеки), Building Information and Service Time, Weather, Tracking Metrics, Telematics, Analytics. Какие из этих API включены у клиентов и как быстро отвечают — не проверено.</li>
+    <li><b>Конкуренты</b>: Amazon DSP (умные очки, перевод инструкций, 2025–2026), DoorDash (ИИ-помощник Dasher, сентябрь 2026), Motive (детекция столкновений и наград, май 2026), Samsara, Spoke, FarEye, Nash, Onfleet, DispatchTrack, ServiceTitan Atlas, Beans.ai, Upper, Shipday. Плюс ваши отчёты «Конкуренты Route4Me» (июль–октябрь 2026).</li>
+    <li>Цены Gemini проверены на странице Google AI 23 ноября 2026: 3.1 Flash-Lite — $0.25 / $1.50 за 1M токенов, Flash — $0.75 / $3.75 до 31 декабря 2026. Twilio SMS $0.0083 и Deepgram $0.29/ч — из первой подборки (20 ноября).</li>
+  </ul>
+</section>
+<section class="notes" aria-label="Что не проверено">
+  <h2 style="font-size:19px">Что не проверено</h2>
+  <ul>
+    <li>Тариф Stripe Terminal / Tap to Pay, цена Google Places и стоимость хранения видео — по памяти, без проверки на сайтах.</li>
+    <li>Routific, OptimoRoute, Tookan и WorkWave не проверялись. Часть фич у конкурентов может быть, а мы её не нашли.</li>
+    <li>Доли (срочные заказы, нехватки товара, претензии, ДТП, допродажи) — допущения. Для расчёта нужны цифры конкретного клиента.</li>
+    <li>Идеи 03, 05, 07 и 09 подходят дистрибуции и сервису, но не посылочной доставке. Порядок — по сумме оценок Wow + Продаётся + Реализуемость, при равенстве выше та, что быстрее в разработке.</li>
+  </ul>
+</section>`;
+
+/* ---------- helpers ---------- */
+const fmt$=v=>{const s=v<0?"−":"";const a=Math.abs(v);return s+"$"+(a>=100?Math.round(a).toLocaleString("en-US"):a.toFixed(a<1?3:2))};
+const fmtN=(v,d=0)=>Number(v).toLocaleString("ru-RU",{maximumFractionDigits:d,minimumFractionDigits:0});
+const dots=(n,cls="")=>`<span class="dots ${cls}" aria-label="${n} из 5">`+[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')+`</span>`;
+const ALL=[...ideas,...NEW];
+const P={};ALL.forEach(d=>{P[d.id]={};d.params.forEach(x=>P[d.id][x.k]=x.val)});
+const num=i=>String(i+1).padStart(2,'0');
+const researchList=ideas.filter(d=>!d.mainOnly);
+
+function compute(d){
+  if(!d.calc) return null;
+  const S=g.drivers*g.stops*g.days;
+  const r=d.calc(g,P[d.id],S);
+  const net=r.benefit-r.cost;
+  const dev=d.pm*g.pm;
+  const payback=net>0?dev/net/Math.max(1,g.clients):null;
+  return {...r,net,dev,payback};
+}
+
+/* ---------- render ---------- */
+function renderFields(el,pre){
+  el.innerHTML=G.map(f=>`
+<div class="field"><label for="${pre}g-${f.k}">${f.label}</label>
+<input id="${pre}g-${f.k}" type="number" inputmode="decimal" step="any" min="0" value="${g[f.k]}" data-g="${f.k}">
+${f.note?`<small>${f.note}</small>`:''}</div>`).join('');
+}
+
+function card(d,i,o){
+  const pre=o.pre||'';
+  const scores=o.full
+    ?`<span>Wow ${dots(d.wow)}</span><span>Продаётся ${dots(d.sellScore)}</span><span>Реализуемость ${dots(d.feas,'act')}</span><span>Разработка <span class="effort">${d.pm} чел.-мес.</span></span>`
+    :`<span>Wow ${dots(d.wow)}</span><span>Реализуемость ${dots(d.feas,'act')}</span>`;
+  let viz='';
+  if(o.demos){
+    const k=o.demos[d.id]?d.id:o.see[d.id];
+    if(k) viz=`<p class="see"><a href="#${pre}demo-${k}">↑ Схема ${o.titles[k][0]}</a></p>`;
+  }
+  return `
+<article class="idea" id="${pre}${d.id}" aria-labelledby="${pre}${d.id}-h">
+  <div class="idea-head">
+    <div class="rank">${num(i)}</div>
+    <div style="min-width:0">
+      <h3 id="${pre}${d.id}-h">${d.name}</h3>
+      <p class="tag">${d.ru}</p>
+      <div class="scores">${scores}</div>
+    </div>
+  </div>
+  ${viz}
+  <div class="demo"><span class="eyebrow">Что увидит директор в демо</span><p>${d.demo}</p></div>
+  <div class="cols">
+    <div class="block"><h4>Как это работает</h4><p>${d.what}</p></div>
+    <div class="block"><h4>Почему это продаётся</h4><p>${d.sell}</p></div>
+    <div class="block"><h4>На чём строится в R4M</h4><ul>${d.fit.map(f=>`<li>${f}</li>`).join('')}</ul></div>
+    <div class="block"><h4>Откуда идея</h4><div class="src">${d.src.map(s=>s[1]?`<a href="${s[1]}" target="_blank" rel="noopener"><b>${s[0]}</b> · ${s[2]}</a>`:`<span><b>${s[0]}</b> · ${s[2]}</span>`).join('')}</div></div>
+  </div>
+
+  <div class="part">Чем это лучше обычного способа</div>
+  <div class="vs">
+    <div class="old"><h5>Как сейчас, без фичи</h5><ul>${d.old.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+    <div><h5>Что меняется с фичей</h5><ul>${d.neu.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  </div>
+
+  <div class="part">Как внедрить и сколько стоит</div>
+  <div class="cols">
+    <div class="block"><h4>План внедрения</h4><ol>${d.impl.map(x=>`<li>${x}</li>`).join('')}</ol></div>
+    <div class="block"><h4>Кому и сколько платить</h4>
+      <div class="tablebox" style="border-radius:12px"><table class="costs"><tbody>${d.costs.map(c=>`<tr><td>${c[0]}</td><td>${c[1]}</td></tr>`).join('')}</tbody></table></div>
+    </div>
+  </div>
+
+  <div class="model" id="${pre}model-${d.id}">
+    <span class="eyebrow" style="color:var(--primary)">Модель выгоды для одного клиента</span>
+    ${d.params.length?`<div class="pfields">${d.params.map(x=>`<div class="field"><label for="${pre}p-${d.id}-${x.k}">${x.label}</label><input id="${pre}p-${d.id}-${x.k}" type="number" inputmode="decimal" step="any" min="0" value="${P[d.id][x.k]}" data-i="${d.id}" data-p="${x.k}"></div>`).join('')}</div>`:''}
+    <div class="lines" data-lines></div>
+    <div class="total" data-total></div>
+    <p class="note"><b>Когда не окупается.</b> ${d.when}</p>
+  </div>
+
+  <p class="risk"><b>Что проверить.</b> ${d.risk}</p>
+</article>`;
+}
+
+renderFields(document.getElementById('fields-archive'),'a-');
+renderFields(document.getElementById('fields-research'),'r-');
+function renderDemos(el,demos,titles,pre){
+  el.innerHTML=Object.keys(demos).map(k=>`
+<figure class="viz" id="${pre}demo-${k}">
+  <div class="viz-head"><h3><a href="#${pre}${k}"><span class="num">${titles[k][0]}</span>${titles[k][1]}</a></h3>
+  <button type="button" class="replay" aria-label="Повторить анимацию" title="Повторить">${REPLAY}</button></div>
+  <div class="stage">${demos[k].svg.replace(/data-go="/g,'data-go="'+pre).replace('<svg ',`<svg data-go="${pre}${k}" `)}</div>
+  <figcaption>${demos[k].cap}</figcaption>
+</figure>`).join('');
+}
+renderDemos(document.getElementById('demos-b'),DEMOS2,TITLES2,'b-');
+renderDemos(document.getElementById('demos-archive'),DEMOS,DEMO_TITLE,'a-');
+document.getElementById('ideas-b').innerHTML=NEW.map((d,i)=>card(d,i,{pre:'b-',demos:DEMOS2,titles:TITLES2,see:SEE2})).join('');
+document.getElementById('ideas-archive').innerHTML=ideas.map((d,i)=>card(d,i,{pre:'a-',demos:DEMOS,titles:DEMO_TITLE,see:SEE})).join('');
+document.getElementById('ideas-research').innerHTML=researchList.map((d,i)=>card(d,i,{pre:'r-',full:true})).join('');
+document.getElementById('notes-b').innerHTML=NOTES2;
+function goTo(id){
+  if(location.hash==='#'+id){const el=document.getElementById(id);if(el)el.scrollIntoView();}
+  else location.hash=id;
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.demos')) return;
+  const rb=e.target.closest('.replay');
+  if(rb){const f=rb.closest('.viz');const sv=f.querySelector('.stage svg');sv.replaceWith(sv.cloneNode(true));f.classList.add('play');return;}
+  const t=e.target.closest('[data-go]'); if(t) goTo(t.dataset.go);
+});
+const vizIO=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('play');vizIO.unobserve(en.target);}}),{threshold:.45}):null;
+document.querySelectorAll('.demos .viz').forEach(f=>vizIO?vizIO.observe(f):f.classList.add('play'));
+
+/* ---------- update ---------- */
+const paybackText=r=>r.payback==null?'не окупается':r.payback<1?'меньше месяца':fmtN(r.payback,1)+' мес.';
+function update(){
+  const S=g.drivers*g.stops*g.days;
+  document.querySelectorAll('.derived').forEach(el=>el.innerHTML=`Остановок в месяц: <b class="num">${fmtN(S)}</b> · минута водителя стоит <b class="num">${fmt$(g.wage/60)}</b>`);
+  ALL.forEach(d=>{
+    const r=compute(d);
+    ['a-','b-','r-'].forEach(pre=>{
+      const box=document.getElementById(pre+'model-'+d.id); if(!box) return;
+      if(!r){
+        box.querySelector('[data-lines]').innerHTML='';
+        box.querySelector('[data-total]').innerHTML=`<span>Денежный эффект не моделируется. Разработка ≈ <b>${fmt$(d.pm*g.pm)}</b></span>`;
+      } else {
+        box.querySelector('[data-lines]').innerHTML=r.lines.map(l=>`<div><span>${l[0]}</span><span>${l[1]}</span></div>`).join('');
+        box.querySelector('[data-total]').innerHTML=`<span>Чистый эффект в месяц: <b class="${r.net>=0?'pos':'neg'}">${fmt$(r.net)}</b></span><span>Разработка ≈ <b>${fmt$(r.dev)}</b></span><span>Окупаемость: <b>${paybackText(r)}</b></span>`;
+      }
+    });
+  });
+  document.getElementById('rank-body').innerHTML=researchList.map((d,i)=>{const r=compute(d);return `<tr><td class="n">${num(i)}</td>
+      <td class="name"><a href="#r-${d.id}">${d.name}</a><small>${d.ru}</small></td>
+      <td>${dots(d.wow)}</td><td>${dots(d.sellScore)}</td><td>${dots(d.feas,'act')}</td>
+      <td><span class="effort">${d.pm} ч-м</span></td>
+      <td class="money">${r?`<span class="${r.net>=0?'pos':'neg'}">${fmt$(r.net)}</span>`:'<span class="na">не считаем</span>'}</td>
+      <td class="money">${r?(r.payback==null?'<span class="neg">нет</span>':r.payback<1?'<1 мес.':fmtN(r.payback,1)+' мес.'):'<span class="na">—</span>'}</td></tr>`}).join('');
+}
+document.addEventListener('input',e=>{
+  const t=e.target; const v=parseFloat(t.value); if(isNaN(v)) return;
+  if(t.dataset.g){g[t.dataset.g]=v;document.querySelectorAll(`[data-g="${t.dataset.g}"]`).forEach(x=>{if(x!==t)x.value=t.value});update()}
+  else if(t.dataset.i){P[t.dataset.i][t.dataset.p]=v;document.querySelectorAll(`[data-i="${t.dataset.i}"][data-p="${t.dataset.p}"]`).forEach(x=>{if(x!==t)x.value=t.value});update()}
+});
+
+/* ---------- views: main (new ideas), #archive / #a-*, #research / #r-* ---------- */
+const VIEWS={features:document.getElementById('features'),archive:document.getElementById('archive'),research:document.getElementById('research')};
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  const v=(h==='research'||h.startsWith('r-'))?'research':(h==='archive'||h.startsWith('a-')||h.startsWith('b-'))?'archive':'features';
+  const changed=VIEWS[v].hidden;
+  Object.entries(VIEWS).forEach(([k,el])=>el.hidden=k!==v);
+  if(h===''||h in VIEWS||changed) window.scrollTo(0,0);
+  if(h===''||h in VIEWS) requestAnimationFrame(()=>window.scrollTo(0,0));
+  if(h&&!(h in VIEWS)){const el=document.getElementById(h); if(el) el.scrollIntoView();}
+}
+window.addEventListener('hashchange',route);
+update(); route();
+</script>

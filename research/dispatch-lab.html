@@ -1,0 +1,571 @@
+<title>Dispatch Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: app shell — top bar with three scenario tabs; left control panel, right live map of the service area. Route4Me product tokens. */
+:root{
+  --bg:#f3f5fa; --surface:#ffffff; --surface-2:#eef1f8; --line:#dde2ee; --ink:#1e2b48; --ink-2:#55607a; --ink-3:#8b94ab;
+  --primary:#333e94; --primary-soft:#e4e7f6; --action:#80bf00; --action-ink:#4d7a00; --action-soft:#eef7dc;
+  --warn:#ff6400; --warn-soft:#fff0e6; --danger:#d64f4f; --danger-soft:#fbe9e9;
+  --land:#eef1f6; --street:#ffffff; --water:#cfe0f5; --park:#dcebd2;
+  --t0:#3f7fe8; --t1:#ff6400; --t2:#5c9a00; --t3:#8a5cd6; --t4:#0f9d95; --off:#b9c3dc;
+  --f:"Open Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:16px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121a2e; --surface:#1a2440; --surface-2:#212c4c; --line:#2d3a60; --ink:#e8ecf7; --ink-2:#a9b3cc; --ink-3:#6f7b9a;
+  --primary:#8f9bff; --primary-soft:#2a3466; --action:#94d11a; --action-ink:#b5e655; --action-soft:#263a14;
+  --warn:#ff8a3d; --warn-soft:#3d2a1c; --danger:#ef7b7b; --danger-soft:#3d2226;
+  --land:#18213a; --street:#222d4b; --water:#1d3557; --park:#1c3326;
+  --t0:#5b95f5; --t1:#ff8a3d; --t2:#94d11a; --t3:#b18cf0; --t4:#2cc6bd; --off:#4a5678; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121a2e; --surface:#1a2440; --surface-2:#212c4c; --line:#2d3a60; --ink:#e8ecf7; --ink-2:#a9b3cc; --ink-3:#6f7b9a;
+  --primary:#8f9bff; --primary-soft:#2a3466; --action:#94d11a; --action-ink:#b5e655; --action-soft:#263a14;
+  --warn:#ff8a3d; --warn-soft:#3d2a1c; --danger:#ef7b7b; --danger-soft:#3d2226;
+  --land:#18213a; --street:#222d4b; --water:#1d3557; --park:#1c3326;
+  --t0:#5b95f5; --t1:#ff8a3d; --t2:#94d11a; --t3:#b18cf0; --t4:#2cc6bd; --off:#4a5678; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f);font-size:15px;line-height:1.5;margin:0}
+.wrap{max-width:1360px;margin:0 auto;padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+.num,.kpi b,td{font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+
+/* top bar */
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brand h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em}
+.brand span{font-size:13px;color:var(--ink-2)}
+.tabs{display:flex;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px;flex-wrap:wrap}
+.tabs a{text-decoration:none;color:var(--ink-2);font-weight:700;font-size:14px;padding:8px 16px;border-radius:999px;white-space:nowrap}
+.tabs a[aria-current="page"]{background:var(--primary);color:var(--surface)}
+.tabs a:hover:not([aria-current]){color:var(--primary)}
+
+/* scenario layout */
+.scene{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:920px){.scene{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.panel h2{margin:0;font-size:19px;line-height:1.3;text-wrap:balance}
+.lead{margin:0;color:var(--ink-2);font-size:14px}
+.label{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.mapbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0;position:relative}
+.maphead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.maphead b{font-size:15px}
+.map{width:100%;height:auto;display:block;border-radius:12px;touch-action:manipulation}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--ink-2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+
+/* chips & controls */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:600;cursor:pointer;color:var(--ink-2)}
+.chip[aria-pressed="true"]{background:var(--primary-soft);border-color:var(--primary);color:var(--primary)}
+.chip:hover{border-color:var(--primary)}
+.btn{border:0;border-radius:999px;padding:11px 18px;font-weight:700;font-size:14.5px;cursor:pointer;background:var(--action);color:#14200a;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1 1 120px}
+.field label{font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.field select,.field input{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);width:100%}
+
+/* tech cards */
+.techs{display:flex;flex-direction:column;gap:8px}
+.tech{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.tech.absent{background:var(--danger-soft);border-color:var(--danger)}
+.dot{width:12px;height:12px;border-radius:50%}
+.tech .nm{font-weight:700;font-size:14.5px}
+.tech .sub{font-size:12.5px;color:var(--ink-2)}
+.bar{height:8px;border-radius:4px;background:var(--surface-2);position:relative;overflow:hidden;margin-top:6px}
+.bar span{position:absolute;inset:0 auto 0 0;border-radius:4px;transition:width .6s ease}
+.bar .ot{background:var(--danger)}
+.bar .mark{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink-3);left:calc(480/540*100%)}
+.sickbtn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.sickbtn:hover{border-color:var(--danger);color:var(--danger)}
+.tech.absent .sickbtn{background:var(--danger);border-color:var(--danger);color:var(--surface)}
+
+/* results */
+.result{border-radius:14px;background:var(--action-soft);padding:14px;display:flex;flex-direction:column;gap:8px}
+.result.warn{background:var(--warn-soft)}
+.result .big{font-size:18px;font-weight:800;line-height:1.3}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kpi{background:var(--surface-2);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.kpi span{font-size:12.5px;color:var(--ink-2)}
+.kpi b{font-size:19px;font-weight:800}
+.kpi small{font-size:12.5px;font-weight:700}
+.up{color:var(--danger)} .down{color:var(--action-ink)}
+.list{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto;margin:0;padding:0;list-style:none}
+.list li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13.5px;padding:7px 10px;border-radius:10px;background:var(--surface-2)}
+.list li small{color:var(--ink-2)}
+.opt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:var(--surface);text-align:left;width:100%}
+.opt[aria-pressed="true"]{border-color:var(--primary);background:var(--primary-soft)}
+.opt b{font-size:14.5px} .opt small{display:block;color:var(--ink-2);font-size:12.5px}
+.opt .delta{font-weight:800;font-size:15px}
+.tablebox{overflow-x:auto}
+.grid{border-collapse:separate;border-spacing:3px;font-size:12.5px;width:100%}
+.grid th{font-weight:600;color:var(--ink-2);text-align:left;padding:2px 4px;white-space:nowrap}
+.grid td{text-align:center;padding:6px 2px;border-radius:6px;font-weight:700;cursor:pointer;min-width:44px}
+.grid td.na{color:var(--ink-3);cursor:default;font-weight:400}
+.grid td.sel{outline:2px solid var(--primary)}
+.slider{display:flex;flex-direction:column;gap:6px}
+.slider input{width:100%;accent-color:var(--primary)}
+.slider .ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink-2);font-weight:600}
+.toggle{display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer;padding:8px 10px;border-radius:10px;background:var(--surface-2)}
+.toggle input{width:18px;height:18px;accent-color:var(--primary)}
+.note{font-size:12.5px;color:var(--ink-3);margin:0}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px;z-index:20}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--surface);font-size:12.5px;padding:6px 10px;border-radius:8px;max-width:240px;z-index:5;line-height:1.4}
+
+/* svg */
+.map .land{fill:var(--land)} .map .street{stroke:var(--street);stroke-linecap:round}
+.map .water{fill:var(--water)} .map .park{fill:var(--park)}
+.map .rt{fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;opacity:.85}
+.map .rt.faint{opacity:.18}
+.map .rt.dash{stroke-dasharray:6 6;opacity:.9}
+.map .stop{stroke:var(--surface);stroke-width:2;transition:fill .5s ease,r .3s}
+.map .ring{fill:none;stroke:var(--ink);stroke-width:1.6}
+.map .new{fill:var(--warn);stroke:var(--surface);stroke-width:2.5}
+.map .depot{fill:var(--primary)} .map .depotx{fill:var(--surface)}
+.map text{font-family:var(--f);font-size:13px;fill:var(--ink-2);font-weight:600}
+.c0{fill:var(--t0)} .c1{fill:var(--t1)} .c2{fill:var(--t2)} .c3{fill:var(--t3)} .c4{fill:var(--t4)} .coff{fill:var(--off)}
+.s0{stroke:var(--t0)} .s1{stroke:var(--t1)} .s2{stroke:var(--t2)} .s3{stroke:var(--t3)} .s4{stroke:var(--t4)}
+.b0{background:var(--t0)} .b1{background:var(--t1)} .b2{background:var(--t2)} .b3{background:var(--t3)} .b4{background:var(--t4)}
+@media (prefers-reduced-motion:no-preference){
+  .map .draw{stroke-dasharray:2000;stroke-dashoffset:2000;animation:draw 1.2s ease-out forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .map .pop{animation:pop .5s ease-out both}
+  @keyframes pop{0%{r:2}60%{r:11}100%{r:7}}
+}
+.chart text{font-family:var(--f);font-size:11px;fill:var(--ink-2)}
+.chart .ax{stroke:var(--line)} .chart .ln{fill:none;stroke:var(--primary);stroke-width:2}
+.chart .pt{fill:var(--primary)} .chart .cur{fill:var(--action);stroke:var(--surface);stroke-width:2}
+.footer{font-size:12.5px;color:var(--ink-3);max-width:80ch}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><h1>Dispatch Lab</h1><span>Прототип Route4Me для регулярных маршрутов и выездного сервиса · демо-данные</span></div>
+    <nav class="tabs" aria-label="Сценарии">
+      <a href="#sick" data-tab="sick">Техник заболел</a>
+      <a href="#quote" data-tab="quote">Новый клиент</a>
+      <a href="#plan" data-tab="plan">Стабильность и «что если»</a>
+    </nav>
+  </div>
+
+  <!-- 1. Sick tech -->
+  <section class="scene" id="v-sick">
+    <div class="panel">
+      <div><div class="label">Сценарий 1</div><h2>Утро, звонок: техник заболел</h2></div>
+      <p class="lead">Нажмите «Заболел» у любого техника. Его визиты за секунду уйдут коллегам с минимальным крюком. Если места нет, визит переедет на ближайший день.</p>
+      <div class="chips" id="sick-days" role="group" aria-label="День"></div>
+      <div class="techs" id="sick-techs"></div>
+      <div id="sick-result" hidden></div>
+    </div>
+    <div class="mapbox">
+      <div class="maphead"><b id="sick-maptitle"></b><div class="legend" id="sick-legend"></div></div>
+      <svg class="map" id="map-sick" viewBox="0 0 1000 640" role="img" aria-label="Карта маршрутов выбранного дня"></svg>
+    </div>
+  </section>
+
+  <!-- 2. Quote -->
+  <section class="scene" id="v-quote" hidden>
+    <div class="panel">
+      <div><div class="label">Сценарий 2</div><h2>Сколько стоит новый клиент</h2></div>
+      <p class="lead">Нажмите на карту, где будет новый клиент, или выберите адрес. Система проверит все 20 маршрутов недели и покажет лучший день, техника и маржу.</p>
+      <div class="chips" id="q-samples" role="group" aria-label="Примеры адресов"></div>
+      <div class="row">
+        <div class="field"><label for="q-svc">Время визита</label><select id="q-svc"><option value="20">20 мин</option><option value="30">30 мин</option><option value="45" selected>45 мин</option><option value="60">60 мин</option></select></div>
+        <div class="field"><label for="q-freq">Частота</label><select id="q-freq"><option value="4.33">Каждую неделю</option><option value="2.17" selected>Раз в 2 недели</option><option value="1">Раз в месяц</option></select></div>
+        <div class="field"><label for="q-price">Цена визита, $</label><input id="q-price" type="number" min="0" step="5" value="85"></div>
+      </div>
+      <div id="q-result"></div>
+    </div>
+    <div class="mapbox">
+      <div class="maphead"><b id="q-maptitle"></b><div class="legend" id="q-legend"></div></div>
+      <svg class="map" id="map-quote" viewBox="0 0 1000 640" role="img" aria-label="Карта: выберите место нового клиента" style="cursor:crosshair"></svg>
+    </div>
+  </section>
+
+  <!-- 3. Plan -->
+  <section class="scene" id="v-plan" hidden>
+    <div class="panel">
+      <div><div class="label">Сценарий 3</div><h2>Пересчитать неделю, не сломав клиентам привычки</h2></div>
+      <p class="lead">Регулярные маршруты «расползлись»: новых клиентов добавляли куда придётся. Двигайте ползунок: слева система экономит любой ценой, справа бережёт привычные день и техника.</p>
+      <div class="slider">
+        <label class="label" for="p-stab">Стабильность визитов</label>
+        <input id="p-stab" type="range" min="0" max="100" step="10" value="50">
+        <div class="ends"><span>Максимум экономии</span><span>Беречь привычки</span></div>
+      </div>
+      <div class="label">Что если</div>
+      <label class="toggle"><input type="checkbox" id="p-tech"> Нанять пятого техника</label>
+      <label class="toggle"><input type="checkbox" id="p-fri"> Не работать по пятницам</label>
+      <label class="toggle"><input type="checkbox" id="p-more"> Клиентов стало на 20% больше</label>
+      <div class="kpis" id="p-kpis"></div>
+      <div>
+        <div class="label" style="margin-bottom:6px">Экономия против изменений для клиентов</div>
+        <svg class="chart" id="p-chart" viewBox="0 0 360 170" role="img" aria-label="Кривая: часы в дороге в неделю против числа клиентов с изменённым днём или техником"></svg>
+      </div>
+    </div>
+    <div class="mapbox">
+      <div class="maphead"><b id="p-maptitle"></b><div class="chips" id="p-days" role="group" aria-label="День"></div></div>
+      <svg class="map" id="map-plan" viewBox="0 0 1000 640" role="img" aria-label="Карта маршрутов после пересчёта"></svg>
+      <div class="legend" id="p-legend"></div>
+    </div>
+  </section>
+
+  <p class="footer">Прототип для демо: 186 регулярных клиентов, 4 техника, 5 дней, данные вымышленные. Расчёт — простая эвристика в браузере (вставка в лучшее место и перестановки). Окна визитов и пробки не учитываются. В продукте вместо неё работали бы оптимизатор Route4Me и Dynamic Insert. Стоимость: $0.53 за минуту работы техника, $1.10 за минуту в дороге с машиной, переработка ×1.5.</p>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* ---------------- demo data ---------------- */
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(20261123);
+const gauss=()=>{let u=0,v=0;while(!u)u=R();while(!v)v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const DEPOT={x:47,y:34};
+const MPU=0.55;           // minutes of driving per map unit (1 unit ≈ 0.2 km incl. street detours)
+const SHIFT=480, CAP=525; // 8 h shift; hard cap with overtime
+const RATE_DRIVE=1.10, RATE_WORK=0.53, OT_EXTRA=0.27; // $/min
+const DAYS=["Пн","Вт","Ср","Чт","Пт"], DAYS_FULL=["понедельник","вторник","среда","четверг","пятница"], DATES=["30 ноя","1 дек","2 дек","3 дек","4 дек"];
+const TECHS=["Alex Kim","Maria Lopez","Sam Okafor","Dana Fox","Lee Park"];
+const STREETS=["Oak St","Maple Ave","Pine Rd","Cedar Ln","Elm St","Birch Way","Lakeview Dr","Hillcrest Rd","Park Ave","River Rd","Sunset Blvd","Willow Ct","Spruce St","Orchard Ln","Meadow Dr","Highland Ave"];
+const KINDS=["дом","дом","дом","офис","кафе","склад","школа"];
+const HOODS=[[18,16],[30,46],[22,30],[40,18],[56,50],[66,22],[74,40],[36,32],[60,34],[80,16],[14,50],[50,8]];
+let CID=0;
+function mkCustomer(x,y){
+  const id=CID++;const s=STREETS[Math.floor(R()*STREETS.length)];
+  return {id,x:Math.max(3,Math.min(84,x)),y:Math.max(3,Math.min(61,y)),addr:`${100+Math.floor(R()*2800)} ${s}`,kind:KINDS[Math.floor(R()*KINDS.length)],svc:[30,35,40,45,45,50,60][Math.floor(R()*7)]};
+}
+function cluster(n){const out=[];for(let i=0;i<n;i++){const h=HOODS[Math.floor(R()*HOODS.length)];out.push(mkCustomer(h[0]+gauss()*6,h[1]+gauss()*5))}return out}
+const C=[]; // all customers by id
+const OLD=cluster(150), DRIFT=cluster(36), EXTRA=cluster(36);
+[...OLD,...DRIFT,...EXTRA].forEach(c=>C[c.id]=c);
+
+/* ---------------- routing helpers ---------------- */
+const P=id=>id==="D"?DEPOT:C[id];
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)*MPU;
+function drive(ids){if(!ids.length)return 0;let s=dist(DEPOT,C[ids[0]]);for(let i=1;i<ids.length;i++)s+=dist(C[ids[i-1]],C[ids[i]]);return s+dist(C[ids[ids.length-1]],DEPOT)}
+const svcSum=ids=>ids.reduce((s,i)=>s+C[i].svc,0);
+const load=ids=>drive(ids)+svcSum(ids);
+const ot=l=>Math.max(0,l-SHIFT);
+const rcost=ids=>{const l=load(ids);return l+1.5*ot(l)};
+function bestInsert(ids,c){
+  let best={pos:0,d:Infinity};
+  for(let i=0;i<=ids.length;i++){
+    const a=i===0?DEPOT:C[ids[i-1]], b=i===ids.length?DEPOT:C[ids[i]];
+    const d=dist(a,c)+dist(c,b)-dist(a,b);
+    if(d<best.d)best={pos:i,d};
+  }
+  return best;
+}
+function twoOpt(ids){
+  let r=ids.slice(),improved=true,guard=0;
+  while(improved&&guard++<40){improved=false;
+    for(let i=0;i<r.length-1;i++)for(let k=i+1;k<r.length;k++){
+      const a=i===0?DEPOT:C[r[i-1]],b=C[r[i]],c=C[r[k]],d=k===r.length-1?DEPOT:C[r[k+1]];
+      if(dist(a,c)+dist(b,d)<dist(a,b)+dist(c,d)-1e-6){r=r.slice(0,i).concat(r.slice(i,k+1).reverse(),r.slice(k+1));improved=true}
+    }}
+  return r;
+}
+function tour(ids){ // nearest neighbour + 2-opt
+  const left=ids.slice(),out=[];let cur=DEPOT;
+  while(left.length){let bi=0,bd=Infinity;left.forEach((id,i)=>{const d=dist(cur,C[id]);if(d<bd){bd=d;bi=i}});cur=C[left[bi]];out.push(left.splice(bi,1)[0])}
+  return twoOpt(out);
+}
+const key=(d,t)=>d+"-"+t;
+function clonePlan(p){const r={};for(const k in p.routes)r[k]=p.routes[k].slice();return {techs:p.techs.slice(),days:p.days.slice(),routes:r}}
+function locate(p){const m={};for(const k in p.routes){const [d,t]=k.split("-").map(Number);p.routes[k].forEach(id=>m[id]={d,t})}return m}
+function etas(ids){const out=[];let t=8*60,prev=DEPOT;ids.forEach(id=>{t+=dist(prev,C[id]);out.push(t);t+=C[id].svc;prev=C[id]});return out}
+const hm=m=>{m=Math.round(m);return Math.floor(m/60)+":"+String(m%60).padStart(2,"0")};
+const fmt$=v=>(v<0?"−":"")+"$"+Math.round(Math.abs(v)).toLocaleString("en-US");
+const fmtMin=v=>Math.round(v)+" мин";
+const fmtH=v=>(Math.round(v*10)/10).toLocaleString("ru-RU")+" ч";
+
+/* ---------------- base plan: tidy history + drift ---------------- */
+function buildBase(){
+  const techs=[0,1,2,3],days=[0,1,2,3,4],routes={};
+  days.forEach(d=>techs.forEach(t=>routes[key(d,t)]=[]));
+  const ang=c=>Math.atan2(c.y-DEPOT.y,c.x-DEPOT.x);
+  const old=OLD.slice().sort((a,b)=>ang(a)-ang(b));
+  const per=Math.ceil(old.length/5);
+  days.forEach(d=>{
+    const grp=old.slice(d*per,(d+1)*per).sort((a,b)=>Math.hypot(a.x-DEPOT.x,a.y-DEPOT.y)-Math.hypot(b.x-DEPOT.x,b.y-DEPOT.y));
+    // split each day's wedge into 4 bands by distance from depot
+    const q=Math.ceil(grp.length/4);
+    techs.forEach(t=>routes[key(d,t)]=grp.slice(t*q,(t+1)*q).map(c=>c.id));
+  });
+  // drift: new customers were dropped on whichever route was lightest that day, ignoring geography
+  DRIFT.forEach(c=>{const d=Math.floor(R()*5);let bt=0,bl=Infinity;techs.forEach(t=>{const l=routes[key(d,t)].length;if(l<bl){bl=l;bt=t}});routes[key(d,bt)].push(c.id)});
+  for(const k in routes)routes[k]=tour(routes[k]);
+  return {techs,days,routes};
+}
+let BASE=buildBase();
+let ORIG=locate(BASE); // each customer's habitual day + tech
+
+/* ---------------- map drawing ---------------- */
+const SX=10; // map unit → svg px
+const svgNS="http://www.w3.org/2000/svg";
+function basemap(){
+  let s=`<rect class="land" x="0" y="0" width="1000" height="640" rx="12"/>`;
+  s+=`<path class="water" d="M880 0 C860 120 920 220 890 330 S860 520 910 640 L1000 640 L1000 0Z"/>`;
+  s+=`<path class="park" d="M120 380 q40 -30 90 -10 q30 30 -10 70 q-60 20 -80 -60z"/><path class="park" d="M600 90 q50 -20 80 10 q10 40 -40 50 q-50 0 -40 -60z"/><path class="park" d="M520 560 q40 -30 80 0 q10 40 -40 50 q-50 0 -40 -50z"/>`;
+  for(let x=40;x<880;x+=80)s+=`<line class="street" x1="${x}" y1="0" x2="${x+20}" y2="640" stroke-width="${x%240===40?7:3}"/>`;
+  for(let y=40;y<640;y+=70)s+=`<line class="street" x1="0" y1="${y}" x2="880" y2="${y-14}" stroke-width="${y%210===40?7:3}"/>`;
+  s+=`<line class="street" x1="0" y1="610" x2="860" y2="40" stroke-width="7"/>`;
+  return s;
+}
+const BASEMAP=basemap();
+function pathD(ids){const pts=[DEPOT,...ids.map(i=>C[i]),DEPOT];return "M"+pts.map(p=>(p.x*SX).toFixed(1)+" "+(p.y*SX).toFixed(1)).join("L")}
+function depotSvg(){const x=DEPOT.x*SX,y=DEPOT.y*SX;return `<rect class="depot" x="${x-11}" y="${y-11}" width="22" height="22" rx="5"/><rect class="depotx" x="${x-4}" y="${y-4}" width="8" height="8" rx="1"/><text x="${x+16}" y="${y+5}">Склад</text>`}
+function legend(el,techs,extra=""){el.innerHTML=techs.map(t=>`<span><i class="b${t}"></i>${TECHS[t]}</span>`).join("")+extra}
+
+/* tooltip */
+const tip=document.createElement("div");tip.className="tip";tip.hidden=true;
+function attachTip(svg,box,info){
+  box.appendChild(tip.cloneNode());const tp=box.querySelector(".tip");
+  svg.addEventListener("pointermove",e=>{const t=e.target.closest("[data-c]");if(!t){tp.hidden=true;return}
+    tp.innerHTML=info(+t.dataset.c);tp.hidden=false;const r=box.getBoundingClientRect();
+    tp.style.left=Math.min(e.clientX-r.left+12,r.width-250)+"px";tp.style.top=(e.clientY-r.top+12)+"px"});
+  svg.addEventListener("pointerleave",()=>tp.hidden=true);
+}
+
+/* ---------------- scenario 1: sick tech ---------------- */
+const S1={day:1,absent:null,res:null};
+function sickSolve(day,absent){
+  const t0=performance.now();
+  const p=clonePlan(BASE);const victims=p.routes[key(day,absent)].slice();p.routes[key(day,absent)]=[];
+  const before={};BASE.techs.forEach(t=>before[t]=load(BASE.routes[key(day,t)]));
+  victims.sort((a,b)=>dist(DEPOT,C[b])-dist(DEPOT,C[a]));
+  const moved=[],shifted=[];
+  victims.forEach(id=>{
+    let best=null;
+    p.techs.forEach(t=>{if(t===absent)return;const r=p.routes[key(day,t)];const ins=bestInsert(r,C[id]);const nl=load(r)+ins.d+C[id].svc;if(nl>CAP)return;
+      const cost=ins.d+1.5*(ot(nl)-ot(load(r)));if(!best||cost<best.cost)best={t,pos:ins.pos,cost,d:ins.d}});
+    if(best){p.routes[key(day,best.t)].splice(best.pos,0,id);moved.push({id,t:best.t,d:best.d})}
+    else{ // next days first, then earlier days
+      let alt=null;[1,2,3,4].map(k=>(day+k)%5).forEach(d=>p.techs.forEach(t=>{const r=p.routes[key(d,t)];const ins=bestInsert(r,C[id]);const nl=load(r)+ins.d+C[id].svc;if(nl>SHIFT)return;if(!alt||ins.d<alt.d)alt={d,t,pos:ins.pos,dd:ins.d}}));
+      if(alt){p.routes[key(alt.d,alt.t)].splice(alt.pos,0,id);shifted.push({id,d:alt.d,t:alt.t})}
+    }
+  });
+  p.techs.forEach(t=>{if(t!==absent)p.routes[key(day,t)]=twoOpt(p.routes[key(day,t)])});
+  const after={};p.techs.forEach(t=>after[t]=load(p.routes[key(day,t)]));
+  return {p,victims,moved,shifted,before,after,ms:performance.now()-t0};
+}
+function renderSick(){
+  const day=S1.day,absent=S1.absent,res=S1.res;
+  document.getElementById("sick-days").innerHTML=DAYS.map((d,i)=>`<button class="chip" aria-pressed="${i===day}" data-day="${i}">${d}, ${DATES[i]}</button>`).join("");
+  const plan=res?res.p:BASE;
+  document.getElementById("sick-techs").innerHTML=BASE.techs.map(t=>{
+    const r=BASE.routes[key(day,t)];const lb=load(r);const la=res?(t===absent?0:res.after[t]):lb;
+    const w=Math.min(100,la/540*100),wo=la>SHIFT?Math.min(100,(la-SHIFT)/540*100):0;
+    const delta=res&&t!==absent?la-lb:0;
+    return `<div class="tech ${t===absent?"absent":""}">
+      <span class="dot b${t}"></span>
+      <div style="min-width:0"><div class="nm">${TECHS[t]}</div>
+        <div class="sub">${t===absent?`Отсутствует · ${r.length} визитов отданы`:`${(res?res.p.routes[key(day,t)]:r).length} визитов · ${hm(la)} ч${delta>0.5?` · <b class="up">+${fmtMin(delta)} к смене</b>`:""}${la>SHIFT?` · <b class="up">переработка ${fmtMin(la-SHIFT)}</b>`:""}`}</div>
+        <div class="bar"><span class="b${t}" style="width:${t===absent?0:w}%"></span>${wo?`<span class="ot" style="left:${480/540*100}%;width:${wo}%"></span>`:""}<i class="mark"></i></div></div>
+      <button class="sickbtn" data-sick="${t}" aria-pressed="${t===absent}">${t===absent?"Вернуть":"Заболел"}</button></div>`}).join("");
+  const box=document.getElementById("sick-result");
+  if(res){
+    const extra=Object.keys(res.after).reduce((s,t)=>s+(+t===absent?0:res.after[t]-res.before[t]),0)-svcSum(res.moved.map(m=>m.id));
+    const otH=BASE.techs.reduce((s,t)=>s+(t===absent?0:ot(res.after[t])),0);
+    box.hidden=false;
+    box.innerHTML=`<div class="result ${res.shifted.length?"warn":""}"><div class="big">${res.victims.length} визитов разобраны за ${res.ms<1?"<1":Math.round(res.ms)} мс</div>
+      <div>${res.moved.length} отданы коллегам, ${res.shifted.length?`${res.shifted.length} перенесены на другой день`:"переносов нет"}. Дороги добавилось ${fmtMin(extra)} на всех${otH>0?`, переработка ${fmtMin(otH)}`:""}.</div></div>
+      <div><div class="label" style="margin-bottom:6px">Кому сообщить об изменении</div><ul class="list">${
+        res.moved.map(m=>{const r=res.p.routes[key(day,m.t)];const e=etas(r)[r.indexOf(m.id)];return `<li><span class="dot b${m.t}"></span><span>${C[m.id].addr} <small>· ${C[m.id].kind}</small></span><small>${TECHS[m.t].split(" ")[0]}, ${hm(e)}</small></li>`}).join("")+
+        res.shifted.map(m=>`<li><span class="dot b${m.t}"></span><span>${C[m.id].addr} <small>· ${C[m.id].kind}</small></span><small class="up">${DAYS[m.d]}, ${TECHS[m.t].split(" ")[0]}</small></li>`).join("")}</ul></div>
+      <p class="note">Вручную диспетчер тратит на такое утро 30–60 минут звонков (оценка, не замер).</p>`;
+  } else box.hidden=true;
+  document.getElementById("sick-maptitle").textContent=`${DAYS_FULL[day][0].toUpperCase()+DAYS_FULL[day].slice(1)}, ${DATES[day]} · ${plan.techs.reduce((s,t)=>s+plan.routes[key(day,t)].length,0)} визитов`;
+  legend(document.getElementById("sick-legend"),BASE.techs);
+  // map
+  const movedSet=new Map(res?res.moved.map(m=>[m.id,m.t]):[]);
+  let s=BASEMAP;
+  plan.techs.forEach(t=>{const r=plan.routes[key(day,t)];if(r.length)s+=`<path class="rt s${t} ${res&&res.after[t]-res.before[t]>0.5?"draw":""}" d="${pathD(r)}"/>`});
+  if(res){const vr=BASE.routes[key(day,absent)];s+=`<path class="rt s${absent} faint" d="${pathD(vr)}"/>`}
+  plan.techs.forEach(t=>plan.routes[key(day,t)].forEach(id=>{const mv=movedSet.has(id);
+    s+=`<circle class="stop ${mv?"coff":"c"+t}" ${mv?`data-to="${t}"`:""} data-c="${id}" cx="${C[id].x*SX}" cy="${C[id].y*SX}" r="${mv?8:6}"/>`}));
+  if(res)res.shifted.forEach(m=>s+=`<circle class="stop coff" data-c="${m.id}" cx="${C[m.id].x*SX}" cy="${C[m.id].y*SX}" r="6"/><circle class="ring" cx="${C[m.id].x*SX}" cy="${C[m.id].y*SX}" r="11" stroke-dasharray="3 3"/>`);
+  if(!res&&absent===null){}
+  s+=depotSvg();
+  const svg=document.getElementById("map-sick");svg.innerHTML=s;
+  // stagger colour hand-off
+  const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  svg.querySelectorAll("[data-to]").forEach((el,i)=>{const go=()=>{el.setAttribute("class","stop c"+el.dataset.to)};reduce?go():setTimeout(go,250+i*140)});
+}
+function sickInfo(id){const m=locate(S1.res?S1.res.p:BASE)[id];const c=C[id];return `<b>${c.addr}</b><br>${c.kind}, визит ${c.svc} мин<br>${m?`${DAYS[m.d]} · ${TECHS[m.t]}`:""}${ORIG[id]&&m&&(ORIG[id].t!==m.t||ORIG[id].d!==m.d)?`<br>обычно: ${DAYS[ORIG[id].d]} · ${TECHS[ORIG[id].t]}`:""}`}
+document.getElementById("sick-days").addEventListener("click",e=>{const b=e.target.closest("[data-day]");if(!b)return;S1.day=+b.dataset.day;S1.absent=null;S1.res=null;renderSick()});
+document.getElementById("sick-techs").addEventListener("click",e=>{const b=e.target.closest("[data-sick]");if(!b)return;const t=+b.dataset.sick;
+  if(S1.absent===t){S1.absent=null;S1.res=null}else{S1.absent=t;S1.res=sickSolve(S1.day,t)}renderSick()});
+
+/* ---------------- scenario 2: quote a new customer ---------------- */
+const SAMPLES=[{name:"4120 Maple Ave",x:26,y:52,hint:"плотный район"},{name:"77 Hillcrest Rd",x:12,y:22,hint:"окраина"},{name:"1510 River Rd",x:82,y:10,hint:"у реки"}];
+const S2={pt:{...SAMPLES[0]},sel:null,opts:null};
+function quoteSolve(pt,svc){
+  const c={x:pt.x,y:pt.y,svc};const opts=[];
+  BASE.days.forEach(d=>BASE.techs.forEach(t=>{const r=BASE.routes[key(d,t)];const ins=bestInsert(r,c);const l0=load(r);const nl=l0+ins.d+svc;
+    opts.push({d,t,pos:ins.pos,dd:ins.d,nl,ok:nl<=SHIFT+15,ot:ot(nl)-ot(l0)})}));
+  const score=o=>o.dd+1.5*o.ot+(o.ok?0:999);
+  opts.sort((a,b)=>score(a)-score(b));
+  return opts;
+}
+function econ(o,svc,freq,price){const cost=o.dd*RATE_DRIVE+svc*RATE_WORK+o.ot*(RATE_WORK+OT_EXTRA);const margin=price-cost;return {cost,margin,monthly:margin*freq,minPrice:cost/0.65}}
+function renderQuote(){
+  const svc=+document.getElementById("q-svc").value,freq=+document.getElementById("q-freq").value,price=+document.getElementById("q-price").value||0;
+  document.getElementById("q-samples").innerHTML=SAMPLES.map((s,i)=>`<button class="chip" aria-pressed="${S2.pt.name===s.name}" data-sample="${i}">${s.name} <small style="font-weight:400">· ${s.hint}</small></button>`).join("");
+  const opts=quoteSolve(S2.pt,svc);S2.opts=opts;
+  if(!S2.sel||!opts.find(o=>o.d===S2.sel.d&&o.t===S2.sel.t))S2.sel={d:opts[0].d,t:opts[0].t};
+  const sel=opts.find(o=>o.d===S2.sel.d&&o.t===S2.sel.t);
+  const best=opts[0],worst=opts.filter(o=>o.ok).slice(-1)[0];
+  const eb=econ(sel,svc,freq,price),ew=econ(worst,svc,freq,price);
+  const r=BASE.routes[key(sel.d,sel.t)].slice();r.splice(sel.pos,0,"N");
+  C.N={x:S2.pt.x,y:S2.pt.y,svc};const eta=etas(r)[sel.pos];
+  const cell=o=>{if(!o.ok)return `<td class="na">нет места</td>`;const v=o.dd;const hue=v<6?"var(--action-soft)":v<14?"var(--surface-2)":"var(--warn-soft)";return `<td data-d="${o.d}" data-t="${o.t}" class="${o.d===sel.d&&o.t===sel.t?"sel":""}" style="background:${hue}">+${Math.round(v)}</td>`};
+  document.getElementById("q-result").innerHTML=`
+    <div class="result ${eb.margin<0?"warn":""}">
+      <div class="label">${sel===best?"Лучший вариант":"Выбранный вариант"}</div>
+      <div class="big">${DAYS_FULL[sel.d][0].toUpperCase()+DAYS_FULL[sel.d].slice(1)} · ${TECHS[sel.t]} · +${fmtMin(sel.dd)} дороги</div>
+      <div>Первый визит ${DATES[sel.d]} около ${hm(eta)}, между стопами ${sel.pos} и ${sel.pos+1}. Смена техника: ${hm(sel.nl)} ч${sel.ot>0?`, <b class="up">переработка ${fmtMin(sel.ot)}</b>`:""}.</div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><span>Себестоимость визита</span><b>${fmt$(eb.cost)}</b></div>
+      <div class="kpi"><span>Маржа в месяц</span><b class="${eb.monthly<0?"up":"down"}">${fmt$(eb.monthly)}</b></div>
+      <div class="kpi"><span>Минимальная цена при марже 35%</span><b>${fmt$(eb.minPrice)}</b></div>
+      <div class="kpi"><span>В самый неудачный маршрут</span><b class="up">${fmt$(ew.monthly)}</b><small class="up">${DAYS[worst.d]}, ${TECHS[worst.t].split(" ")[0]}: +${fmtMin(worst.dd)}</small></div>
+    </div>
+    <div><div class="label" style="margin-bottom:6px">Минут дороги добавит каждый маршрут недели</div>
+    <div class="tablebox"><table class="grid"><thead><tr><th></th>${BASE.days.map(d=>`<th>${DAYS[d]}</th>`).join("")}</tr></thead><tbody>${
+      BASE.techs.map(t=>`<tr><th><span class="dot b${t}" style="display:inline-block;margin-right:6px;vertical-align:-1px"></span>${TECHS[t].split(" ")[0]}</th>${BASE.days.map(d=>cell(opts.find(o=>o.d===d&&o.t===t))).join("")}</tr>`).join("")}</tbody></table></div></div>
+    <button class="btn" id="q-add">Добавить клиента в план</button>`;
+  document.getElementById("q-maptitle").textContent=`${S2.pt.name} → ${DAYS_FULL[sel.d]}, маршрут ${TECHS[sel.t]}`;
+  legend(document.getElementById("q-legend"),BASE.techs,`<span><i style="background:var(--warn)"></i>Новый клиент</span>`);
+  let s=BASEMAP;
+  BASE.techs.forEach(t=>{const rr=BASE.routes[key(sel.d,t)];if(t!==sel.t)s+=`<path class="rt s${t} faint" d="${pathD(rr)}"/>`});
+  const pts=[DEPOT,...r.map(i=>C[i]),DEPOT];
+  s+=`<path class="rt s${sel.t}" d="M${pts.map(p=>(p.x*SX).toFixed(1)+" "+(p.y*SX).toFixed(1)).join("L")}"/>`;
+  BASE.techs.forEach(t=>BASE.routes[key(sel.d,t)].forEach(id=>s+=`<circle class="stop ${t===sel.t?"c"+t:"coff"}" data-c="${id}" cx="${C[id].x*SX}" cy="${C[id].y*SX}" r="${t===sel.t?6:4}"/>`));
+  s+=depotSvg();
+  s+=`<circle class="new pop" cx="${S2.pt.x*SX}" cy="${S2.pt.y*SX}" r="7"/><circle class="ring" cx="${S2.pt.x*SX}" cy="${S2.pt.y*SX}" r="14"/><text x="${S2.pt.x*SX+18}" y="${S2.pt.y*SX-10}" style="fill:var(--ink);font-weight:800">+${Math.round(sel.dd)} мин</text>`;
+  document.getElementById("map-quote").innerHTML=s;
+}
+function quoteInfo(id){const c=C[id];const m=locate(BASE)[id];return `<b>${c.addr}</b><br>${c.kind}, визит ${c.svc} мин<br>${m?`${DAYS[m.d]} · ${TECHS[m.t]}`:""}`}
+document.getElementById("q-samples").addEventListener("click",e=>{const b=e.target.closest("[data-sample]");if(!b)return;S2.pt={...SAMPLES[+b.dataset.sample]};S2.sel=null;renderQuote()});
+["q-svc","q-freq","q-price"].forEach(id=>document.getElementById(id).addEventListener("input",()=>{if(id==="q-svc")S2.sel=null;renderQuote()}));
+document.getElementById("map-quote").addEventListener("click",e=>{
+  if(e.target.closest("[data-c]"))return;
+  const svg=e.currentTarget;const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+  const x=Math.max(3,Math.min(86,p.x/SX)),y=Math.max(3,Math.min(61,p.y/SX));
+  S2.pt={name:`${100+Math.round(x*37)} ${STREETS[Math.round(x+y)%STREETS.length]}`,x,y};S2.sel=null;renderQuote()});
+document.getElementById("q-result").addEventListener("click",e=>{
+  const td=e.target.closest("td[data-d]");if(td){S2.sel={d:+td.dataset.d,t:+td.dataset.t};renderQuote();return}
+  if(e.target.closest("#q-add")){
+    const sel=S2.opts.find(o=>o.d===S2.sel.d&&o.t===S2.sel.t);const svc=+document.getElementById("q-svc").value;
+    const c=mkCustomer(S2.pt.x,S2.pt.y);c.addr=S2.pt.name;c.svc=svc;c.kind="новый клиент";C[c.id]=c;
+    BASE.routes[key(sel.d,sel.t)].splice(sel.pos,0,c.id);ORIG[c.id]={d:sel.d,t:sel.t};
+    S1.res=null;S1.absent=null;PCACHE.clear();
+    toast(`${c.addr} добавлен: ${DAYS[sel.d]}, ${TECHS[sel.t]}`);renderQuote();
+  }});
+
+/* ---------------- scenario 3: stability vs savings + what-if ---------------- */
+const S3={stab:50,tech:false,fri:false,more:false,day:0};
+const PCACHE=new Map();
+function planSolve(stab,o){
+  const ck=[stab,o.tech,o.fri,o.more].join("|");if(PCACHE.has(ck))return PCACHE.get(ck);
+  const p=clonePlan(BASE);
+  if(o.tech){p.techs.push(4);p.days.forEach(d=>p.routes[key(d,4)]=[])}
+  const forced=new Set();
+  const place=(id,days)=>{let best=null;days.forEach(d=>p.techs.forEach(t=>{const r=p.routes[key(d,t)];const ins=bestInsert(r,C[id]);const nl=load(r)+ins.d+C[id].svc;const c=ins.d+1.5*(ot(nl)-ot(load(r)));if(!best||c<best.c)best={d,t,pos:ins.pos,c}}));p.routes[key(best.d,best.t)].splice(best.pos,0,id)};
+  if(o.fri){p.techs.forEach(t=>{p.routes[key(4,t)].forEach(id=>forced.add(id));delete p.routes[key(4,t)]});p.days=[0,1,2,3];forced.forEach(id=>place(id,p.days))}
+  if(o.more)EXTRA.forEach(c=>place(c.id,p.days));
+  const PEN=(stab/100)*45; // minutes-equivalent a planner would "pay" to keep a customer's habitual day & tech
+  const pen=(id,d,t)=>!ORIG[id]?0:(ORIG[id].d!==d||ORIG[id].t!==t)?PEN:0;
+  const keys=Object.keys(p.routes);
+  for(let pass=0;pass<6;pass++){
+    let moved=0;
+    const where=locate(p);
+    const order=Object.keys(where).map(Number);
+    for(const id of order){
+      const {d:d1,t:t1}=locate1(p,id,where);const k1=key(d1,t1);const r1=p.routes[k1];const i1=r1.indexOf(id);
+      const r1m=r1.slice(0,i1).concat(r1.slice(i1+1));
+      const base1=rcost(r1),new1=rcost(r1m),cur=pen(id,d1,t1);
+      let best=null;
+      for(const k2 of keys){if(k2===k1)continue;const [d2,t2]=k2.split("-").map(Number);const r2=p.routes[k2];
+        const ins=bestInsert(r2,C[id]);const l2=load(r2),nl2=l2+ins.d+C[id].svc;if(nl2>CAP)continue;
+        const delta=(new1-base1)+(nl2+1.5*ot(nl2)-(l2+1.5*ot(l2)))+pen(id,d2,t2)-cur;
+        if(delta<-0.5&&(!best||delta<best.delta))best={k2,d2,t2,pos:ins.pos,delta}}
+      if(best){p.routes[k1]=r1m;p.routes[best.k2].splice(best.pos,0,id);where[id]={d:best.d2,t:best.t2};moved++}
+    }
+    for(const k of keys)p.routes[k]=twoOpt(p.routes[k]);
+    if(!moved)break;
+  }
+  const res={p,kpi:kpis(p),forced};PCACHE.set(ck,res);return res;
+}
+function locate1(p,id,where){return where[id]}
+function kpis(p){
+  let dr=0,w=0,o=0,changed=0,n=0;const loads=[];
+  for(const k in p.routes){const r=p.routes[k];const d=drive(r),s=svcSum(r),l=d+s;dr+=d;w+=s;o+=ot(l);if(r.length)loads.push(l)}
+  const m=locate(p);for(const id in m){n++;if(ORIG[id]&&(ORIG[id].d!==m[id].d||ORIG[id].t!==m[id].t))changed++}
+  const cost=dr*RATE_DRIVE+w*RATE_WORK+o*OT_EXTRA;
+  return {driveH:dr/60,otH:o/60,cost,changed,n,spread:(Math.max(...loads)-Math.min(...loads))/60};
+}
+function renderPlan(){
+  const o={tech:S3.tech,fri:S3.fri,more:S3.more};
+  const base=planSolve(100,o), cur=planSolve(S3.stab,o), orig=kpis(BASE);
+  const k=cur.kpi;
+  const dd=(a,b,f,inv)=>{const d=a-b;const good=inv?d>0:d<0;return Math.abs(d)<1e-6?"":`<small class="${good?"down":"up"}">${d>0?"+":"−"}${f(Math.abs(d))} к сейчас</small>`};
+  document.getElementById("p-kpis").innerHTML=`
+    <div class="kpi"><span>В дороге за неделю</span><b>${fmtH(k.driveH)}</b>${dd(k.driveH,orig.driveH,fmtH)}</div>
+    <div class="kpi"><span>Переработка за неделю</span><b>${fmtH(k.otH)}</b>${dd(k.otH,orig.otH,fmtH)}</div>
+    <div class="kpi"><span>Стоимость недели</span><b>${fmt$(k.cost)}</b>${dd(k.cost,orig.cost,v=>fmt$(v))}</div>
+    <div class="kpi"><span>Клиентов с новым днём или техником</span><b>${k.changed} из ${k.n}</b><small>${Math.round((1-k.changed/k.n)*100)}% визитов как обычно</small></div>`;
+  // trade-off chart
+  const pts=[0,10,20,30,40,50,60,70,80,90,100].map(s=>({s,...planSolve(s,o).kpi}));
+  const xs=pts.map(p=>p.changed),ys=pts.map(p=>p.driveH);
+  const xmax=Math.max(10,...xs),ymin=Math.min(...ys),ymax=Math.max(...ys,ymin+1);
+  const X=v=>44+v/xmax*300,Y=v=>140-(v-ymin)/(ymax-ymin)*118;
+  let c=`<line class="ax" x1="44" y1="140" x2="350" y2="140"/><line class="ax" x1="44" y1="18" x2="44" y2="140"/>`;
+  c+=`<text x="44" y="158">0</text><text x="350" y="158" text-anchor="end">${xmax} клиентов с изменениями</text>`;
+  c+=`<text x="38" y="${Y(ymax)+4}" text-anchor="end">${Math.round(ymax)} ч</text><text x="38" y="${Y(ymin)+4}" text-anchor="end">${Math.round(ymin)} ч</text>`;
+  c+=`<path class="ln" d="M${pts.map(p=>X(p.changed).toFixed(1)+" "+Y(p.driveH).toFixed(1)).join("L")}"/>`;
+  pts.forEach(p=>c+=`<circle class="${p.s===S3.stab?"cur":"pt"}" cx="${X(p.changed)}" cy="${Y(p.driveH)}" r="${p.s===S3.stab?7:3}"/>`);
+  document.getElementById("p-chart").innerHTML=c;
+  // map
+  const p=cur.p;if(!p.days.includes(S3.day))S3.day=0;
+  document.getElementById("p-days").innerHTML=p.days.map(d=>`<button class="chip" aria-pressed="${d===S3.day}" data-pday="${d}">${DAYS[d]}</button>`).join("");
+  const m=locate(p);const d=S3.day;
+  const dayCount=p.techs.reduce((s,t)=>s+(p.routes[key(d,t)]||[]).length,0);
+  const ch=p.techs.reduce((s,t)=>s+(p.routes[key(d,t)]||[]).filter(id=>ORIG[id]&&(ORIG[id].d!==d||ORIG[id].t!==t)).length,0);
+  document.getElementById("p-maptitle").textContent=`${DAYS_FULL[d][0].toUpperCase()+DAYS_FULL[d].slice(1)} после пересчёта · ${dayCount} визитов, ${ch} с изменениями`;
+  let s=BASEMAP;
+  p.techs.forEach(t=>{const r=p.routes[key(d,t)]||[];if(r.length)s+=`<path class="rt s${t}" d="${pathD(r)}"/>`});
+  p.techs.forEach(t=>(p.routes[key(d,t)]||[]).forEach(id=>{const isCh=ORIG[id]&&(ORIG[id].d!==d||ORIG[id].t!==t);const isNew=!ORIG[id];
+    s+=`<circle class="stop c${t}" data-c="${id}" cx="${C[id].x*SX}" cy="${C[id].y*SX}" r="6"/>`;
+    if(isCh)s+=`<circle class="ring" cx="${C[id].x*SX}" cy="${C[id].y*SX}" r="10.5"/>`;
+    if(isNew)s+=`<circle class="ring" cx="${C[id].x*SX}" cy="${C[id].y*SX}" r="10.5" stroke-dasharray="2 3"/>`}));
+  s+=depotSvg();
+  document.getElementById("map-plan").innerHTML=s;
+  legend(document.getElementById("p-legend"),p.techs,`<span><svg width="22" height="14" aria-hidden="true"><circle cx="11" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>сменился день или техник</span>${S3.more?`<span><svg width="22" height="14" aria-hidden="true"><circle cx="11" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 3"/></svg>новый клиент</span>`:""}`);
+}
+function planInfo(id){const c=C[id];const m=locate(planSolve(S3.stab,S3).p)[id];return `<b>${c.addr}</b><br>${c.kind}, визит ${c.svc} мин<br>сейчас: ${DAYS[m.d]} · ${TECHS[m.t]}${ORIG[id]?(ORIG[id].d!==m.d||ORIG[id].t!==m.t?`<br>было: ${DAYS[ORIG[id].d]} · ${TECHS[ORIG[id].t]}`:"<br>без изменений"):"<br>новый клиент"}`}
+document.getElementById("p-stab").addEventListener("input",e=>{S3.stab=+e.target.value;renderPlan()});
+[["p-tech","tech"],["p-fri","fri"],["p-more","more"]].forEach(([id,k])=>document.getElementById(id).addEventListener("change",e=>{S3[k]=e.target.checked;renderPlan()}));
+document.getElementById("p-days").addEventListener("click",e=>{const b=e.target.closest("[data-pday]");if(!b)return;S3.day=+b.dataset.pday;renderPlan()});
+
+/* ---------------- shell ---------------- */
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2600)}
+attachTip(document.getElementById("map-sick"),document.getElementById("map-sick").parentElement,sickInfo);
+attachTip(document.getElementById("map-quote"),document.getElementById("map-quote").parentElement,quoteInfo);
+attachTip(document.getElementById("map-plan"),document.getElementById("map-plan").parentElement,planInfo);
+const VIEWS=["sick","quote","plan"];
+function route(){
+  const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:"sick";
+  VIEWS.forEach(x=>document.getElementById("v-"+x).hidden=x!==v);
+  document.querySelectorAll(".tabs a").forEach(a=>a.dataset.tab===v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+  ({sick:renderSick,quote:renderQuote,plan:renderPlan})[v]();
+}
+window.addEventListener("hashchange",route);
+route();
+</script>

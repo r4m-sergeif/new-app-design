@@ -1,0 +1,66 @@
+/*!
+ * Canvas layer for R4M Next (same idea as typeface/ and tablet/): restyles the board the screens sit on.
+ * The bundle is not edited. Colours follow the product's navy/lime palette on a light, neutral ground,
+ * so the screens (mostly white) read as objects on a surface, like Figma / FigJam / Miro boards.
+ * Dots come from canvas.js (they pan and zoom together with the board).
+ */
+:root {
+  --cv-ground: #eceef2;          /* neutral, slightly cool; not white, so white screens keep their edge */
+  --cv-dot: rgba(30, 43, 72, .09);   /* faint: a texture, not a pattern */
+  --cv-ink: #1e2b48;             /* titles: product navy */
+  --cv-ink-2: #5b6578;           /* screen names */
+  --cv-edge: #9aa3b2;            /* flow arrows */
+}
+
+/* Ground */
+html .board.board {
+  background-color: var(--cv-ground);
+  background-image: radial-gradient(circle at center, var(--cv-dot) 1.25px, transparent 1.75px);
+  background-size: 32px 32px;            /* canvas.js updates size / position while panning */
+}
+
+/* Board titles: no screen counter, navy ink */
+html .flowhead.flowhead { gap: 0; }
+html .flowhead__name.flowhead__name { color: var(--cv-ink); }
+html .flowhead__count.flowhead__count { display: none; }
+
+/* Screen names */
+html .node__name.node__name { color: var(--cv-ink-2); font-weight: 600; }
+
+/* Flow arrows */
+html .board__edges path[stroke] { stroke: var(--cv-edge); }
+html .board__edges marker path { fill: var(--cv-edge); }
+html .elabel.elabel { color: var(--cv-ink-2); font-weight: 600; }
+
+/* The prototype shell's own inspector dock is covered by the board and only leaks through (Copy, Reset,
+ * View / Flow / Solo). It is design-time chrome, not part of the demo. */
+html .inspector.inspector:not(.inspector--window) { display: none; }
+
+/* Design system block (left of the divider): same ink as the board titles */
+html .kithead__name.kithead__name { color: var(--cv-ink); }
+html .kithead__over.kithead__over { color: var(--cv-ink-2); }
+html .kit.kit { color: var(--cv-ink); }
+html .kit__font.kit__font { color: var(--cv-ink-2); }
+
+/* Dividers between sections (horizontal between boards, vertical beside the design system): removed.
+ * White space and the big titles already separate the sections. */
+html .hline.hline, html .vline.vline { display: none; }
+html .sw__name.sw__name { color: var(--cv-ink); }
+html .mt__name.mt__name { color: var(--cv-ink-2); }
+
+/* Phone: no frame at all, the screen itself is the object (rounded 46px, soft shadow). The box keeps its old
+ * footprint (390x844) through the 11px margin, so the layout, the screen position and the flow arrows do not move.
+ * Not in the tablet layer. */
+html:not(.tb-on) .phone.phone {
+  width: 368px; height: 822px; padding: 0; margin: 11px;
+  background: transparent;
+  border-radius: 46px;
+  box-shadow: 0 24px 60px #00000047;
+}
+
+/* Solo view (a click on a screen): same light ground and navy ink as the board, instead of the dark stage. */
+html .solo.solo { background: var(--cv-ground); }
+html .sb__board.sb__board, html .sb__back.sb__back, html .solonext__btn.solonext__btn { background: #fff; color: var(--cv-ink); box-shadow: 0 0 0 1px rgba(30, 43, 72, .12), 0 1px 2px rgba(30, 43, 72, .06); }
+html .sb__title.sb__title { color: var(--cv-ink); }
+html .solonext__cap.solonext__cap, html .solonext__btn.solonext__btn i { color: var(--cv-ink-2); }
+html .sb__board.sb__board, html .sb__back.sb__back, html .solonext__btn.solonext__btn { border-color: transparent; outline-color: transparent; }

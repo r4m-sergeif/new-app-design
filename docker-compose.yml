@@ -1,0 +1,10 @@
+services:
+  r4m-next:
+    build: .
+    container_name: r4m-next
+    ports:
+      - "5185:80"
+    volumes:
+      # project folder is served live: edits show up without rebuilding
+      - ./:/usr/share/nginx/html:ro
+    restart: unless-stopped

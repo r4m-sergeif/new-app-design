@@ -1,0 +1,125 @@
+/*!
+ * Screen patches for R4M Next (same idea as canvas/, typeface/, tablet/): fixes for defects found by design-check.
+ * The bundle is not edited; selectors are raised ("html" + doubled class) to win over the bundle's scoped rules.
+ * Every rule here says which screens it fixes and why.
+ */
+
+/* Button pairs: columns stay equal while both labels fit; a long label ("Can't Complete", "Resume Route", "Re-optimize",
+ * "Open Route") widens its own column instead of being cut with an ellipsis. Works for any type scale / preset.
+ * Fixes: navigation, n-map, n-mute, n-free, driver-pod, m-day, t-reopen, e-edit, e-mapinfo. */
+html .dock__actions.dock__actions > .btn,
+html .arrival__footer.arrival__footer > .btn,
+html .modal__footer.modal__footer > .btn,
+html .plan__footer--split.plan__footer--split > .btn { min-width: max-content; }
+html .rc__foot--pair.rc__foot--pair { grid-template-columns: repeat(2, minmax(max-content, 1fr)); }
+
+/* Two text links under the main button ("Report Damage" / "Wrong Asset? Scan Again") were wrapped into two lines each.
+ * They stack, centred, one line each. Fixes: assets-match. */
+html .sheet__links.sheet__links { flex-direction: column; align-items: center; gap: 2px; }
+html .sheet__links.sheet__links > .sheet__link { white-space: nowrap; min-height: 40px; display: inline-flex; align-items: center; }
+
+/* Move After: the clock icon in front of each time took 17px from the street name, so "After 1700 York Ave" was cut.
+ * The time stays, the icon goes. Fixes: e-seq. */
+html .mv__time.mv__time > svg { display: none; }
+
+/* Side menu, current route card: the "In progress" pill squeezed the text into 93px ("Route / 0001", "3 of 15 / delivered").
+ * The pill moves under the text, the icon stays centred on the card. Fixes: m-side. */
+html .md__current.md__current { display: grid; grid-template-columns: 36px minmax(0, 1fr); column-gap: 12px; row-gap: 8px; align-items: start; }
+html .md__current.md__current > .md__current-icon { grid-row: 1 / 3; align-self: center; }
+html .md__current.md__current > .md__current-text { grid-column: 2; }
+html .md__current.md__current > :not(.md__current-icon):not(.md__current-text) { grid-column: 2; justify-self: start; }
+
+/* One green for "done": the progress cells used the Secondary Accent (lime) while the delivered stops beside them use Success.
+ * Both read as "completed", so the cells follow Success. Switches and checkboxes keep the Secondary Accent.
+ * Fixes: driver-list, assets-list and every other screen with the progress strip. */
+html .r4m-next .cells__cell--completed.cells__cell--completed:not(.board__progress .cells__cell--completed) { background: var(--c-success) !important; color: #fff !important; }
+
+/* Move After rows: 8px gaps instead of 12px, so the longest street names ("After 1865 Broadway") fit. Fixes: e-seq. */
+html .mv__row.mv__row { gap: 8px; }
+
+/* New Route Settings: 8px (was 24px) between the "Enable Optimization / Route End" group and the "Split into Multiple Routes" group.
+ * Same component, so the same on Route Settings (e-settings) and the date / time pickers over it (e-date, e-time). */
+html .settings__body.settings__body > .group:nth-child(4) { margin-top: -16px; }
+
+/* Hint under "Split into Multiple Routes": starts under the start of the label and ends at the end of the switch
+ * (the row's inner edge: 1px border + 16px padding = 17px). Same component: New Route Settings, Route Settings, date / time pickers. */
+html .settings__body.settings__body > .group:nth-child(4) > .group__footer { padding-left: 17px; padding-right: 17px; }
+
+/* Destination Detail: the sheet's scroll area cut the last group ("Service Time") under the footer buttons.
+ * Nothing is clipped now: the map is 38px shorter (196 -> 158), the sheet grows by the same amount and holds all of its
+ * content without scrolling; the pin is re-centred in the part of the map that stays visible. Fixes: destination-detail. */
+html .detail.detail:has(.detail__seg) > .map { height: 158px; flex: none; }
+html .detail.detail:has(.detail__seg) > .map > .map__pin { top: 64px; bottom: auto; }
+html .sheet.sheet:has(.detail__seg) > .sheet__scroll { flex: none; overflow: visible; }
+
+/* Destination Detail: one radius for every group. The Delivery / Pickup / Service control was --r-md (5px) while the
+ * field group, the Service Time card and the buttons are --r-lg (7px). The thumb is concentric (container radius - 2px padding). */
+html .detail__seg.detail__seg { border-radius: var(--r-lg); }
+html .detail__seg.detail__seg .seg__thumb { border-radius: calc(var(--r-lg) - 2px); }
+
+/* Destination Card (and the screens that share the hero + card deck: nav-picker, destination-menu, t-card-2): the horizontal
+ * card deck is a scroll container exactly as tall as a card, so the card's shadow was cut at the top and bottom, and its scroll
+ * parent cut it once more. The deck gets room for the shadow (24px above, 40px below) and gives it back with negative margins,
+ * its scroll parent starts 40px higher with 40px of padding: the cards do not move. */
+html .dest__scroll.dest__scroll:has(> .deck) { margin-top: -64px; padding-top: 40px; }
+html .dest__scroll.dest__scroll > .deck { padding-top: 24px; padding-bottom: 40px; margin-top: -24px; margin-bottom: -40px; }
+
+/* Call / Share ETA row: "Share ETA" needs 84.09px and had 84px, so the browser cut it to "Share E…". Buttons keep equal
+ * width until a label needs more; then that button grows by the missing pixel. Fixes: destination-card and its siblings. */
+html .acts.acts > .btn { min-width: max-content; }
+
+/* Navigation (navigation, n-map, n-mute, n-free, n-exit):
+ * - the Mute / Route buttons group sits 24px higher, closer to the middle of the visible map;
+ * - speed counter: the gap between "0" and "mph" is half of what it was (11.4px between the glyphs -> ~5.4px);
+ * - the speed block sat 18px inside the bottom panel, which hid "mph": it is lifted 30px, so its bottom is 12px above the panel. */
+html .nx-group.nx-group { translate: 0 -24px; }
+html .nx-speed__now.nx-speed__now > span { margin-top: -4px; }
+html .nx-speed.nx-speed { translate: 0 -30px; }
+
+/* Proof-of-delivery flow (driver-pod, driver-signature, driver-code, driver-photo, driver-fail, driver-scan) */
+
+/* "Arrived 9:55 AM" badge on the photo: was 25% blue with light-blue text (about 2:1 on the photo). Now a dark glass chip with white text. */
+html .hero__badge.hero__badge--arrived { background: rgba(10, 18, 38, .74) !important; color: #fff !important; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+
+/* Footer with the buttons: transparent, so the task list ran under the buttons. Same footer as on the Destinations list:
+ * surface fill, 1px line on top, 14 / 20 / 34 padding. */
+html .arrival__footer.arrival__footer { background: var(--c-surface); border-top: 1px solid var(--c-line); padding: 14px 20px 34px; }
+
+/* Disabled buttons ("4 Tasks Left", "Save Signature", "Continue", "Send Feedback"...): white text on a pale fill was unreadable.
+ * The fill stays, the text takes the secondary text colour (about 7:1 on the pale fill). */
+html .btn.btn:disabled, html .btn.btn[aria-disabled="true"] { color: var(--c-text-2) !important; }
+
+/* Progress strips (Required Tasks 0 of 4, route progress): the empty cells used --c-line, nearly the page colour.
+ * Now a visible track that still reads as "empty" next to the green completed cells. Dark boards keep their own colours. */
+html .cells__cell.cells__cell:not(.cells__cell--completed):not(.cells__cell--failed):not(.board__progress .cells__cell) { background: color-mix(in srgb, var(--c-text-3) 65%, var(--c-bg)); }
+
+/* Destination Assets (assets-list). Spacing hierarchy, outside in: 20px above the search (unchanged) > 32px after the search
+ * (was 12) > 16px between the To Drop Off / To Pick Up / Done groups (was 24) > 4px from a group label to its card (was 8, and the
+ * baseline-aligned row added more). The row of icon, label and counter is centre-aligned: the icon was 4px above the text. */
+html .r4m-next .assets__body.assets__body > .search + .assets__groups { margin-top: 32px; }
+html .r4m-next .assets__body.assets__body > .assets__groups { gap: 16px; }
+html .assets__group.assets__group > .section { align-items: center; margin-bottom: 4px; }
+
+/* One pinned footer everywhere. These footers were a gradient fade (transparent at the top), so the scrolling list showed
+ * through behind the buttons. They now match the footer of the Destinations list: surface fill, 1px line on top, 14 / 20 / 34 padding.
+ * Fixes: t-info, t-info-visit (Destination Info), assets-list, assets-detail, destination-card + nav-picker + destination-menu + t-card-2,
+ * h-contact-form, destinations-list, the Edit Route screens (plan__footer--split), m-calendar, m-day, my-routes-empty, the settings
+ * screens, the route summary screens. */
+html .assets__footer.assets__footer,
+html .dest__footer.dest__footer,
+html .detail__footer.detail__footer,
+html .di__foot.di__foot,
+html .lc__foot.lc__foot,
+html .plan__footer.plan__footer,
+html .rc__foot.rc__foot,
+html .routes__footer.routes__footer,
+html .settings__footer.settings__footer,
+html .summary__footer.summary__footer {
+  background: var(--c-surface); background-image: none; border-top: 1px solid var(--c-line); padding: 14px 20px 34px;
+}
+
+/* Destination Info, Visit Details: the Planned / Predicted time columns were 76px and 84px, so "10:00 AM" wrapped to "10:00 / AM".
+ * Columns: flexible label | 92px | 96px, the same in the rows and in the legend so everything stays aligned; the times never wrap.
+ * Fixes: t-info-visit. */
+html .tl__row.tl__row, html .tl__legend.tl__legend { grid-template-columns: minmax(0, 1fr) 92px 96px; }
+html .tl__plan.tl__plan, html .tl__now.tl__now { white-space: nowrap; }

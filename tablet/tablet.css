@@ -1,0 +1,153 @@
+/* Tablet landscape layer for R4M Next.
+ * Standalone: loaded next to the bundle, never edits it. Everything is scoped to
+ * html.tb-on (tablet mode). Fonts, colors, radii and shadows come from the screens' own tokens
+ * (--c-*, --fs-*, --r-*, --shadow-*), set on .phone; only the layout is configured here.
+ * Config -> CSS variables are written by tablet.js onto :root (--tb-*).
+ */
+
+/* ───────── Switcher + settings chrome (always on top of the board) ───────── */
+.tb-switch{position:fixed;top:16px;left:16px;z-index:2147483000;display:flex;gap:2px;padding:3px;border-radius:12px;background:#2a2d31;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.35);font:500 12px/1 'Open Sans',-apple-system,system-ui,sans-serif}
+.tb-switch__btn{display:flex;align-items:center;justify-content:center;width:44px;height:36px;border:0;border-radius:9px;background:transparent;color:#9aa0a6;cursor:pointer;padding:0}
+.tb-switch__btn:hover{color:#fff}
+.tb-switch__btn[aria-pressed="true"]{background:#80bf00;color:#fff}
+.tb-switch__btn svg{width:22px;height:22px;display:block}
+.tb-switch__gear{margin-left:2px;border-left:1px solid rgba(255,255,255,.1);border-radius:0 9px 9px 0}
+html:not(.tb-on) .tb-switch__gear{display:none}
+
+.tb-panel{position:fixed;top:64px;left:16px;z-index:2147482999;width:292px;max-height:calc(100vh - 80px);overflow:auto;box-sizing:border-box;padding:12px 14px 14px;border-radius:12px;background:#2a2d31;color:#e8eaed;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 16px 40px rgba(0,0,0,.45);font:400 12px/16px 'Open Sans',-apple-system,system-ui,sans-serif;scrollbar-width:thin}
+.tb-panel[hidden]{display:none}
+.tb-panel__head{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.tb-panel__title{flex:1;font-weight:700;font-size:12px;letter-spacing:.84px;text-transform:uppercase;color:#9aa0a6}
+.tb-btn{border:0;border-radius:6px;background:rgba(255,255,255,.08);color:#e8eaed;font:500 11px/1 inherit;padding:6px 8px;cursor:pointer}
+.tb-btn:hover{background:rgba(255,255,255,.16)}
+.tb-sec{margin:14px 0 6px;font-weight:700;font-size:11px;letter-spacing:.84px;text-transform:uppercase;color:#80bf00}
+.tb-sec:first-of-type{margin-top:4px}
+.tb-field{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}
+.tb-field--off{opacity:.38;pointer-events:none}
+.tb-field__label{display:flex;justify-content:space-between;color:#c4c7cc}
+.tb-field__why{color:#80868b;font-size:11px;line-height:14px}
+.tb-seg{display:flex;gap:2px;padding:2px;border-radius:8px;background:rgba(255,255,255,.06)}
+.tb-seg button{flex:1;border:0;border-radius:6px;background:transparent;color:#c4c7cc;font:500 12px/1 inherit;padding:8px 4px;cursor:pointer}
+.tb-seg button[aria-pressed="true"]{background:#80bf00;color:#fff}
+.tb-range{display:flex;align-items:center;gap:8px}
+.tb-range input[type=range]{flex:1;min-width:0;accent-color:#80bf00}
+.tb-num,.tb-sel{box-sizing:border-box;border:1px solid rgba(255,255,255,.12);border-radius:6px;background:#1f2124;color:#e8eaed;font:500 12px/1 inherit;padding:6px}
+.tb-num{width:58px;text-align:right}
+.tb-sel{width:100%}
+.tb-check{display:flex;align-items:center;gap:8px;cursor:pointer}
+.tb-check input{accent-color:#80bf00}
+
+/* ───────── Tablet mode ───────── */
+html.tb-on{--tb-map-tx:0px;--tb-map-ty:0px;--tb-map-s:1}
+
+/* Board grid: tablet frames are wider than phones, so columns are spread out (JS writes node positions) */
+html.tb-on .board__edges{display:none}
+html.tb-on .node{width:auto!important}
+html.tb-on .node__phone{width:auto!important;height:auto!important}
+html.tb-on .hline{width:calc(4630px * var(--tb-k,2.4))!important}
+
+/* Frame: the tablet replaces the phone body */
+html.tb-on .phone{position:relative!important;width:calc(var(--tb-dw) + 2 * var(--tb-bz))!important;height:calc(var(--tb-dh) + 2 * var(--tb-bz))!important;border-radius:calc(var(--tb-fr) + var(--tb-bz))!important;box-sizing:border-box}
+html.tb-on .phone__island,html.tb-on .phone__home{display:none!important}
+html.tb-on .phone__screen{position:absolute!important;left:var(--tb-bz)!important;top:var(--tb-bz)!important;right:var(--tb-bz)!important;bottom:var(--tb-bz)!important;width:auto!important;height:auto!important;border-radius:var(--tb-fr)!important;overflow:hidden!important;background:var(--c-map-land,#eef1f4)}
+
+/* The phone screen becomes the left panel */
+html.tb-on .phone__screen>.r4m-next{position:absolute!important;z-index:3;left:var(--tb-pl)!important;top:var(--tb-pt)!important;bottom:var(--tb-pb)!important;width:var(--tb-pw)!important;height:auto!important;border-radius:var(--tb-pr)!important;overflow:hidden!important;background:var(--c-bg,#f2f7fd);box-shadow:var(--tb-pshadow)}
+html.tb-on[data-tb-mode="sidebar"] .phone__screen>.r4m-next{border-radius:0!important}
+html.tb-on[data-tb-edge="line"] .phone__screen>.r4m-next{box-shadow:1px 0 0 var(--c-line,#e0e0e0)}
+html.tb-on[data-tb-edge="none"] .phone__screen>.r4m-next{box-shadow:none}
+
+/* Phone status bar is replaced by the system bar of the tablet */
+html.tb-on .phone__screen>.r4m-next .status{visibility:hidden}
+html.tb-on .phone__screen>.r4m-next .status,html.tb-on .phone__screen>.r4m-next .status *{pointer-events:none}
+
+/* Map: the phone map (top of the screen / under the sheet) moves to the right half */
+html.tb-on .phone__screen>.r4m-next :is(.route,.nav,.plan,.no,.dm,.lc--map)>.rm,
+html.tb-on .phone__screen>.r4m-next .plan__map>.rm,
+html.tb-on .phone__screen>.r4m-next>.rm{display:none!important}
+
+.tb-map{position:absolute;inset:0;z-index:1;overflow:hidden;background:var(--c-map-land,#eef1f4);pointer-events:none}
+.tb-tiles{position:absolute;left:0;top:0;display:none;width:var(--tb-tw,0);height:var(--tb-th,0);background:var(--tb-turl) 0 0/100% 100% no-repeat;transform-origin:0 0;transform:translate(var(--tb-map-tx),var(--tb-map-ty)) scale(var(--tb-map-s)) translate(var(--tb-tx0),var(--tb-ty0));filter:var(--tb-tfilter,none)}
+html.tb-ground .tb-tiles{display:block}
+html.tb-ground .tb-map .rm img{display:none}
+.tb-dark .tb-tiles{filter:invert(1) hue-rotate(180deg) brightness(.82) contrast(.92) saturate(.8)}
+.tb-map .rm{position:absolute!important;left:0;top:0;width:368px!important;height:822px!important;transform-origin:0 0;transform:translate(var(--tb-map-tx),var(--tb-map-ty)) scale(var(--tb-map-s))}
+html:not(.tb-on) .tb-map,html:not(.tb-on) .tb-sys,html:not(.tb-on) .tb-handle{display:none!important}
+
+/* System bars */
+.tb-sys{position:absolute;left:0;right:0;z-index:6;pointer-events:none;display:flex;align-items:center;justify-content:space-between;box-sizing:border-box;padding:0 22px;font:600 13px/1 var(--font,'Open Sans',system-ui,sans-serif);color:var(--tb-sys-ink,#1b1d20)}
+.tb-sys--top{top:0;height:var(--tb-sbt)}
+.tb-sys--bottom{bottom:0;height:var(--tb-sbb);justify-content:center;gap:56px}
+.tb-sys__icons{display:flex;align-items:center;gap:6px}
+.tb-sys__icons svg{display:block;height:11px;width:auto}
+.tb-sys--bottom i{display:block;width:14px;height:14px;border:2px solid currentColor;border-radius:3px;opacity:.7}
+.tb-sys--bottom i:nth-child(2){border-radius:50%}
+
+/* Resize handle on the right edge of the panel */
+.tb-handle{position:absolute;z-index:8;top:var(--tb-pt);bottom:var(--tb-pb);left:calc(var(--tb-pl) + var(--tb-pw) - 8px);width:16px;cursor:ew-resize;touch-action:none}
+.tb-handle::after{content:"";position:absolute;left:6px;top:50%;width:4px;height:44px;margin-top:-22px;border-radius:2px;background:rgba(0,0,0,.28);opacity:0;transition:opacity .12s}
+.tb-handle:hover::after,.tb-handle.is-drag::after{opacity:1}
+.tb-handle.is-drag::before{content:"";position:absolute;left:7px;top:0;bottom:0;width:2px;background:#80bf00}
+html[data-tb-handle="off"] .tb-handle{display:none!important}
+html.tb-drag,html.tb-drag *{cursor:ew-resize!important;user-select:none!important}
+
+/* Once the real ground is ready the phone map's own fill must not cover it */
+html.tb-ground .tb-map .rm{background:transparent!important}
+
+/* ───────── Panel content: phone status zone removed, map zone collapsed ───────── */
+html.tb-on{--tb-shift:38px}
+/* the screen root starts above the panel by the height of the (now hidden) phone status zone */
+html.tb-on .phone__screen>.r4m-next>:first-child{top:calc(-1 * var(--tb-shift))!important;height:calc(100% + var(--tb-shift))!important}
+
+/* Full-map screens (route overview, ...): the sheet becomes the panel body under the top row */
+html.tb-on .phone__screen>.r4m-next :is(.route,.no)>:is(.sheet,.no__sheet){top:calc(64px + var(--tb-shift))!important;height:auto!important;bottom:0!important;border-radius:0!important;box-shadow:none!important}
+/* Map + sheet screens (plan): header + address stay, the map zone shrinks to them, the sheet fills the rest */
+html.tb-on .phone__screen>.r4m-next .plan__map{height:calc(158px + var(--tb-shift))!important;flex:none!important}
+html.tb-on .phone__screen>.r4m-next .plan__map .addr{top:calc(66px + var(--tb-shift) - 4px)!important}
+html.tb-on .phone__screen>.r4m-next .plan__map :is(.tools,.tool--solo){display:none!important}
+html.tb-on .phone__screen>.r4m-next .plan__sheet{border-radius:0!important;box-shadow:none!important}
+
+/* Map buttons live in the top right corner of the map (a copy of the phone's tool group) */
+.tb-ov{position:absolute;z-index:2;left:calc(var(--tb-pl) + var(--tb-pw) + 16px);right:0;top:var(--tb-sbt);bottom:var(--tb-sbb);pointer-events:none}
+html[data-tb-mode="sidebar"] .tb-ov{left:calc(var(--tb-pl) + var(--tb-pw))}
+.tb-ov>div{position:absolute;display:flex;flex-direction:column;gap:12px}
+.tb-ov>div>*{position:static!important;inset:auto!important;margin:0!important;transform:none!important}
+.tb-ov__tr{top:16px;right:16px}
+.tb-ov__br{bottom:16px;right:16px}
+.tb-ov__bl{bottom:16px;left:16px}
+.tb-ov__c{left:50%;top:50%;transform:translate(-50%,-100%)}
+html:not(.tb-on) .tb-ov{display:none!important}
+
+/* The map controls moved onto the map: they are gone from the panel */
+html.tb-on .phone__screen>.r4m-next :is(.tools,.nx-group,.nx-speed,.nx-attrib,.lc__pin){display:none!important}
+
+/* Phone map pieces never show in tablet mode: the ground is the shared map. The original mosaic is only an offline fallback */
+html.tb-on .tb-map .rm img{display:none}
+html.tb-ground-failed .tb-map .rm img{display:block}
+
+/* Solo view: the app's own zoom is computed for a phone; the tablet frame is fitted by tablet.js */
+html.tb-on .solo__phone{zoom:var(--tb-solo-zoom,1)!important}
+
+/* ───────── Per-screen adaptation: no map zone in the panel, content moves up ───────── */
+/* Navigation: banner on top, the trip card right under it (speed and zoom controls are on the map) */
+html.tb-on .phone__screen>.r4m-next .nav>.dock{top:calc(var(--tb-shift) + 196px)!important;bottom:auto!important;height:auto!important;border-radius:0!important;box-shadow:none!important}
+/* Navigation overview: header card, then the sheet */
+html.tb-on .phone__screen>.r4m-next .no>.no__sheet{top:calc(var(--tb-shift) + 150px)!important}
+/* Dark map screen: top buttons, then title and panel */
+html.tb-on .phone__screen>.r4m-next .dm>.dm__bottom{top:calc(var(--tb-shift) + 64px)!important;bottom:auto!important;height:auto!important}
+/* Location picker: search on top, the card under it, the pin is on the map */
+html.tb-on .phone__screen>.r4m-next .lc>.lc__card{top:calc(var(--tb-shift) + 78px)!important;bottom:auto!important;height:auto!important;border-radius:0!important;box-shadow:none!important}
+/* Destination detail: the small map header is not needed, the card starts under the close button */
+html.tb-on .phone__screen>.r4m-next .detail>.map{height:104px!important;flex:none!important}
+html.tb-on .phone__screen>.r4m-next .detail>.map :is(.rm,.map__pin){display:none!important}
+html.tb-on .phone__screen>.r4m-next .detail>.map .map__adjust{top:58px!important}
+html.tb-on .phone__screen>.r4m-next .detail>.sheet{margin-top:0!important;border-radius:0!important;box-shadow:none!important}
+
+/* Floating mode: map-overlay screens are cards sized to their content, the map stays visible under and around them */
+html.tb-on[data-tb-mode="floating"] .phone__screen>.r4m-next:has(>.lc){bottom:auto!important;height:calc(78px + 209px)!important}
+html.tb-on[data-tb-mode="floating"] .phone__screen>.r4m-next:has(>.no){bottom:auto!important;height:calc(150px + 252px)!important}
+html.tb-on[data-tb-mode="floating"] .phone__screen>.r4m-next:has(>.dm){bottom:auto!important;height:calc(64px + 305px)!important}
+html.tb-on[data-tb-mode="floating"] .phone__screen>.r4m-next:has(>.nav){bottom:auto!important;height:calc(196px + 296px)!important}
+
+/* The phone / tablet switcher and its settings panel are replaced by the "Tablet" tab in Tweaks (typeface/typeface.js) */
+.tb-switch, .tb-panel { display: none !important; }
