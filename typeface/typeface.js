@@ -119,7 +119,59 @@
     }
   } catch (e) { S = blank(); }
   let saveT;
-  const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* quota / private mode */ } }, 150); };
+  /* Shared copy: when the page is an artifact with the db capability, every change is also written to one shared document,
+     so another browser (or another person) opening the same artifact sees the same configuration. localStorage stays as the offline copy. */
+  /* Undo / redo (Ctrl/Cmd+Z, Ctrl+Shift+Z or Ctrl+Y): snapshots of the whole configuration, kept for this page visit. */
+  const H = { a: [], i: -1, t: 0, skip: false };
+  function histRecord() {
+    clearTimeout(H.t); H.t = 0; if (H.skip || !S) return;
+    const j = JSON.stringify(S); if (H.i >= 0 && H.a[H.i] === j) return;
+    H.a.length = H.i + 1; H.a.push(j); if (H.a.length > 80) H.a.shift(); H.i = H.a.length - 1;
+  }
+  function histStep(d) {
+    if (H.t) histRecord();                 // a change made a moment ago counts as a step too
+    const n = H.i + d; if (n < 0 || n >= H.a.length) return false;
+    H.i = n; H.skip = true; try { restoreState(H.a[n]); } finally { H.skip = false; }
+    return true;
+  }
+  const RDOC = 'config/typeface';
+  let RDB = null, remoteOK = false, lastRemote = '', remoteBusy = false, remoteT = 0, remoteDirty = false;
+  const withTimeout = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(undefined), ms))]);
+  async function loadRemote() {
+    try {
+      const c = window.claude; if (!c || !c.use) return;
+      RDB = await withTimeout(c.use('db'), 3000); if (!RDB) return;
+      const snap = await withTimeout(RDB.doc(RDOC).get(), 4000); if (!snap) { RDB = null; return; }
+      remoteOK = true;
+      const d = snap.exists && snap.data();
+      if (d && typeof d.json === 'string') {
+        const r = JSON.parse(d.json);
+        S = Object.assign(blank(), r); lastRemote = d.json;
+        try { localStorage.setItem(KEY, d.json); } catch (e) { /* */ }
+      } else { pushRemote(); }   // nothing shared yet: this browser's current state becomes the shared one
+    } catch (e) { RDB = null; }
+  }
+  async function pushRemote() {
+    if (!RDB || !remoteOK) return;
+    if (remoteBusy) { remoteDirty = true; return; }
+    const json = JSON.stringify(S); if (json === lastRemote) return;
+    remoteBusy = true;
+    try { await RDB.doc(RDOC).set({ json, at: Date.now() }); lastRemote = json; }
+    catch (e) { if (e && (e.code === 'permission_denied' || e.code === 'not_granted')) remoteOK = false; /* viewers who cannot write keep their edits local */ }
+    remoteBusy = false;
+    if (remoteDirty) { remoteDirty = false; pushRemote(); }
+  }
+  const save = () => {
+    clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* quota / private mode */ } }, 150);
+    clearTimeout(remoteT); remoteT = setTimeout(pushRemote, 700);
+    if (!H.skip) { clearTimeout(H.t); H.t = setTimeout(histRecord, 400); }   // a burst of changes (a slider drag) is one undo step
+  };
+  const saveNow = async () => {
+    clearTimeout(saveT); clearTimeout(remoteT);
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* */ }
+    for (let i = 0; i < 20 && remoteBusy; i++) await new Promise(r => setTimeout(r, 100));
+    await pushRemote();
+  };
   /* Colour palettes: 4 hues x light/dark. Mode and palette are independent switches; both write the --c-* tokens. */
   const C_KEYS = ["text-1", "text-2", "text-3", "bg", "surface", "surface-2", "line", "line-strong", "primary", "primary-soft", "action", "action-press", "on-action", "success", "success-soft", "danger", "danger-soft", "warning", "warning-soft", "nav-bg", "nav-ink", "nav-ink-2", "pin", "route", "route-done", "map-land", "map-road", "map-water", "map-park"].map(k => '--c-' + k);
   const PALETTES = [
@@ -149,7 +201,7 @@
   /* ───────────────────────── Theme controls (Presets tab) ─────────────────────────
      Manual theme: colour roles (+ auto-readable text), type, corners, shadow and glow (independent),
      and user presets saved locally. null in S.th = "leave what is there". */
-  const TH_DEF = () => ({ hw: null, bw: null, sw: null, hls: null, rs: null, rm: null, rl: null, ts: null, shOn: true, shK: 100, shB: 100, glOn: true, glK: 100, glB: 100, pc: null, pz: 100, pnum: true, pout: false, psh: false, pstk: null, pw: null, ptx: null });
+  const TH_DEF = () => ({ hw: null, bw: null, sw: null, hls: null, rs: null, rm: null, rl: null, ts: null, shOn: true, shK: 100, shB: 100, glOn: true, glK: 100, glB: 100, pc: null, pz: 100, pnum: true, pout: false, psh: false, pstk: null, pw: null, ptx: null, bd: null });
   const TH = () => S.th || (S.th = TH_DEF());
   const UP = () => S.userPresets || (S.userPresets = []);
   const setTok = (n, v) => { S.tokens[n] = Object.assign({}, S.tokens[n], { value: v }); };
@@ -258,7 +310,7 @@
     Object.keys(p.colors).forEach(n => setTok(n, p.colors[n]));
     S.styles.forEach(s => { if (s.id in p.weights) s.value.weight = String(p.weights[s.id]); if (p.ls && s.id in p.ls) s.value.ls = p.ls[s.id]; });
     P_RN.forEach((n, i) => setTok(n, p.radii[i] + 'px'));
-    S.th = Object.assign(TH_DEF(), p.th, { ts: p.ts == null ? null : p.ts });
+    S.th = Object.assign(TH_DEF(), p.th, { ts: p.ts == null ? null : p.ts, bd: TH().bd });   // the board colour is not part of a preset
     if (p.ts == null) S.styles.forEach(s => { if (s.scale && s.orig) { s.value.size = s.orig.size; s.value.lh = s.orig.lh; } });
     const pi = p.iconSet || { set: 'default', weight: 'regular' };   // presets saved before icon sets existed mean "default"
     S.iconSet = { set: pi.set || 'default', weight: pi.weight || 'regular' };
@@ -291,12 +343,17 @@
     };
     const colors = '<div class="tf-sec"><h4>Colours</h4><div class="tf-hint">Pick from the variants or use the colour picker. Text colours adjust automatically to stay readable.</div>' + ROLES.filter(r => !r.grp).map(rowFor).join('') + '</div>' +
       '<div class="tf-sec"><h4>Status colours</h4><div class="tf-hint">Warning and Danger do not change with the colour variants. Success follows the Primary Accent (done states, checkmarks) until you set it here.</div>' + ROLES.filter(r => r.grp === 'status').map(rowFor).join('') + '</div>';
+    const bc = TH().bd || BOARD_DEF;
+    const boardSec = '<div class="tf-sec"><h4>Board</h4><div class="tf-hint">The plane the screens lie on.</div><div class="tf-crow"><div class="tf-clabel"><span>Board background</span></div><div class="tf-cctl">' +
+      ['#eceef2', '#ffffff', '#f4f7fb', '#dde2ea', '#c9d1dc', '#2b2d31', '#14171c'].map(h => '<button class="tf-qs' + (h === bc ? ' is-on' : '') + '" style="background:' + h + '" data-act="board" data-v="' + h + '" aria-label="' + h + '"></button>').join('') +
+      '<input type="color" class="tf-cpick" data-boardclr value="' + bc + '" aria-label="Board background colour"></div></div>' +
+      (TH().bd ? '<button class="tf-btn" data-act="board" data-v="" style="margin-top:8px">Reset board</button>' : '') + '</div>';
     const ic = ICS();
     const iconsSec = '<div class="tf-sec"><h4>Icon set</h4><div class="tf-seg" style="grid-template-columns:repeat(3,1fr)">' +
       [['default', 'Default'], ['phosphor', 'Phosphor'], ['mdi', 'MDI']].map(x => '<button class="' + (ic.set === x[0] ? 'is-on' : '') + '" data-act="iconset" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' +
       (ic.set === 'phosphor' ? '<div class="tf-seg" style="margin-top:6px;grid-template-columns:repeat(3,1fr)">' + ['regular', 'bold', 'fill'].map(w => '<button class="' + (ic.weight === w ? 'is-on' : '') + '" data-act="iconw" data-v="' + w + '">' + w[0].toUpperCase() + w.slice(1) + '</button>').join('') + '</div>' : '') +
       '<div class="tf-hint" style="margin-top:8px">' + (ic.set === 'default' ? 'Pick Phosphor or Material Design Icons to swap the whole set at once.' : 'Every icon is swapped for its ' + (ic.set === 'mdi' ? 'Material Design Icons' : 'Phosphor') + ' twin (flag → flag, check → check…).') + ' Icons you replaced by hand in Inspect keep their own choice.</div></div>';
-    return saved + pals + colors + iconsSec +
+    return saved + pals + colors + boardSec + iconsSec +
       '<div class="tf-sec"><h4>Type</h4>' + SLIDERS.type.map(slider).join('') + '</div>' +
       '<div class="tf-sec"><h4>Corners</h4>' + SLIDERS.corners.map(slider).join('') + '</div>' +
       '<div class="tf-sec"><h4>Map pins</h4>' + (() => {
@@ -348,7 +405,7 @@
   function refreshChips() {
     ROLES.forEach(r => { const el = $('[data-chip="' + r.id + '"]', bodyEl); if (!el) return; const pr = readPair(r.id); el.style.background = pr[1]; el.style.color = pr[0]; el.querySelector('small').textContent = ratio(pr[0], pr[1]).toFixed(1); });
   }
-  const ui = { open: false, tab: 'presets', cat: 'color', q: '', openId: null, scope: 0, picking: false };
+  const ui = { open: false, tab: 'presets', cat: 'color', q: '', openId: null, scope: 2, picking: false };
   let SEL = null, HOVER = null;
 
   /* ───────────────────────── CSSOM + normalisers ───────────────────────── */
@@ -642,23 +699,32 @@
     const ev = everywhereSel(el);
     const node = el.closest('.node');
     const screenSel = node ? '.node[data-node="' + cssEsc(node.dataset.node || '') + '"] ' + ev : ev;
+    const isSvg = el.tagName.toLowerCase() === 'svg';
     const list = [
-      { id: 0, label: 'All like this', sel: ev },
-      { id: 1, label: 'This screen', sel: screenSel },
-      { id: 2, label: 'This element', sel: pathSel(el) },
+      { id: 2, label: 'Only here', sel: pathSel(el) },
+      { id: 1, label: 'Similar · this screen', sel: screenSel },
+      { id: 0, label: 'Similar · all screens', sel: ev },
     ];
+    if (!isSvg) {   // whole-screen and global scopes use a zero-specificity selector, so any narrower rule still wins over them
+      list.push({ id: 3, label: 'This screen', sel: (node ? ':where(.node[data-node="' + cssEsc(node.dataset.node || '') + '"])' : ':where(.r4m-next)') + ' *' });
+      list.push({ id: 4, label: 'Everywhere', sel: ':where(.r4m-next) *' });
+    }
     list.forEach(s => { try { s.count = document.querySelectorAll(s.sel).length; } catch (e) { s.count = 0; } });
     if (el.tagName.toLowerCase() === 'svg') {            // icons are scoped by glyph, not by class
       const sig = svgSig(el), same = $$('.r4m-next svg').filter(v => svgSig(v) === sig);
-      list[0].label = 'This icon'; list[0].count = same.length;
-      list[1].count = same.filter(v => v.closest('.node') === node).length; list[2].count = 1;
+      const byId = id => list.find(x => x.id === id);
+      byId(0).label = 'This icon · all screens'; byId(0).count = same.length;
+      byId(1).label = 'This icon · this screen'; byId(1).count = same.filter(v => v.closest('.node') === node).length; byId(2).count = 1;
     }
     return list;
   }
-  const curScope = () => scopesFor(SEL)[ui.scope] || scopesFor(SEL)[0];
+  const scopeOf = (list, id) => list.find(x => x.id === id) || list.find(x => x.id === 2) || list[0];
+  const curScope = () => scopeOf(scopesFor(SEL), ui.scope);
+  const RANK = id => id === 3 ? -1 : id === 4 ? -2 : id;                    // broad to narrow: everywhere < screen < similar (all) < similar (screen) < here
+  const cScope = () => ui.scope === 3 ? 1 : ui.scope === 4 ? 0 : ui.scope;  // texts and icons are per kind: "this screen" / "everywhere" mean the same text / icon there
   function ruleFor(sel, create) {
     let r = S.rules.find(x => x.sel === sel);
-    if (!r && create) { r = { id: uid(), sel, rank: ui.scope, decl: {} }; S.rules.push(r); }
+    if (!r && create) { r = { id: uid(), sel, rank: RANK(ui.scope), decl: {} }; S.rules.push(r); }
     return r;
   }
   function applyBinds() {
@@ -676,6 +742,21 @@
   /* ───────────────────────── CSS emit ───────────────────────── */
   let styleEl;
   const radiiOverridden = () => P_RN.concat(C_KEYS, ['--c-control']).some(n => TOKMAP[n] && tokVal(TOKMAP[n]) !== TOKMAP[n].def);
+  /* The board: the plane the screens lie on (grey with a dot grid). Not a design token of the screens, so it is its own setting. */
+  const BOARD_DEF = '#eceef2';
+  const boardCSS = () => {
+    const c = TH().bd; if (!c) return '';
+    const dot = lum(c) > .5 ? 'rgba(30,43,72,.09)' : 'rgba(255,255,255,.10)';
+    let o = 'html .board.board{background-color:' + c + ' !important;background-image:radial-gradient(circle,' + dot + ' 1.25px,rgba(0,0,0,0) 1.75px) !important}\n';
+    if (lum(c) <= .5) {   // dark board: the titles and labels that hang on it (not inside a screen) turn light
+      const ink = '#f1f4f9', soft = mix(ink, c, .32), faint = mix(ink, c, .5);
+      o += 'html .board .flowhead__name.flowhead__name,html .board .kithead__name.kithead__name{color:' + ink + ' !important}\n' +
+        'html .board .node__name.node__name,html .board .kithead__over.kithead__over,html .board .flowhead__over.flowhead__over{color:' + soft + ' !important}\n' +
+        'html .board .flowhead__count.flowhead__count{color:' + faint + ' !important}\n';
+    }
+    return o;
+  };
+  function setBoard(hex) { TH().bd = hex ? hex.toLowerCase() : null; commit(true); }
   function emitCSS() {
     let out = '';
     const tdecl = TOK.filter(t => (S.tokens[t.name] && S.tokens[t.name].value != null) || t.custom).map(t => t.name + ':' + tokVal(t) + ' !important').join(';');
@@ -689,6 +770,7 @@
     Object.keys(A).forEach(k => CUSE[k].forEach(n => { out += '[data-tf-' + A[k][1] + '="' + n + '"]{' + A[k][0] + ':var(' + n + ') !important}\n'; }));
     RCOMBO.forEach(v => { out += '[data-tf-r="' + v + '"]{border-radius:' + v.split(' ').map(k => /^\d/.test(k) ? (k === '0' ? '0' : k.split(':')[1] + 'px') : 'var(--r-' + k + ')').join(' ') + ' !important}\n'; });
     out += pinCSS();
+    out += boardCSS();
     S.rules.slice().sort((a, b) => a.rank - b.rank).forEach(r => {
       const d = Object.keys(r.decl).map(p => p + ':' + r.decl[p] + ' !important').join(';');
       if (d) out += r.sel + '{' + d + '}\n';
@@ -741,7 +823,7 @@
     if (/^border-.*-radius$/.test(prop)) delete r.decl['border-radius'];
     if (prop === 'border-width' && getComputedStyle(SEL).borderTopStyle === 'none') r.decl['border-style'] = 'solid';
     if (prop === 'gap') { delete r.decl['row-gap']; delete r.decl['column-gap']; }
-    r.decl[prop] = val; r.rank = ui.scope;
+    r.decl[prop] = val; r.rank = RANK(ui.scope);
     commit();
   }
   function clearProp(prop) {
@@ -753,7 +835,7 @@
   function bindStyle(id) {
     const sc = curScope();
     S.binds = S.binds.filter(b => b.sel !== sc.sel);
-    S.binds.push({ sel: sc.sel, ts: id, rank: ui.scope });
+    S.binds.push({ sel: sc.sel, ts: id, rank: RANK(ui.scope) });
     const r = ruleFor(sc.sel);
     if (r) { Object.keys(TS_PROPS).forEach(k => delete r.decl[TS_PROPS[k]]); if (!Object.keys(r.decl).length) S.rules = S.rules.filter(x => x !== r); }
     applyBinds(); commit();
@@ -761,10 +843,10 @@
   function detachStyle() {
     const sc = curScope(); const cs = getComputedStyle(SEL);
     S.binds = S.binds.filter(b => b.sel !== sc.sel);
-    S.binds.push({ sel: sc.sel, ts: 'none', rank: ui.scope });
+    S.binds.push({ sel: sc.sel, ts: 'none', rank: RANK(ui.scope) });
     const r = ruleFor(sc.sel, true);
     Object.keys(TS_PROPS).forEach(k => { r.decl[TS_PROPS[k]] = cs.getPropertyValue(TS_PROPS[k]); });
-    r.rank = ui.scope;
+    r.rank = RANK(ui.scope);
     applyBinds(); commit();
   }
   function createStyleFromEl() {
@@ -980,7 +1062,8 @@
     if (!SEL) return '<div class="tf-empty"><b>Click any element</b>Button, title, tab bar, list, header — on any screen of the board. You will see its fonts, colours, spacing and radius, and can swap or detach styles.<br><br><button class="tf-btn is-acc" data-act="pick">' + ICON.cursor + 'Pick an element</button></div>';
     const el = SEL, cs = getComputedStyle(el), r = el.getBoundingClientRect();
     const sc = scopesFor(el);
-    const rule = ruleFor(sc[ui.scope].sel);
+    if (!sc.some(x => x.id === ui.scope)) ui.scope = 2;   // icons have no whole-screen / global scope
+    const rule = ruleFor(scopeOf(sc, ui.scope).sel);
     const over = p => !!(rule && rule.decl[p] != null);
     const chain = []; for (let e = el; e && e.nodeType === 1 && !e.classList.contains('phone__screen') && e.tagName !== 'BODY'; e = e.parentElement) { chain.unshift(e); if (chain.length > 8) break; }
     const sw = el.offsetWidth || r.width, sh = el.offsetHeight || r.height;
@@ -989,11 +1072,19 @@
       '<div class="tf-el__sel tf-mono">' + esc(sc[0].sel.length > 80 ? sc[0].sel.slice(-80) : sc[0].sel) + '</div>' +
       '<div class="tf-crumbs">' + chain.slice(-5).map((e, i, a) => (i ? '<i>›</i>' : (chain.length > 5 ? '<i>…</i>' : '')) + '<button class="tf-crumb' + (e === el ? ' is-cur' : '') + '" data-act="crumb" data-i="' + chain.indexOf(e) + '" title="Select this level">' + esc(shortName(e)) + '</button>').join('') + '</div>' +
       '<div class="tf-scope">' + sc.map(s => '<button class="' + (ui.scope === s.id ? 'is-on' : '') + '" data-act="scope" data-v="' + s.id + '" title="' + esc(s.sel) + '">' + s.label + '<em>×' + s.count + '</em></button>').join('') + '</div>' +
-      '<div class="tf-hint" style="margin-top:6px">Edits apply to: <b style="color:var(--tf-text)">' + sc[ui.scope].label.toLowerCase() + '</b> (' + sc[ui.scope].count + ')</div></div>';
+      '<div class="tf-hint" style="margin-top:6px">Edits apply to: <b style="color:var(--tf-text)">' + scopeOf(sc, ui.scope).label.toLowerCase() + '</b> (' + scopeOf(sc, ui.scope).count + ')</div></div>';
 
     /* Text */
     const isSvg = el.tagName.toLowerCase() === 'svg';
     if (isSvg) h += renderIcon(el); else h += renderContent(el);
+    if (!isSvg) {   // an icon button: the icon inside has its own size and colour, one click away
+      const icons = Array.from(el.querySelectorAll('svg')).filter(v => v.closest('.r4m-next') && !v.closest('#tf-root')).slice(0, 4);
+      if (icons.length) {
+        h += '<div class="tf-sec"><h4>Icon inside' + (icons.length > 1 ? ' · ' + icons.length : '') + '</h4>' +
+          icons.map(v => { const vs = getComputedStyle(v); return '<button class="tf-item" data-act="select-el" data-ref="' + register(v) + '" title="Select the icon: size, colour, replace"><span class="tf-ico">' + v.outerHTML.replace(/\sdata-v-[\w-]+=""/g, '').replace(/<svg /, '<svg style="width:20px;height:20px" ') + '</span><span class="tf-grow"><span class="tf-nm">' + esc(v.getAttribute('data-tf-icon') || 'Icon') + '</span></span><span class="tf-mut tf-mono">' + Math.round(parseFloat(vs.width)) + ' × ' + Math.round(parseFloat(vs.height)) + '</span></button>'; }).join('') +
+          '<div class="tf-hint" style="margin-top:4px">Click the icon to change its size and colour.</div></div>';
+      }
+    }
     const link = linkOf(el), hasText = !isSvg && (ownText(el) || link.style || link.detached);
     if (hasText) {
       const txt = Array.from(el.childNodes).filter(n => n.nodeType === 3).map(n => n.nodeValue.trim()).join(' ').trim();
@@ -1026,7 +1117,8 @@
     const pads = ['top', 'right', 'bottom', 'left'].map(s => ['padding-' + s, cs.getPropertyValue('padding-' + s)]);
     const mars = ['top', 'right', 'bottom', 'left'].map(s => ['margin-' + s, cs.getPropertyValue('margin-' + s)]);
     let sp = '<div class="tf-hint" style="margin-bottom:4px">Padding</div><div class="tf-grid2">' + pads.map(p => tokRow(({ top: 'Top', right: 'Right', bottom: 'Bottom', left: 'Left' })[p[0].slice(8)], p[0], 'space', el, cs, over, true)).join('') + '</div>';
-    if (mars.some(m => pxv(m[1]) !== 0)) sp += '<div class="tf-hint" style="margin:6px 0 4px">Margin</div><div class="tf-grid2">' + mars.map(p => tokRow(({ top: 'Top', right: 'Right', bottom: 'Bottom', left: 'Left' })[p[0].slice(7)], p[0], 'space', el, cs, over, true)).join('') + '</div>';
+    const pcs = el.parentElement ? getComputedStyle(el.parentElement) : null;   // inside a flex/grid row the margin is how one item moves away from its neighbour, so it is always offered there
+    if (mars.some(m => pxv(m[1]) !== 0) || (pcs && /flex|grid/.test(pcs.display))) sp += '<div class="tf-hint" style="margin:6px 0 4px">Margin</div><div class="tf-grid2">' + mars.map(p => tokRow(({ top: 'Top', right: 'Right', bottom: 'Bottom', left: 'Left' })[p[0].slice(7)], p[0], 'space', el, cs, over, true)).join('') + '</div>';
     if (/flex|grid/.test(cs.display)) {
       sp += '<div class="tf-hint" style="margin:6px 0 4px">Layout · ' + cs.display + (cs.display.indexOf('flex') > -1 ? ' ' + cs.flexDirection : '') + '</div>';
       if (cs.rowGap === cs.columnGap) sp += tokRow('Gap', 'gap', 'space', el, cs, over, false, cs.rowGap);
@@ -1184,6 +1276,7 @@
       case 'up-apply': applySaved(v); break;
       case 'up-update': updateSaved(v); break;
       case 'up-del': deleteSaved(v); break;
+      case 'board': setBoard(v); render(); break;
       case 'role': setRole(b.dataset.role, v); render(); break;
       case 'th-toggle': { const t = TH(); t[v] = !t[v]; applyTheme(); commit(); break; }
       case 'mode': setMode(v); break;
@@ -1232,14 +1325,14 @@
   }
   function onChange(e) {
     const t = e.target;
-    if (t.dataset.clr || t.hasAttribute('data-pinclr') || t.hasAttribute('data-pinstroke') || t.hasAttribute('data-pintext')) { render(); return; }
+    if (t.dataset.clr || t.hasAttribute('data-boardclr') || t.hasAttribute('data-pinclr') || t.hasAttribute('data-pinstroke') || t.hasAttribute('data-pintext')) { render(); return; }
     if (t.classList.contains('tf-val') && t.dataset.prop) { setProp(t.dataset.prop, fixVal(t.dataset.prop, t.value)); return; }
     if (t.dataset.f === 'tok') { setTokenValue(t.dataset.n, t.value); commit(); return; }
     if (t.dataset.f === 'color') { setTokenValue(t.dataset.n, t.value); commit(); return; }
     if (t.dataset.f === 'label') { const v = t.value.trim(); if (v) S.labels[t.dataset.n] = v; else delete S.labels[t.dataset.n]; commit(); return; }
     if (t.dataset.f === 'name') { const s = byId(t.dataset.id); if (s && t.value.trim()) { s.name = t.value.trim(); commit(); } return; }
     if (t.dataset.f === 'ts') { setTsField(t); commit(); return; }
-    if (t.dataset.f === 'content') { if (CT) setText(CT, t.value.trim(), ui.scope); return; }
+    if (t.dataset.f === 'content') { if (CT) setText(CT, t.value.trim(), cScope()); return; }
     if (t.dataset.f === 'label-text') { const k = KIDS[+t.dataset.i]; const tn = k && firstTextNode(k); if (tn && tn.parentElement) setText(tn.parentElement, t.value.trim(), 2); return; }
   }
   function onInput(e) {
@@ -1247,6 +1340,7 @@
     if (t.dataset.act === 'q') { ui.q = t.value; const pos = t.selectionStart; render(); const n = $('[data-act="q"]', bodyEl); n.focus(); n.setSelectionRange(pos, pos); return; }
     if (t.dataset.th) { const k = t.dataset.th, d = sliderDef(k); TH()[k] = +t.value; applyTheme(); commit(true); const b = $('[data-thv="' + k + '"]', bodyEl); if (b) b.textContent = t.value + d[6]; return; }
     if (t.dataset.clr) { setRole(t.dataset.clr, t.value); refreshChips(); return; }
+    if (t.hasAttribute('data-boardclr')) { setBoard(t.value); return; }
     if (t.hasAttribute('data-pinstroke')) { setPinStroke(t.value); return; }
     if (t.hasAttribute('data-pintext')) { setPinText(t.value); return; }
     if (t.hasAttribute('data-pinclr')) { setPinColor(t.value); const ch = $('[data-pinchip]', bodyEl), ink = inkFor(t.value); if (ch) { ch.style.background = t.value; ch.style.color = ink; ch.querySelector('small').textContent = ratio(ink, t.value).toFixed(1); } return; }
@@ -1254,7 +1348,7 @@
     // live preview without re-rendering (keeps focus)
     if (t.dataset.f === 'tok' || t.dataset.f === 'color') { setTokenValue(t.dataset.n, t.value); emitCSS(); save(); const sw = t.closest('.tf-edit') && $('.tf-sw', t.closest('.tf-edit')); if (sw) sw.style.setProperty('--c', t.value); }
     else if (t.dataset.f === 'ts') { setTsField(t); emitCSS(); save(); }
-    else if (t.classList.contains('tf-val') && t.type === 'color') { const r = ruleFor(curScope().sel, true); r.decl[t.dataset.prop] = t.value; r.rank = ui.scope; emitCSS(); save(); const sw = t.parentElement; sw.style.setProperty('--c', t.value); }
+    else if (t.classList.contains('tf-val') && t.type === 'color') { const r = ruleFor(curScope().sel, true); r.decl[t.dataset.prop] = t.value; r.rank = RANK(ui.scope); emitCSS(); save(); const sw = t.parentElement; sw.style.setProperty('--c', t.value); }
   }
   function onKey(e) {
     const t = e.target;
@@ -1315,12 +1409,24 @@
     clearAttrs('data-tf-ts', id); clearAttrs('data-tf-b', id); reindex();
     ui.openId = null; commit();
   }
+  function restoreState(json) {
+    $$('svg[data-tf-icon]').forEach(restoreIcon); $$('[data-tf-tx]').forEach(restoreText);
+    S = Object.assign(blank(), JSON.parse(json));
+    $$('[data-tf-ts]').forEach(e => e.removeAttribute('data-tf-ts')); $$('[data-tf-b]').forEach(e => e.removeAttribute('data-tf-b'));
+    seen = new WeakSet(); RCOMBO.clear(); Object.keys(CUSE).forEach(k => CUSE[k].clear());
+    ['r', 'fg', 'bg', 'bd', 'sh'].forEach(a => $$('[data-tf-' + a + ']').forEach(e => e.removeAttribute('data-tf-' + a)));
+    root && root.setAttribute('data-mode', S.mode);
+    discoverTokens(); applyBinds(); applyIcons(); emitCSS(); save();
+    ui.openId = null; render();
+    enqueue(document.body);
+  }
   function resetAll() {
     $$('svg[data-tf-icon]').forEach(restoreIcon); $$('[data-tf-tx]').forEach(restoreText);
     S = blank(); $$('[data-tf-ts]').forEach(e => e.removeAttribute('data-tf-ts')); $$('[data-tf-b]').forEach(e => e.removeAttribute('data-tf-b'));
     seen = new WeakSet(); RCOMBO.clear(); Object.keys(CUSE).forEach(k => CUSE[k].clear());
     ['r', 'fg', 'bg', 'bd', 'sh'].forEach(a => $$('[data-tf-' + a + ']').forEach(e => e.removeAttribute('data-tf-' + a)));
     try { localStorage.removeItem(KEY); } catch (e) { /* */ }
+    save();   // the shared copy is reset too
     discoverTokens(); emitCSS(); ui.openId = null; render();
     enqueue(document.body);
   }
@@ -1342,7 +1448,7 @@
         const fb = () => { try { document.execCommand('copy'); } catch (x) { /* */ } };
         try { navigator.clipboard.writeText(txt).catch(fb); } catch (x) { fb(); }
       }
-      if (a === 'import') { try { const d = JSON.parse(ta.value); if (!d || !(d.v >= 1)) throw 0; S = Object.assign(blank(), d); save(); location.reload(); } catch (x) { alert('Paste Typeface JSON into the box first.'); } }
+      if (a === 'import') { try { const d = JSON.parse(ta.value); if (!d || !(d.v >= 1)) throw 0; S = Object.assign(blank(), d); saveNow().then(() => location.reload()); } catch (x) { alert('Paste Typeface JSON into the box first.'); } }
     });
   }
 
@@ -1404,6 +1510,12 @@
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && ui.open) { if (menuEl) closeMenu(); else if (SEL) { SEL = null; render(); } else setOpen(false); }
     });
+    document.addEventListener('keydown', e => {
+      if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
+      const k = e.key.toLowerCase(); if (k !== 'z' && k !== 'y') return;
+      const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;   // fields keep their own text undo
+      e.preventDefault(); histStep(k === 'y' || e.shiftKey ? 1 : -1);
+    }, true);
     (function loop() { if (ui.open && SEL) drawSel(); requestAnimationFrame(loop); })();
     addEventListener('resize', () => placeUI());
   }
@@ -1464,7 +1576,7 @@
     const changed = CT.hasAttribute('data-tf-tx');
     return '<div class="tf-sec"><h4><span class="tf-grow">Content</span>' + (changed ? '<button class="tf-ic" data-act="text-reset" title="Back to the original text">' + ICON.reset + '</button>' : '') + '</h4>' +
       '<textarea class="tf-in" data-f="content" rows="2" style="height:auto;padding:6px 7px;resize:vertical;line-height:16px">' + esc(ownTextOf(CT)) + '</textarea>' +
-      '<div class="tf-hint" style="margin-top:6px">' + (ui.scope === 0 ? 'Changes this text everywhere it appears.' : ui.scope === 1 ? 'Changes this text on this screen only.' : 'Changes this one element only.') + (CT === el ? '' : ' Text of the label inside.') + '</div></div>';
+      '<div class="tf-hint" style="margin-top:6px">' + (cScope() === 0 ? 'Changes this text everywhere it appears.' : cScope() === 1 ? 'Changes this text on this screen only.' : 'Changes this one element only.') + (CT === el ? '' : ' Text of the label inside.') + '</div></div>';
   }
 
   /* ───────────────────────── icons: Material Design Icons (Pictogrammers) ───────────────────────── */
@@ -1574,7 +1686,7 @@
     }
   }
   function setIcon(svg, name) {
-    const scope = ui.scope, key = svgSig(svg), node = svg.closest('.node') ? svg.closest('.node').dataset.node : '';
+    const scope = cScope(), key = svgSig(svg), node = svg.closest('.node') ? svg.closest('.node').dataset.node : '';
     const sel = pathSel(svg);
     S.icons = S.icons.filter(e => !(e.scope === scope && (scope === 2 ? e.sel === sel : e.key === key && e.node === node)));
     S.icons.push({ scope, key, node, sel, name });
@@ -1582,7 +1694,7 @@
     applyIcons(); save(); scheduleRender();
   }
   function resetIcon(svg) {
-    const scope = ui.scope, key = svgSig(svg), node = svg.closest('.node') ? svg.closest('.node').dataset.node : '', sel = pathSel(svg);
+    const scope = cScope(), key = svgSig(svg), node = svg.closest('.node') ? svg.closest('.node').dataset.node : '', sel = pathSel(svg);
     S.icons = S.icons.filter(e => !(e.scope === scope && (scope === 2 ? e.sel === sel : e.key === key && e.node === node)));
     $$('svg[data-tf-icon]').forEach(restoreIcon); applyIcons(); save(); scheduleRender();
   }
@@ -1603,7 +1715,7 @@
     const svg = SEL; if (!svg) return;
     const m = document.createElement('div'); m.className = 'tf-modal';
     m.innerHTML = '<div class="tf-modal__box tf-icons"><div class="tf-row" style="grid-template-columns:1fr auto"><b style="font-size:14px">Icon library · Material Design Icons</b><button class="tf-ic" data-m="x">✕</button></div>' +
-      '<div class="tf-hint">Pictogrammers MDI ' + MDI_VER + '. Applies to: <b style="color:var(--tf-text)">' + ['every instance of this icon', 'this screen', 'this element'][ui.scope] + '</b> (change in Inspect).</div>' +
+      '<div class="tf-hint">Pictogrammers MDI ' + MDI_VER + '. Applies to: <b style="color:var(--tf-text)">' + ['every instance of this icon', 'this screen', 'this element'][cScope()] + '</b> (change in Inspect).</div>' +
       '<input class="tf-in" data-m="q" placeholder="Search 7 000+ icons — map, route, phone, camera…" style="height:32px"><div class="tf-igrid"><div class="tf-hint" style="padding:20px">Loading library…</div></div><div class="tf-modal__row"><button class="tf-btn" data-m="more" style="display:none">Show more</button></div></div>';
     root.appendChild(m);
     const grid = $('.tf-igrid', m), q = $('[data-m=q]', m), more = $('[data-m=more]', m);
@@ -1646,10 +1758,11 @@
     let rescanT = 0;   // panels that open later (display:none until shown) are tagged on the next interaction
     document.addEventListener('click', e => { if (root && root.contains(e.target)) return; clearTimeout(rescanT); rescanT = setTimeout(() => tagPass(Array.from(document.body.querySelectorAll('.r4m-next *'))), 500); }, true);
     enqueue(document.body);
+    histRecord();   // the starting point of the undo history
     window.__typeface = { report: () => REPORT, state: () => S, select, open: () => setOpen(true), css: cssForExport };
   }
   function waitReady(n) {
-    if ($('.r4m-next') || n > 80) return boot();
+    if ($('.r4m-next') || n > 80) return loadRemote().then(boot);
     setTimeout(() => waitReady(n + 1), 150);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => waitReady(0)); else waitReady(0);

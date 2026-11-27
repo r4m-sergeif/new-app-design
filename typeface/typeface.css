@@ -65,8 +65,8 @@ select.tf-in { padding-right: 2px; }
 .tf-crumbs > i { color: var(--tf-faint); font-style: normal; font-size: 10px; }
 .tf-crumb:hover { background: var(--tf-bg-3); color: var(--tf-text); }
 .tf-crumb.is-cur { background: var(--tf-acc-soft); color: var(--tf-acc); }
-.tf-scope { display: flex; background: var(--tf-bg-2); border-radius: 7px; padding: 2px; margin-top: 10px; }
-.tf-scope button { flex: 1; height: 24px; border-radius: 5px; color: var(--tf-mut); font-weight: 600; }
+.tf-scope { display: grid; gap: 1px; background: var(--tf-bg-2); border-radius: 7px; padding: 2px; margin-top: 10px; }
+.tf-scope button { display: flex; align-items: center; justify-content: space-between; height: 26px; padding: 0 8px; border-radius: 5px; color: var(--tf-mut); font-weight: 600; text-align: left; }
 .tf-scope button.is-on { background: var(--tf-bg-3); color: var(--tf-text); box-shadow: 0 1px 2px rgba(0,0,0,.3); }
 .tf-scope em { font-style: normal; color: var(--tf-faint); margin-left: 4px; font-weight: 500; }
 
