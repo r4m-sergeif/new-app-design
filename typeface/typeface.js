@@ -405,7 +405,7 @@
   function refreshChips() {
     ROLES.forEach(r => { const el = $('[data-chip="' + r.id + '"]', bodyEl); if (!el) return; const pr = readPair(r.id); el.style.background = pr[1]; el.style.color = pr[0]; el.querySelector('small').textContent = ratio(pr[0], pr[1]).toFixed(1); });
   }
-  const ui = { open: false, tab: 'presets', cat: 'color', q: '', openId: null, scope: 2, picking: false };
+  const ui = { open: false, tab: 'presets', cat: 'color', q: '', openId: null, scope: 2, var: 'this', st: 'auto', picking: false };
   let SEL = null, HOVER = null;
 
   /* ───────────────────────── CSSOM + normalisers ───────────────────────── */
@@ -680,6 +680,186 @@
     const cl = ownClasses(el);
     return tag + cl.map(c => '.' + cssEsc(c)).join('');
   }
+
+  /* ───────────────────────── Component registry ─────────────────────────
+     Every control of the app is ONE named component with its own variants (Primary, Secondary…) and states (Default, Hover, Pressed,
+     Focus, Disabled, On…). "Similar" edits address exactly one component + variant + state, built from the app's real class names.
+     Nothing here is "every icon": the icons of a search button, a clear button and a row menu are three different components. */
+  const PSEUDO = { hover: [':hover', 'Hover'], pressed: [':active', 'Pressed'], focus: [':focus-visible', 'Focus'] };
+  const BTN_P = ['hover', 'pressed', 'focus'];
+  const mk = (id, name, group, root, o) => Object.assign({ id, name, group, root, icon: '> svg', variants: [], states: [], pseudo: [] }, o || {});
+  const COMPONENTS = [
+    mk('button', 'Button', 'Buttons', 'button.btn', { pseudo: BTN_P, states: [['disabled', 'Disabled', ':disabled']],
+      variants: [['primary', 'Primary', '.btn--primary'], ['secondary', 'Secondary', '.btn--secondary'], ['success', 'Success', '.btn--success'], ['danger', 'Danger', '.btn--danger'], ['quiet', 'Quiet', '.btn--quiet']] }),
+    mk('action', 'List action', 'Buttons', 'button.action', { pseudo: BTN_P, icon: 'svg',
+      variants: [['neutral', 'Neutral', '.action--neutral'], ['primary', 'Primary', '.action--primary'], ['danger', 'Danger', '.action--danger']] }),
+    mk('icon-btn', 'Icon button', 'Icon buttons', 'button.icon-btn', { pseudo: BTN_P,
+      variants: [['default', 'Standard', ':not(.icon-btn--float):not(.icon-btn--dark)'], ['float', 'Floating', '.icon-btn--float'], ['dark', 'Dark', '.icon-btn--dark']] }),
+    mk('map-tool', 'Map tool', 'Icon buttons', 'button.tool', { pseudo: BTN_P, variants: [['default', 'Standard', ':not(.tool--solo)'], ['solo', 'Single', '.tool--solo']] }),
+    mk('addr-btn', 'Address field button (mic, camera)', 'Icon buttons', 'button.addr__btn', { pseudo: BTN_P }),
+    mk('search-tool', 'Search field tool', 'Icon buttons', 'button.search__tool', { pseudo: BTN_P }),
+    mk('clear', 'Clear button (every input)', 'Icon buttons', ':is(button.field__clear, button.search__clear)', { pseudo: BTN_P }),
+    mk('stepper', 'Stepper button', 'Icon buttons', 'button.stepper__btn', { pseudo: BTN_P }),
+    mk('row-more', 'Row menu button', 'Icon buttons', 'button.row__more', { pseudo: BTN_P }),
+    mk('row-grip', 'Row drag handle', 'Icon buttons', 'button.row__grip', { pseudo: BTN_P }),
+    mk('bar-more', 'Bar menu button', 'Icon buttons', 'button.bar__more', { pseudo: BTN_P }),
+    mk('back', 'Back button', 'Icon buttons', 'button.screen-header__back', { pseudo: BTN_P }),
+    mk('zoom', 'Zoom button', 'Icon buttons', 'button.lc__zbtn', { pseudo: BTN_P }),
+    mk('glass', 'Scanner button', 'Icon buttons', 'button.scanner__glass', { pseudo: BTN_P, variants: [['default', 'Standard', ':not(.scanner__glass--round)'], ['round', 'Round', '.scanner__glass--round']] }),
+    mk('torch', 'Torch button', 'Icon buttons', 'button.scan__torch', { pseudo: BTN_P }),
+    mk('sc-side', 'Camera side button', 'Icon buttons', 'button.sc__side', { pseudo: BTN_P }),
+    mk('nx-btn', 'Group button', 'Icon buttons', 'button.nx-group__btn', { pseudo: BTN_P, states: [['off', 'Off', '.nx-group__btn--off']] }),
+    mk('slide-who', 'Slide author button', 'Icon buttons', 'button.slide__who', { pseudo: BTN_P }),
+    mk('switch', 'Switch', 'Selection', 'button.switch', { pseudo: ['focus'], icon: '> svg', states: [['on', 'On', '.switch--on'], ['disabled', 'Disabled', ':disabled']] }),
+    mk('radio', 'Radio', 'Selection', 'span.radio', { states: [['on', 'On', '.radio--on']] }),
+    mk('checkbox', 'Checkbox', 'Selection', 'span.checkbox', { states: [['on', 'On', '.checkbox--on']] }),
+    mk('seg', 'Segment', 'Selection', 'button.seg__item', { pseudo: ['hover', 'focus'], states: [['on', 'Selected', '.seg__item--on']] }),
+    mk('tab', 'Tab', 'Selection', 'button.tb__tab', { pseudo: ['hover', 'focus'], icon: 'svg', states: [['on', 'Selected', '.tb__tab--on']] }),
+    mk('chip', 'Chip', 'Selection', 'button.chip', { pseudo: ['hover', 'focus'], states: [['selected', 'Selected', '.chip--selected']] }),
+    mk('pill', 'Pill', 'Selection', 'button.pill', { pseudo: ['hover', 'focus'] }),
+    mk('su-chip', 'Suggestion chip', 'Selection', 'button.su__chip', { pseudo: ['hover', 'focus'] }),
+    mk('st-chip', 'Time chip', 'Selection', 'button.st__chip', { pseudo: ['hover', 'focus'], states: [['on', 'Selected', '.st__chip--on']] }),
+    mk('day', 'Weekday', 'Selection', 'button.days__day', { pseudo: ['hover', 'focus'], states: [['on', 'Selected', '.days__day--on']] }),
+    mk('rc-day', 'Calendar day', 'Selection', 'button.rc__day', { pseudo: ['hover', 'focus'], states: [['on', 'Selected', '.rc__day--on'], ['today', 'Today', '.rc__day--today'], ['past', 'Past', '.rc__day--past']] }),
+    mk('cal-day', 'Month day', 'Selection', 'button.cal__day', { pseudo: ['hover', 'focus'], states: [['on', 'Selected', '.cal__day--on'], ['today', 'Today', '.cal__day--today']] }),
+    mk('wheel', 'Wheel item', 'Selection', 'button.wheel__item', { states: [['on', 'Selected', '.wheel__item--on']] }),
+    mk('app', 'App choice', 'Selection', 'button.app', { pseudo: ['hover', 'focus'], icon: 'svg', states: [['on', 'Selected', '.app--on']] }),
+    mk('field', 'Text field', 'Inputs', 'label.field', { pseudo: ['hover'], states: [['filled', 'Filled', '.field--filled'], ['focus', 'Focused', ':focus-within']] }),
+    mk('search', 'Search field', 'Inputs', 'label.search', { pseudo: ['hover'], states: [['focus', 'Focused', ':focus-within']] }),
+    mk('addr', 'Address field', 'Inputs', 'label.addr', { pseudo: ['hover'], states: [['focus', 'Focused', ':focus-within']] }),
+    mk('select', 'Select', 'Inputs', 'label.end__row', { pseudo: ['hover'], states: [['focus', 'Focused', ':focus-within']] }),
+    mk('textarea', 'Text area', 'Inputs', 'textarea.su__area', { pseudo: ['hover', 'focus'] }),
+    mk('row', 'List row', 'Lists', 'div.row', { pseudo: ['hover'], states: [['completed', 'Completed', '.row--completed'], ['failed', 'Failed', '.row--failed'], ['locked', 'Locked', '.row--locked'], ['disabled', 'Disabled', '.row--disabled']] }),
+    mk('task', 'Task', 'Lists', 'button.task', { pseudo: ['hover', 'focus'], icon: 'svg', variants: [['required', 'Required', '.task--required'], ['optional', 'Optional', ':not(.task--required)']], states: [['done', 'Done', '.task--done']] }),
+    mk('asset-row', 'Asset row', 'Lists', 'button.asset-row', { pseudo: ['hover', 'focus'], variants: [['regular', 'Regular', ':not(.asset-row--compact)'], ['compact', 'Compact', '.asset-row--compact']], states: [['done', 'Done', '.asset-row--done']] }),
+    mk('menu-item', 'Menu item', 'Lists', 'button.md__item', { pseudo: ['hover', 'focus'] }),
+    mk('place', 'Place', 'Lists', 'button.place', { pseudo: ['hover', 'focus'] }),
+    mk('pk-row', 'Picker row', 'Lists', 'button.pk__row', { pseudo: ['hover', 'focus'], states: [['on', 'Selected', '.pk__row--on']] }),
+    mk('mv-row', 'Move row', 'Lists', 'button.mv__row', { pseudo: ['hover', 'focus'], states: [['on', 'Selected', '.mv__row--on']] }),
+    mk('tag', 'Tag', 'Badges', 'span.tag', { variants: [['plain', 'Plain', '.tag--plain'], ['delivery', 'Delivery', '.tag--delivery'], ['pickup', 'Pickup', '.tag--pickup'], ['done', 'Done', '.tag--done'], ['now', 'Now', '.tag--now']] }),
+    mk('hero-badge', 'Hero badge', 'Badges', 'span.hero__badge', { variants: [['default', 'Standard', ':not(.hero__badge--arrived)'], ['arrived', 'Arrived', '.hero__badge--arrived']] }),
+    mk('eta-chip', 'ETA chip', 'Badges', 'span.nav__eta-chip'),
+    mk('banner', 'Banner', 'Messages', 'div.banner', { icon: 'svg', variants: [['info', 'Info', '.banner--info'], ['success', 'Success', '.banner--success'], ['danger', 'Danger', '.banner--danger']] }),
+    mk('toast', 'Toast', 'Messages', 'div.toast', { icon: 'svg' }),
+
+    mk('sign-provider', 'Sign-in provider button', 'Buttons', 'button.au__provider', { pseudo: BTN_P, icon: 'svg' }),
+    mk('text-link', 'Text link', 'Buttons', 'button.au__link', { pseudo: ['hover', 'focus'] }),
+    mk('sheet-link', 'Sheet link', 'Buttons', 'button.sheet__link', { pseudo: ['hover', 'focus'] }),
+    mk('show-pw', 'Show password', 'Buttons', 'button.au__show', { pseudo: BTN_P }),
+    mk('toast-action', 'Toast action', 'Buttons', 'button.toast__action', { pseudo: BTN_P }),
+    mk('rs-cancel', 'Cancel link', 'Buttons', 'button.rs__cancel', { pseudo: BTN_P }),
+    mk('lc-sug', 'Place suggestion', 'Lists', 'button.lc__sug', { pseudo: ['hover', 'focus'], icon: 'svg' }),
+    mk('check-row', 'Check row', 'Lists', 'button.check-row', { pseudo: ['hover', 'focus'], icon: 'svg' }),
+    mk('assets-btn', 'Assets button', 'Buttons', 'button.assets', { pseudo: BTN_P, icon: 'svg' }),
+    mk('card-map', 'Card map button', 'Buttons', 'button.card__map', { pseudo: BTN_P, icon: 'svg' }),
+    mk('today-avatar', 'Avatar button', 'Buttons', 'button.today__avatar', { pseudo: BTN_P }),
+    mk('sc-shutter', 'Shutter button', 'Icon buttons', 'button.sc__shutter', { pseudo: BTN_P }),
+    mk('map-adjust', 'Map adjust button', 'Buttons', 'button.map__adjust', { pseudo: BTN_P, icon: 'svg' }),
+    mk('hold-btn', 'Hold button', 'Buttons', 'button.hold', { pseudo: BTN_P, icon: 'svg' }),
+    mk('month', 'Month button', 'Buttons', 'button.month', { pseudo: BTN_P, icon: 'svg' }),
+    mk('head-sub', 'Header sub button', 'Buttons', 'button.head__sub', { pseudo: BTN_P, icon: 'svg' }),
+    mk('detail-btn', 'Detail photo button', 'Buttons', 'button.detail__shoot', { pseudo: BTN_P }),
+    mk('detail-report', 'Report button', 'Buttons', 'button.detail__report', { pseudo: BTN_P, icon: 'svg' }),
+    mk('md-current', 'Current route card', 'Lists', 'button.md__current', { pseudo: ['hover', 'focus'], icon: 'svg' }),
+    mk('lc-change', 'Change link', 'Buttons', 'button.lc__change', { pseudo: ['hover', 'focus'] }),
+    mk('go', 'Go button', 'Buttons', 'button.go', { pseudo: BTN_P, icon: 'svg' }),
+    mk('st-input', 'Time input', 'Inputs', 'input.st__input', { pseudo: ['hover', 'focus'] }),
+    mk('status-icons', 'Status icons', 'Icon slots', 'span.status__icons'),
+    mk('row-icon', 'Row icon', 'Icon slots', 'span.row__icon'),
+    mk('row-lead', 'Row lead icon', 'Icon slots', 'span.row__lead', { states: [['locked', 'Locked', '.row__lead--lock']] }),
+    mk('row-index', 'Row number', 'Icon slots', 'span.row__index'),
+    mk('row-home', 'Row home marker', 'Icon slots', 'span.row__home'),
+    mk('task-state', 'Task state icon', 'Icon slots', 'span.task__state'),
+    mk('route-map', 'Route map', 'Icon slots', 'div.rm'),
+    mk('bar-fact', 'Bar fact', 'Icon slots', 'span.bar__fact'),
+    mk('rs-start', 'Start marker', 'Icon slots', 'span.rs__start', { states: [['done', 'Done', '.rs__start--done']] }),
+    mk('mv-time', 'Move time', 'Icon slots', 'span.mv__time'),
+    mk('asset-icon', 'Asset icon', 'Icon slots', 'span.asset-icon', { variants: [['regular', 'Regular', '.asset-icon--regular'], ['small', 'Small', '.asset-icon--small']], states: [['done', 'Done', '.asset-icon--done']] }),
+    mk('hint', 'Hint', 'Icon slots', 'p.hint'),
+    mk('note', 'Note', 'Icon slots', 'p.note'),
+    mk('calm-note', 'Calm note', 'Icon slots', 'p.calm__note'),
+    mk('unload-icon', 'Unload icon', 'Icon slots', 'span.unload__icon'),
+    mk('acct-avatar', 'Account avatar', 'Icon slots', 'span.acct__avatar'),
+    mk('ac-avatar', 'Contact avatar', 'Icon slots', 'span.ac__avatar'),
+    mk('cf-icon', 'Confirm icon', 'Icon slots', 'span.cf__icon'),
+    mk('place-pin', 'Place pin', 'Icon slots', 'span.place__pin', { variants: [['default', 'Standard', ':not(.place__pin--accent)'], ['accent', 'Accent', '.place__pin--accent']] }),
+    mk('place-add', 'Place add', 'Icon slots', 'span.place__add'),
+    mk('card-expiry', 'Card expiry', 'Icon slots', 'span.card__expiry'),
+    mk('later', 'Later card', 'Icon slots', 'article.later'),
+    mk('summary-check', 'Summary check', 'Icon slots', 'span.summary__check'),
+    mk('steps-icon', 'Step icon', 'Icon slots', 'span.steps__icon'),
+    mk('next-chip', 'Next chip', 'Icon slots', 'span.next__chip'),
+    mk('intent', 'Intent badge', 'Badges', 'span.intent', { variants: [['drop', 'Drop', '.intent--drop'], ['pickup', 'Pickup', '.intent--pickup']] }),
+    mk('rc-expiry', 'Expiry text', 'Icon slots', 'p.rc__expiry'),
+    mk('sc-mode', 'Camera mode', 'Icon slots', 'span.sc__mode'),
+    mk('au-msg', 'Sign-in message', 'Icon slots', 'p.au__msg'),
+    mk('lc-pin', 'Map pin', 'Icon slots', 'span.lc__pin'),
+    mk('go-disc', 'Go disc', 'Icon slots', 'span.go__disc'),
+    mk('head-badge', 'Header badge', 'Icon slots', 'span.head__badge'),
+    mk('hold-label', 'Hold label', 'Icon slots', 'span.hold__label'),
+    mk('warn', 'Warning', 'Messages', 'div.warn'),
+    mk('origin-index', 'Origin number', 'Icon slots', 'span.origin__index'),
+    mk('next-index', 'Next number', 'Icon slots', 'span.next__index'),
+    mk('section-icon', 'Section icon', 'Icon slots', 'span.section__icon', { variants: [['primary', 'Primary', '.section__icon--primary'], ['success', 'Success', '.section__icon--success'], ['warning', 'Warning', '.section__icon--warning']] }),
+    mk('asset-check', 'Asset check', 'Icon slots', 'span.asset-icon__check'),
+    mk('asset-done', 'Asset done mark', 'Icon slots', 'span.asset-row__done'),
+    mk('stamp', 'Photo stamp', 'Icon slots', 'figcaption.detail__stamp'),
+    mk('empty-art', 'Empty state art', 'Icon slots', 'section.empty'),
+    mk('map', 'Map', 'Icon slots', 'div.map'),
+    mk('sign', 'Signature', 'Icon slots', 'div.sign'),
+    mk('code-art', 'Code art', 'Icon slots', 'div.detail__code'),
+    mk('frame-badge', 'Frame badge', 'Icon slots', 'span.frame__badge'),
+    mk('place-value', 'Place value', 'Icon slots', 'span.sheet__place-value'),
+    mk('md-avatar', 'Menu avatar', 'Icon slots', 'span.md__avatar'),
+    mk('empty-icon', 'Empty state icon', 'Icon slots', 'span.rc__empty-icon'),
+    mk('empty-icon-rs', 'Empty state icon (search)', 'Icon slots', 'span.rs__empty-icon'),
+    mk('empty-icon-lc', 'Empty state icon (places)', 'Icon slots', 'span.lc__empty-icon'),
+    mk('voice-mic', 'Voice mic', 'Icon slots', 'span.vo__mic'),
+    mk('mo-pill', 'Mode pill', 'Buttons', 'button.mo-pill', { pseudo: BTN_P, icon: 'svg' }),
+    mk('no-turn', 'Turn icon', 'Icon slots', 'span.no__turn'),
+    mk('no-muted', 'Muted icon', 'Icon slots', 'span.no__muted'),
+    mk('lc-plan', 'Plan card', 'Icon slots', 'div.lc__plan'),
+    mk('lc-addr-icon', 'Address icon', 'Icon slots', 'span.lc__addr-icon'),
+    mk('su-done', 'Done icon', 'Icon slots', 'span.su__done-icon'),
+  ];
+  const depthOf = e => { let d = 0; for (let n = e; n; n = n.parentElement) d++; return d; };
+  /* Which component (and variant / state) an element belongs to. For an icon: the component whose icon slot it sits in. */
+  function compOf(el) {
+    if (!el || !el.matches) return null;
+    const isSvg = el.tagName.toLowerCase() === 'svg';
+    let best = null, bd = -1;
+    for (const c of COMPONENTS) {
+      let root = null;
+      try {
+        if (isSvg) { if (!el.matches(c.root + ' ' + c.icon)) continue; root = el.closest(c.root); }
+        else { if (!el.matches(c.root)) continue; root = el; }
+      } catch (e) { continue; }
+      if (!root) continue;
+      const d = depthOf(root); if (d > bd) { bd = d; best = { c, part: isSvg ? 'icon' : 'self', root }; }
+    }
+    if (!best) return null;
+    const c = best.c, rs = c.root;
+    const v = c.variants.find(x => { try { return best.root.matches(rs + x[2]); } catch (e) { return false; } });
+    const st = c.states.find(x => { try { return best.root.matches(rs + x[2]) && x[0] !== 'focus'; } catch (e) { return false; } });
+    best.variant = v ? v[0] : null; best.state = st ? st[0] : 'default';
+    return best;
+  }
+  const notStates = c => c.states.filter(x => x[0] !== 'focus').map(x => ':not(' + x[2] + ')').join('');
+  /* The CSS selector of one component / variant / state ("all" = every state, "default" = none of the special ones). */
+  function compSel(c, part, vid, sid) {
+    let sel = c.root;
+    if (vid) { const v = c.variants.find(x => x[0] === vid); if (v) sel += v[2]; }
+    if (sid === 'default') sel += notStates(c);
+    else if (sid && sid !== 'all') {
+      const st = c.states.find(x => x[0] === sid);
+      if (st) sel += st[2];
+      else if (PSEUDO[sid]) sel += PSEUDO[sid][0] + notStates(c);
+    }
+    return part === 'icon' ? sel + ' ' + c.icon : sel;
+  }
+  const stateLabel = (c, sid) => sid === 'default' ? 'Default' : sid === 'all' ? 'All states' : (c.states.find(x => x[0] === sid) || [0, (PSEUDO[sid] || [0, sid])[1]])[1];
+  const isDyn = (c, id) => id === 'focus' || !!PSEUDO[id];   // states that only exist while the user interacts: no static element to count
+  const statesOf = c => [['default', 'Default']].concat(c.states.map(x => [x[0], x[1]]), c.pseudo.filter(k => !c.states.some(x => x[0] === k)).map(k => [k, PSEUDO[k][1]]));
   function everywhereSel(el) {
     let sel = baseSel(el), cur = el, depth = 0;
     while (!/\./.test(sel) && cur.parentElement && depth < 5) { cur = cur.parentElement; sel = baseSel(cur) + ' > ' + sel; depth++; }
@@ -695,11 +875,23 @@
     const node = cur && cur.classList && cur.classList.contains('node') ? '.node[data-node="' + cssEsc(cur.dataset.node || '') + '"]' : 'body';
     return node + ' > ' + parts.join(' > ');
   }
+  /* An icon with no registered component is scoped by the exact element that holds it (its tag + classes), never by the shared "icon" class. */
+  function iconHolderSel(svg) {
+    let cur = svg.parentElement, depth = 0;
+    while (cur && depth < 4 && !ownClasses(cur).length) { cur = cur.parentElement; depth++; }
+    return cur ? baseSel(cur) + ' ' + (cur === svg.parentElement ? '> ' : '') + 'svg' : 'svg';
+  }
   function scopesFor(el) {
-    const ev = everywhereSel(el);
+    const isSvg = el.tagName.toLowerCase() === 'svg';
+    const co = compOf(el);
+    let ev;
+    if (co) {
+      const vid = co.c.variants.length && ui.var !== 'all' ? co.variant : null;
+      const sid = ui.st === 'auto' ? co.state : ui.st;
+      ev = compSel(co.c, co.part, vid, sid);
+    } else ev = isSvg ? iconHolderSel(el) : everywhereSel(el);
     const node = el.closest('.node');
     const screenSel = node ? '.node[data-node="' + cssEsc(node.dataset.node || '') + '"] ' + ev : ev;
-    const isSvg = el.tagName.toLowerCase() === 'svg';
     const list = [
       { id: 2, label: 'Only here', sel: pathSel(el) },
       { id: 1, label: 'Similar · this screen', sel: screenSel },
@@ -710,12 +902,7 @@
       list.push({ id: 4, label: 'Everywhere', sel: ':where(.r4m-next) *' });
     }
     list.forEach(s => { try { s.count = document.querySelectorAll(s.sel).length; } catch (e) { s.count = 0; } });
-    if (el.tagName.toLowerCase() === 'svg') {            // icons are scoped by glyph, not by class
-      const sig = svgSig(el), same = $$('.r4m-next svg').filter(v => svgSig(v) === sig);
-      const byId = id => list.find(x => x.id === id);
-      byId(0).label = 'This icon · all screens'; byId(0).count = same.length;
-      byId(1).label = 'This icon · this screen'; byId(1).count = same.filter(v => v.closest('.node') === node).length; byId(2).count = 1;
-    }
+    list.comp = co;
     return list;
   }
   const scopeOf = (list, id) => list.find(x => x.id === id) || list.find(x => x.id === 2) || list[0];
@@ -886,6 +1073,7 @@
           '<button class="tf-tab" data-act="tab" data-v="presets">Presets</button>' +
           '<button class="tf-tab" data-act="tab" data-v="inspect">Inspect</button>' +
           '<button class="tf-tab" data-act="tab" data-v="styles">Styles</button>' +
+          '<button class="tf-tab" data-act="tab" data-v="components">Components</button>' +
           '<button class="tf-tab" data-act="tab" data-v="tablet">Tablet</button>' +
           '<span class="tf-grow"></span>' +
           '<button class="tf-pick" data-act="pick" title="Pick elements on the canvas (Esc to deselect)">' + ICON.cursor + '<span>Pick</span></button>' +
@@ -929,7 +1117,8 @@
         document.body.classList.toggle('tf-picking', ui.picking);
     const top = bodyEl.scrollTop;
     MR = new WeakMap(); _normTok.clear();
-    bodyEl.innerHTML = ui.tab === 'styles' ? renderStyles() : ui.tab === 'presets' ? renderPresets() : ui.tab === 'tablet' ? renderTablet() : renderInspect();
+    bodyEl.innerHTML = ui.tab === 'styles' ? renderStyles() : ui.tab === 'presets' ? renderPresets() : ui.tab === 'tablet' ? renderTablet() : ui.tab === 'components' ? renderComponents() : renderInspect();
+    if (ui.tab === 'components') fillPreviews();
     bodyEl.scrollTop = top;
     if (ui.focusName) { ui.focusName = false; const n = $('[data-f="name"]', bodyEl); if (n) { n.focus(); n.select(); } }
     drawSel();
@@ -942,6 +1131,127 @@
   const tsFontStyle = v => 'font-family:' + esc(v.family) + ';font-weight:' + esc(v.weight);
   const usesStyle = id => document.querySelectorAll('[data-tf-ts="' + id + '"],[data-tf-b="' + id + '"]').length;
 
+
+  /* ───────────────────────── Components tab ───────────────────────── */
+  let PV = [];
+  const compEls = (c, vid, sid) => { try { return $$(compSel(c, 'self', vid, sid)).filter(e => !e.closest('#tf-root')); } catch (x) { return []; } };
+  function renderComponents() {
+    PV = [];
+    let h = '<div class="tf-sec"><div class="tf-hint">Every control is one component with its own variants and states. Press a state to select that control on the board: edits then change only that variant in that state.</div></div>';
+    const groups = {}; COMPONENTS.forEach(c => (groups[c.group] = groups[c.group] || []).push(c));
+    Object.keys(groups).forEach(g => {
+      let gh = '';
+      groups[g].forEach(c => {
+        const all = compEls(c, null, 'all'); if (!all.length) return;
+        const vs = c.variants.length ? c.variants.map(v => [v[0], v[1]]) : [[null, 'Default']];
+        gh += '<div class="tf-cmp"><div class="tf-cmp__h"><b>' + esc(c.name) + '</b><span class="tf-cnt">' + all.length + '</span></div>';
+        vs.forEach(v => {
+          const base = compEls(c, v[0], 'default'); const sample = base[0] || compEls(c, v[0], 'all')[0]; if (!sample) return;
+          const chips = statesOf(c).map(st => {
+            const dyn = isDyn(c, st[0]);
+            const n = dyn ? base.length : compEls(c, v[0], st[0]).length;
+            if (!n) return '';
+            return '<button class="tf-state" data-act="comp-go" data-c="' + c.id + '" data-v="' + (v[0] || '') + '" data-s="' + esc(st[0]) + '">' + esc(st[1]) + (dyn ? '' : '<em>' + n + '</em>') + '</button>';
+          }).join('');
+          PV.push(sample);
+          gh += '<div class="tf-cmp__v">' + (c.variants.length ? '<div class="tf-cmp__vn">' + esc(v[1]) + '</div>' : '') + '<div class="tf-prev" data-pv="' + (PV.length - 1) + '"></div><div class="tf-states">' + chips + '</div></div>';
+        });
+        gh += '</div>';
+      });
+      if (gh) h += '<div class="tf-grp"><span class="tf-grow">' + esc(g) + '</span></div>' + gh;
+    });
+    return h;
+  }
+  function fillPreviews() {
+    $$('.tf-prev', bodyEl).forEach(box => {
+      const el = PV[+box.dataset.pv]; if (!el || !el.isConnected) return;
+      try {
+        const host = el.closest('.r4m-next'); if (!host) return;
+        if (el.offsetHeight > 140 || el.offsetWidth > 520 || el.querySelectorAll('*').length > 60) { box.classList.add('is-big'); box.textContent = Math.round(el.offsetWidth) + ' × ' + Math.round(el.offsetHeight); return; }   // whole-screen areas are not previewed
+        const w = host.cloneNode(false); w.removeAttribute('id');
+        w.style.cssText = 'position:static;display:block;width:auto;height:auto;min-height:0;max-width:260px;background:transparent;padding:0;margin:0;overflow:visible;transform:none;pointer-events:none';
+        const cl = el.cloneNode(true); cl.removeAttribute('id');
+        w.appendChild(cl); box.appendChild(w);
+        const p = el.parentElement && getComputedStyle(el.parentElement).backgroundColor; box.style.background = isTransparent(p) ? '#f2f5fc' : p;
+      } catch (e) { /* no preview */ }
+    });
+  }
+  function compGo(cid, vid, sid) {
+    const c = COMPONENTS.find(x => x.id === cid); if (!c) return;
+    const find = isDyn(c, sid) ? 'default' : sid;
+    const els = compEls(c, vid || null, find).concat(compEls(c, vid || null, 'all'));
+    const el = els.find(e => e.offsetParent !== null) || els[0]; if (!el) return;
+    select(el); ui.scope = 0; ui.var = 'this'; ui.st = sid; render();
+    try { el.scrollIntoView({ block: 'center', inline: 'center' }); } catch (e) { /* the board pans by transform */ }
+  }
+
+  /* ───────────────────────── Space between neighbours ─────────────────────────
+     A row of icon / text / divider / button shares ONE gap value, but each neighbour pair needs its own distance.
+     Every pair gets its own field: it is the visible distance, and a change is written as a margin on the first item of the pair
+     (scope applies as usual: only here, similar, …), so no other pair moves. */
+  let PAIRS = [];
+  function flowKids(el) {
+    return Array.from(el.children).filter(k => {
+      if (/^(SCRIPT|STYLE)$/.test(k.tagName) || k.classList.contains('seg__thumb')) return false;
+      const c = getComputedStyle(k); return c.display !== 'none' && c.position !== 'absolute' && c.position !== 'fixed';
+    });
+  }
+  function kidLabel(k) {
+    const tag = k.tagName.toLowerCase();
+    if (tag === 'svg') return 'Icon';
+    if (tag === 'input' || tag === 'textarea') return 'Text';
+    if (tag === 'select') return 'Select';
+    const co = compOf(k); if (co && co.part === 'self') return co.c.name.replace(/ \(.*\)$/, '');
+    const c = getComputedStyle(k);
+    if (!(k.textContent || '').trim() && !k.querySelector('svg') && (parseFloat(c.width) <= 2 || parseFloat(c.height) <= 2)) return 'Divider';
+    const r = roleOf(k); if (r && r !== tag) return r;
+    const cn = (ownClasses(k)[0] || tag).replace(/__|--|[_-]/g, ' '); return cn.charAt(0).toUpperCase() + cn.slice(1);
+  }
+  function pairDist(a, b, k, axis) {
+    const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+    const first = axis === 'x' ? (ra.left <= rb.left ? [ra, rb] : [rb, ra]) : (ra.top <= rb.top ? [ra, rb] : [rb, ra]);
+    return (axis === 'x' ? first[1].left - first[0].right : first[1].top - first[0].bottom) / k;
+  }
+  /* The margin of `a` that faces `b`. */
+  function pairSide(a, b, axis) {
+    const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+    return axis === 'x' ? (ra.left <= rb.left ? 'margin-right' : 'margin-left') : (ra.top <= rb.top ? 'margin-bottom' : 'margin-top');
+  }
+  function renderPairs(el, cs) {
+    PAIRS = [];
+    if (!/flex|grid/.test(cs.display) || el.tagName.toLowerCase() === 'svg') return '';
+    const axis = /column/.test(cs.flexDirection) ? 'y' : 'x';
+    const kids = flowKids(el); if (kids.length < 2 || kids.length > 14) return '';
+    const k = sc(el);
+    let rows = '';
+    for (let i = 0; i < kids.length - 1; i++) {
+      const a = kids[i], b = kids[i + 1], d = pairDist(a, b, k, axis), side = pairSide(a, b, axis);
+      PAIRS.push({ a, b, axis, side });
+      const sel = scopesFor(a); const target = scopeOf(sel, ui.scope > 2 ? 2 : ui.scope).sel; const rule = ruleFor(target);
+      const over = !!(rule && rule.decl[side] != null);
+      rows += '<div class="tf-row tf-pair' + (over ? ' is-over' : '') + '" style="grid-template-columns:minmax(0,1fr) 76px auto"><label title="' + esc(kidLabel(a) + ' → ' + kidLabel(b)) + '">' + esc(kidLabel(a)) + '<i> ↔ </i>' + esc(kidLabel(b)) + '</label>' +
+        '<div class="tf-fld"><input class="tf-in tf-mono" data-pair="' + i + '" data-step value="' + (Math.round(d * 10) / 10) + 'px"></div>' +
+        '<div class="tf-act">' + (over ? '<button class="tf-ic" data-act="pair-reset" data-i="' + i + '" title="Back to the original spacing">' + ICON.reset + '</button>' : '') + '<button class="tf-ic" data-act="pair-select" data-i="' + i + '" title="Select the first item">' + ICON.cursor + '</button></div></div>';
+    }
+    return '<div class="tf-sec"><h4>Space between items</h4><div class="tf-hint" style="margin-bottom:6px">Each pair has its own distance. Changing one moves only that pair (' + (ui.scope > 2 ? scopeOf(scopesFor(el), 2).label : scopeOf(scopesFor(el), ui.scope).label).toLowerCase() + ').</div>' + rows + '</div>';
+  }
+  function pairTarget(a) {
+    const keep = [ui.var, ui.st]; ui.var = 'this'; ui.st = 'auto';
+    try { return scopeOf(scopesFor(a), ui.scope > 2 ? 2 : ui.scope).sel; } finally { ui.var = keep[0]; ui.st = keep[1]; }
+  }
+  function setPair(i, val) {
+    const pr = PAIRS[i]; if (!pr || !pr.a.isConnected) return;
+    const D = parseFloat(val); if (isNaN(D)) return;
+    const k = sc(SEL), cur = pairDist(pr.a, pr.b, k, pr.axis), m = parseFloat(getComputedStyle(pr.a).getPropertyValue(pr.side)) || 0;
+    const r = ruleFor(pairTarget(pr.a), true); r.decl[pr.side] = (Math.round((m + (D - cur)) * 10) / 10) + 'px'; r.rank = RANK(ui.scope > 2 ? 2 : ui.scope);
+    commit();
+  }
+  function resetPair(i) {
+    const pr = PAIRS[i]; if (!pr) return;
+    const r = ruleFor(pairTarget(pr.a)); if (!r) return;
+    delete r.decl[pr.side]; if (!Object.keys(r.decl).length) S.rules = S.rules.filter(x => x !== r);
+    commit();
+  }
   /* ───────────────────────── TABLET tab ─────────────────────────
    * One button. The mode itself lives in tablet/tablet.js (window.__tablet). */
   function tabletOn() { return !!(window.__tablet && window.__tablet.config && window.__tablet.config.mode === 'tablet'); }
@@ -1057,6 +1367,18 @@
   const shortName = el => { const c = ownClasses(el)[0]; return c ? '.' + c : el.tagName.toLowerCase(); };
   const pxv = v => parseFloat(v) || 0;
 
+
+  /* The component line: what this element is, and which variant / state a "Similar" edit will touch. */
+  function compBar(sc) {
+    const co = sc.comp; if (!co) return '<div class="tf-hint" style="margin-top:4px">Not a registered component: “similar” means the same element class.</div>';
+    const c = co.c, cur = ui.st === 'auto' ? co.state : ui.st;
+    let h = '<div class="tf-comp"><div class="tf-comp__t"><b>' + esc(c.name) + '</b>' + (co.part === 'icon' ? ' · icon' : '') + (co.variant ? ' · ' + esc((c.variants.find(x => x[0] === co.variant) || [0, co.variant])[1]) : '') + ' · ' + esc(stateLabel(c, co.state)) + '</div>';
+    if (ui.scope === 0 || ui.scope === 1) {
+      if (c.variants.length) h += '<div class="tf-comp__r"><span>Variant</span><div class="tf-seg" style="grid-template-columns:1fr 1fr"><button class="' + (ui.var !== 'all' ? 'is-on' : '') + '" data-act="comp-var" data-v="this">This variant</button><button class="' + (ui.var === 'all' ? 'is-on' : '') + '" data-act="comp-var" data-v="all">All variants</button></div></div>';
+      h += '<div class="tf-comp__r"><span>State</span><select class="tf-in" data-f="comp-state">' + statesOf(c).concat([['all', 'All states']]).map(x => '<option value="' + esc(x[0]) + '"' + (x[0] === cur ? ' selected' : '') + '>' + esc(x[1]) + '</option>').join('') + '</select></div>';
+    }
+    return h + '</div>';
+  }
   function renderInspect() {
     if (SEL && !SEL.isConnected) SEL = null;
     if (!SEL) return '<div class="tf-empty"><b>Click any element</b>Button, title, tab bar, list, header — on any screen of the board. You will see its fonts, colours, spacing and radius, and can swap or detach styles.<br><br><button class="tf-btn is-acc" data-act="pick">' + ICON.cursor + 'Pick an element</button></div>';
@@ -1072,7 +1394,7 @@
       '<div class="tf-el__sel tf-mono">' + esc(sc[0].sel.length > 80 ? sc[0].sel.slice(-80) : sc[0].sel) + '</div>' +
       '<div class="tf-crumbs">' + chain.slice(-5).map((e, i, a) => (i ? '<i>›</i>' : (chain.length > 5 ? '<i>…</i>' : '')) + '<button class="tf-crumb' + (e === el ? ' is-cur' : '') + '" data-act="crumb" data-i="' + chain.indexOf(e) + '" title="Select this level">' + esc(shortName(e)) + '</button>').join('') + '</div>' +
       '<div class="tf-scope">' + sc.map(s => '<button class="' + (ui.scope === s.id ? 'is-on' : '') + '" data-act="scope" data-v="' + s.id + '" title="' + esc(s.sel) + '">' + s.label + '<em>×' + s.count + '</em></button>').join('') + '</div>' +
-      '<div class="tf-hint" style="margin-top:6px">Edits apply to: <b style="color:var(--tf-text)">' + scopeOf(sc, ui.scope).label.toLowerCase() + '</b> (' + scopeOf(sc, ui.scope).count + ')</div></div>';
+      '<div class="tf-hint" style="margin-top:6px">Edits apply to: <b style="color:var(--tf-text)">' + scopeOf(sc, ui.scope).label.toLowerCase() + '</b> (' + scopeOf(sc, ui.scope).count + ')</div>' + compBar(sc) + '</div>';
 
     /* Text */
     const isSvg = el.tagName.toLowerCase() === 'svg';
@@ -1125,6 +1447,7 @@
       else sp += tokRow('Row gap', 'row-gap', 'space', el, cs, over) + tokRow('Col gap', 'column-gap', 'space', el, cs, over);
     }
     h += '<div class="tf-sec"><h4>Spacing &amp; layout</h4>' + sp + '</div>';
+    h += renderPairs(el, cs);
 
     /* Shape */
     const radii = ['top-left', 'top-right', 'bottom-right', 'bottom-left'].map(c => cs.getPropertyValue('border-' + c + '-radius'));
@@ -1287,6 +1610,10 @@
       case 'open': ui.openId = ui.openId === v ? null : v; render(); break;
       case 'pick': ui.picking = !ui.picking; render(); break;
       case 'scope': ui.scope = +v; render(); break;
+      case 'pair-reset': resetPair(+b.dataset.i); break;
+      case 'pair-select': { const pr = PAIRS[+b.dataset.i]; if (pr && pr.a.isConnected) select(pr.a); break; }
+      case 'comp-var': ui.var = v; render(); break;
+      case 'comp-go': compGo(b.dataset.c, b.dataset.v, b.dataset.s); break;
       case 'crumb': { const chain = []; for (let x = SEL; x && !x.classList.contains('phone__screen') && x.tagName !== 'BODY'; x = x.parentElement) chain.unshift(x); select(chain[+b.dataset.i] || SEL); break; }
       case 'select-kid': { select(KIDS[+b.dataset.i]); break; }
       case 'select-el': { const t = REFS.get(+b.dataset.ref); if (t && t.isConnected) select(t); break; }
@@ -1332,6 +1659,8 @@
     if (t.dataset.f === 'label') { const v = t.value.trim(); if (v) S.labels[t.dataset.n] = v; else delete S.labels[t.dataset.n]; commit(); return; }
     if (t.dataset.f === 'name') { const s = byId(t.dataset.id); if (s && t.value.trim()) { s.name = t.value.trim(); commit(); } return; }
     if (t.dataset.f === 'ts') { setTsField(t); commit(); return; }
+    if (t.dataset.pair !== undefined) { setPair(+t.dataset.pair, t.value); return; }
+    if (t.dataset.f === 'comp-state') { ui.st = t.value; render(); return; }
     if (t.dataset.f === 'content') { if (CT) setText(CT, t.value.trim(), cScope()); return; }
     if (t.dataset.f === 'label-text') { const k = KIDS[+t.dataset.i]; const tn = k && firstTextNode(k); if (tn && tn.parentElement) setText(tn.parentElement, t.value.trim(), 2); return; }
   }
@@ -1456,7 +1785,7 @@
   const isApp = el => el && el.nodeType === 1 && el.closest('.r4m-next') && !el.closest('#tf-root');
   function pickTarget(e) { const t = e.target; if (!isApp(t)) return null; const v = t.closest && t.closest('svg'); return v && v.closest('.r4m-next') ? v : t; }
   function select(el) {
-    SEL = el; closeMenu(); ui.tab = 'inspect';
+    SEL = el; closeMenu(); ui.tab = 'inspect'; ui.var = 'this'; ui.st = 'auto';
     if (!ui.open) setOpen(true); else render();
   }
   const sc = el => { const w = el.offsetWidth || parseFloat(getComputedStyle(el).width); return w ? el.getBoundingClientRect().width / w : 1; };
@@ -1759,7 +2088,7 @@
     document.addEventListener('click', e => { if (root && root.contains(e.target)) return; clearTimeout(rescanT); rescanT = setTimeout(() => tagPass(Array.from(document.body.querySelectorAll('.r4m-next *'))), 500); }, true);
     enqueue(document.body);
     histRecord();   // the starting point of the undo history
-    window.__typeface = { report: () => REPORT, state: () => S, select, open: () => setOpen(true), css: cssForExport };
+    window.__typeface = { compOf, COMPONENTS, compSel, scopesFor, report: () => REPORT, state: () => S, select, open: () => setOpen(true), css: cssForExport };
   }
   function waitReady(n) {
     if ($('.r4m-next') || n > 80) return loadRemote().then(boot);

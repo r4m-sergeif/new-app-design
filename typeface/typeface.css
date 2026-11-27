@@ -210,3 +210,27 @@ body.tf-picking, body.tf-picking .r4m-next * { cursor: crosshair !important; }
 
 /* Phosphor icons are filled shapes: never let the app's stroke styles outline them */
 .r4m-next svg[data-tf-ph], .r4m-next svg[data-tf-ph] * { stroke: none !important; }
+
+/* Component line in the inspector */
+.tf-comp { margin-top: 8px; padding: 8px; border-radius: 8px; background: var(--tf-bg-2); display: grid; gap: 6px; }
+.tf-comp__t { color: var(--tf-mut); }
+.tf-comp__t b { color: var(--tf-text); }
+.tf-comp__r { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 6px; }
+.tf-comp__r > span { color: var(--tf-mut); }
+.tf-comp .tf-seg button { height: 24px; font-size: 11px; }
+
+/* Components tab */
+.tf-cmp { padding: 8px 12px 10px; border-bottom: 1px solid var(--tf-line); }
+.tf-cmp__h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.tf-cmp__v { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 4px 10px; align-items: center; padding: 4px 0; }
+.tf-cmp__vn { grid-column: 1 / -1; color: var(--tf-faint); font-size: 11px; margin-top: 4px; }
+.tf-prev { position: relative; contain: layout paint; min-height: 36px; max-height: 72px; overflow: hidden; border-radius: 6px; padding: 6px; display: flex; align-items: center; justify-content: flex-start; pointer-events: none; }
+.tf-states { display: flex; flex-wrap: wrap; gap: 4px; }
+.tf-state { height: 22px; padding: 0 8px; border-radius: 11px; background: var(--tf-bg-3); color: var(--tf-text); font-size: 11px; }
+.tf-state:hover { background: var(--tf-acc); color: #fff; }
+.tf-state em { font-style: normal; color: var(--tf-faint); margin-left: 5px; }
+.tf-state:hover em { color: rgba(255,255,255,.7); }
+.tf-prev.is-big { color: var(--tf-faint); font-size: 11px; background: var(--tf-bg-2); }
+.tf-prev .r4m-next > * { position: static !important; inset: auto !important; transform: none !important; margin: 0 !important; width: auto; max-width: 100%; }
+.tf-pair > label i { font-style: normal; color: var(--tf-faint); }
+.tf-pair > label { overflow: hidden; text-overflow: ellipsis; }
