@@ -95,17 +95,32 @@
   };
   /* Project presets "one", "two", "three", "four" (exported from Typeface on 2026-11-26, with their icon sets). They ship with the prototype, so they exist on any computer,
      and are added to the user's saved presets once per browser (S.ppSeed); a preset deleted afterwards stays deleted. */
-  const PROJECT_PRESETS = [{"id":"rh0u8m","name":"one","mode":"light","colors":{"--c-text-1":"#0f1626","--c-text-2":"#535966","--c-text-3":"#636975","--c-bg":"#f2f5fc","--c-surface":"#ffffff","--c-surface-2":"#f3f3f4","--c-line":"#e7e8e9","--c-line-strong":"#d4d5d8","--c-primary":"#1e3a8a","--c-primary-soft":"#e4e7f1","--c-action":"#3e8901","--c-action-press":"#387b01","--c-on-action":"#f7f9fc","--c-success":"#80bf00","--c-success-soft":"#f0f8e1","--c-danger":"#d64f4f","--c-danger-soft":"#fbecec","--c-warning":"#ff6400","--c-warning-soft":"#fff1e6","--c-nav-bg":"#0b3b47","--c-nav-ink":"#f7f9fc","--c-nav-ink-2":"#99adb4","--c-pin":"#ff6400","--c-route":"#3f7fe8","--c-route-done":"#b9c3dc","--c-map-land":"#eef2f7","--c-map-road":"#ffffff","--c-map-water":"#c9dcf8","--c-map-park":"#dff0d2","--c-control":"#1e3a8a","--c-on-control":"#ffffff"},"weights":{"display":"700","title-l":"700","title-m":"700","headline":"700","body-xl":"700","body-l":"700","body":"700","body-strong":"600","caption":"700","caption-strong":"600","label":"600","overline":"600"},"radii":[4,8,12,16,24],"ts":100,"th":{"shOn":true,"shK":125,"shB":150,"glOn":false,"glK":100,"glB":100,"pc":null,"pz":100,"pnum":true,"pout":false,"psh":false,"hls":null,"pstk":null,"pw":null,"ptx":null},"ls":{"display":"-0.64px","title-l":"-0.52px","title-m":"-0.4px","headline":"normal","body-xl":"normal","body-l":"normal","body":"normal","body-strong":"normal","caption":"normal","caption-strong":"normal","label":"normal","overline":"0.84px"}},{"id":"oevjab","name":"two","mode":"light","iconSet":{"set":"phosphor","weight":"bold"},"colors":{"--c-text-1":"#0f1b3d","--c-text-2":"#3f4d78","--c-text-3":"#5d6a8f","--c-bg":"#f2f5fc","--c-surface":"#ffffff","--c-surface-2":"#e6ecf9","--c-line":"#dbe3f4","--c-line-strong":"#c0cde8","--c-primary":"#1e3a8a","--c-primary-soft":"#e0e8fb","--c-action":"#2563eb","--c-action-press":"#1d4ed8","--c-on-action":"#ffffff","--c-success":"#16a34a","--c-success-soft":"#dcf5e4","--c-danger":"#e11d48","--c-danger-soft":"#fde4ea","--c-warning":"#db4d00","--c-warning-soft":"#fbeae0","--c-nav-bg":"#0f1f4d","--c-nav-ink":"#ffffff","--c-nav-ink-2":"#a9b8e0","--c-pin":"#3b82f6","--c-route":"#2f5fd0","--c-route-done":"#c0cde8","--c-map-land":"#eaf0fa","--c-map-road":"#ffffff","--c-map-water":"#cfe0fb","--c-map-park":"#daf0dc","--c-control":"#2563eb","--c-on-control":"#ffffff"},"weights":{"display":"700","title-l":"700","title-m":"700","headline":"700","body-xl":"500","body-l":"500","body":"500","body-strong":"700","caption":"500","caption-strong":"700","label":"700","overline":"700"},"radii":[3,6,5,7,24],"ts":110,"th":{"shOn":true,"shK":185,"shB":185,"glOn":false,"glK":100,"glB":100,"pc":null,"pz":100,"pnum":true,"pout":false,"psh":false,"hls":-1,"pstk":"#965e40","pw":1,"ptx":null},"ls":{"display":"-0.35px","title-l":"-0.29px","title-m":"-0.22px","headline":"-0.19px","body-xl":"normal","body-l":"normal","body":"normal","body-strong":"normal","caption":"normal","caption-strong":"normal","label":"normal","overline":"0.84px"}},{"id":"1m2gvw","name":"three","mode":"light","iconSet":{"set":"mdi","weight":"regular"},"colors":{"--c-text-1":"#0f1b3d","--c-text-2":"#3f4d78","--c-text-3":"#5d6a8f","--c-bg":"#f2f5fc","--c-surface":"#ffffff","--c-surface-2":"#e6ecf9","--c-line":"#dbe3f4","--c-line-strong":"#c0cde8","--c-primary":"#2c65d8","--c-primary-soft":"#e6edfa","--c-action":"#037219","--c-action-press":"#036717","--c-on-action":"#f7f9fc","--c-success":"#80bf00","--c-success-soft":"#f0f8e1","--c-danger":"#d64f4f","--c-danger-soft":"#fbecec","--c-warning":"#e8590c","--c-warning-soft":"#fcebe2","--c-nav-bg":"#0f1f4d","--c-nav-ink":"#ffffff","--c-nav-ink-2":"#a9b8e0","--c-pin":"#3b82f6","--c-route":"#2f5fd0","--c-route-done":"#c0cde8","--c-map-land":"#eaf0fa","--c-map-road":"#ffffff","--c-map-water":"#cfe0fb","--c-map-park":"#daf0dc","--c-control":"#2563eb","--c-on-control":"#ffffff"},"weights":{"display":"600","title-l":"600","title-m":"600","headline":"600","body-xl":"500","body-l":"500","body":"500","body-strong":"700","caption":"500","caption-strong":"700","label":"700","overline":"700"},"radii":[4,8,11,15,8],"ts":100,"th":{"shOn":true,"shK":95,"shB":60,"glOn":false,"glK":100,"glB":100,"pc":null,"pz":105,"pnum":true,"pout":false,"psh":false,"hls":null,"pstk":"#b54e17","pw":1.5,"ptx":null},"ls":{"display":"-0.64px","title-l":"-0.52px","title-m":"-0.4px","headline":"normal","body-xl":"normal","body-l":"normal","body":"normal","body-strong":"normal","caption":"normal","caption-strong":"normal","label":"normal","overline":"0.84px"}},{"id":"wsolbc","name":"four","mode":"light","iconSet":{"set":"mdi","weight":"regular"},"colors":{"--c-text-1":"#1e2b48","--c-text-2":"#5a6888","--c-text-3":"#677189","--c-bg":"#f4f7fb","--c-surface":"#ffffff","--c-surface-2":"#f3f3f4","--c-line":"#e7e8e9","--c-line-strong":"#d4d5d8","--c-primary":"#3180a4","--c-primary-soft":"#e6f0f4","--c-action":"#6cb77b","--c-action-press":"#61a56f","--c-on-action":"#ffffff","--c-success":"#6cb77b","--c-success-soft":"#edf6ef","--c-danger":"#d64f4f","--c-danger-soft":"#fbecec","--c-warning":"#ff6400","--c-warning-soft":"#fff1e6","--c-nav-bg":"#0b3b47","--c-nav-ink":"#f7f9fc","--c-nav-ink-2":"#99adb4","--c-pin":"#ff6400","--c-route":"#3f7fe8","--c-route-done":"#b9c3dc","--c-map-land":"#eef2f7","--c-map-road":"#ffffff","--c-map-water":"#c9dcf8","--c-map-park":"#dff0d2","--c-control":"#77daee","--c-on-control":"#0f1626"},"weights":{"display":"700","title-l":"700","title-m":"700","headline":"700","body-xl":"600","body-l":"600","body":"600","body-strong":"600","caption":"600","caption-strong":"600","label":"600","overline":"600"},"radii":[4,8,12,16,24],"ts":100,"th":{"shOn":true,"shK":125,"shB":150,"glOn":false,"glK":100,"glB":100,"pc":null,"pz":100,"pnum":true,"pout":false,"psh":false,"hls":null,"pstk":null,"pw":null,"ptx":null},"ls":{"display":"-0.64px","title-l":"-0.52px","title-m":"-0.4px","headline":"normal","body-xl":"normal","body-l":"normal","body":"normal","body-strong":"normal","caption":"normal","caption-strong":"normal","label":"normal","overline":"0.84px"}}];
-  const blank = () => {
+  const PROJECT_PRESETS = [{"id":"rh0u8m","name":"one","mode":"light","colors":{"--c-text-1":"#0f1626","--c-text-2":"#535966","--c-text-3":"#636975","--c-bg":"#f2f5fc","--c-surface":"#ffffff","--c-surface-2":"#f3f3f4","--c-line":"#e7e8e9","--c-line-strong":"#d4d5d8","--c-primary":"#1e3a8a","--c-primary-soft":"#e4e7f1","--c-action":"#3e8901","--c-action-press":"#387b01","--c-on-action":"#f7f9fc","--c-success":"#80bf00","--c-success-soft":"#f0f8e1","--c-danger":"#d64f4f","--c-danger-soft":"#fbecec","--c-warning":"#ff6400","--c-warning-soft":"#fff1e6","--c-nav-bg":"#0b3b47","--c-nav-ink":"#f7f9fc","--c-nav-ink-2":"#99adb4","--c-pin":"#ff6400","--c-route":"#3f7fe8","--c-route-done":"#b9c3dc","--c-map-land":"#eef2f7","--c-map-road":"#ffffff","--c-map-water":"#c9dcf8","--c-map-park":"#dff0d2","--c-control":"#1e3a8a","--c-on-control":"#ffffff"},"weights":{"display":"700","title-l":"700","title-m":"700","headline":"700","body-xl":"700","body-l":"700","body":"700","body-strong":"600","caption":"700","caption-strong":"600","label":"600","overline":"600"},"radii":[4,8,8,16,24],"ts":100,"th":{"shOn":true,"shK":100,"shB":100,"glOn":false,"glK":100,"glB":100,"pc":null,"pz":100,"pnum":true,"pout":false,"psh":false,"hls":null,"pstk":null,"pw":null,"ptx":null},"ls":{"display":"-0.64px","title-l":"-0.52px","title-m":"-0.4px","headline":"normal","body-xl":"normal","body-l":"normal","body":"normal","body-strong":"normal","caption":"normal","caption-strong":"normal","label":"normal","overline":"0.84px"}},{"id":"oevjab","name":"two","mode":"light","iconSet":{"set":"phosphor","weight":"bold"},"colors":{"--c-text-1":"#0f1b3d","--c-text-2":"#3f4d78","--c-text-3":"#5d6a8f","--c-bg":"#f2f5fc","--c-surface":"#ffffff","--c-surface-2":"#e6ecf9","--c-line":"#dbe3f4","--c-line-strong":"#c0cde8","--c-primary":"#1e3a8a","--c-primary-soft":"#e0e8fb","--c-action":"#2563eb","--c-action-press":"#1d4ed8","--c-on-action":"#ffffff","--c-success":"#16a34a","--c-success-soft":"#dcf5e4","--c-danger":"#e11d48","--c-danger-soft":"#fde4ea","--c-warning":"#db4d00","--c-warning-soft":"#fbeae0","--c-nav-bg":"#0f1f4d","--c-nav-ink":"#ffffff","--c-nav-ink-2":"#a9b8e0","--c-pin":"#3b82f6","--c-route":"#2f5fd0","--c-route-done":"#c0cde8","--c-map-land":"#eaf0fa","--c-map-road":"#ffffff","--c-map-water":"#cfe0fb","--c-map-park":"#daf0dc","--c-control":"#2563eb","--c-on-control":"#ffffff"},"weights":{"display":"700","title-l":"700","title-m":"700","headline":"700","body-xl":"500","body-l":"500","body":"500","body-strong":"700","caption":"500","caption-strong":"700","label":"700","overline":"700"},"radii":[4,8,12,16,24],"ts":110,"th":{"shOn":true,"shK":100,"shB":100,"glOn":false,"glK":100,"glB":100,"pc":null,"pz":100,"pnum":true,"pout":false,"psh":false,"hls":-1,"pstk":null,"pw":null,"ptx":null},"ls":{"display":"-0.35px","title-l":"-0.29px","title-m":"-0.22px","headline":"-0.19px","body-xl":"normal","body-l":"normal","body":"normal","body-strong":"normal","caption":"normal","caption-strong":"normal","label":"normal","overline":"0.84px"}},{"id":"1m2gvw","name":"three","mode":"light","iconSet":{"set":"mdi","weight":"regular"},"colors":{"--c-text-1":"#0f1b3d","--c-text-2":"#3f4d78","--c-text-3":"#5d6a8f","--c-bg":"#f2f5fc","--c-surface":"#ffffff","--c-surface-2":"#e6ecf9","--c-line":"#dbe3f4","--c-line-strong":"#c0cde8","--c-primary":"#2c65d8","--c-primary-soft":"#e6edfa","--c-action":"#037219","--c-action-press":"#036717","--c-on-action":"#f7f9fc","--c-success":"#80bf00","--c-success-soft":"#f0f8e1","--c-danger":"#d64f4f","--c-danger-soft":"#fbecec","--c-warning":"#e8590c","--c-warning-soft":"#fcebe2","--c-nav-bg":"#0f1f4d","--c-nav-ink":"#ffffff","--c-nav-ink-2":"#a9b8e0","--c-pin":"#3b82f6","--c-route":"#2f5fd0","--c-route-done":"#c0cde8","--c-map-land":"#eaf0fa","--c-map-road":"#ffffff","--c-map-water":"#cfe0fb","--c-map-park":"#daf0dc","--c-control":"#2563eb","--c-on-control":"#ffffff"},"weights":{"display":"600","title-l":"600","title-m":"600","headline":"600","body-xl":"500","body-l":"500","body":"500","body-strong":"700","caption":"500","caption-strong":"700","label":"700","overline":"700"},"radii":[4,8,12,16,24],"ts":100,"th":{"shOn":true,"shK":100,"shB":100,"glOn":false,"glK":100,"glB":100,"pc":null,"pz":100,"pnum":true,"pout":false,"psh":false,"hls":null,"pstk":null,"pw":null,"ptx":null},"ls":{"display":"-0.64px","title-l":"-0.52px","title-m":"-0.4px","headline":"normal","body-xl":"normal","body-l":"normal","body":"normal","body-strong":"normal","caption":"normal","caption-strong":"normal","label":"normal","overline":"0.84px"}},{"id":"wsolbc","name":"four","mode":"light","iconSet":{"set":"mdi","weight":"regular"},"colors":{"--c-text-1":"#1e2b48","--c-text-2":"#5a6888","--c-text-3":"#677189","--c-bg":"#f4f7fb","--c-surface":"#ffffff","--c-surface-2":"#f3f3f4","--c-line":"#e7e8e9","--c-line-strong":"#d4d5d8","--c-primary":"#3180a4","--c-primary-soft":"#e6f0f4","--c-action":"#6cb77b","--c-action-press":"#61a56f","--c-on-action":"#ffffff","--c-success":"#6cb77b","--c-success-soft":"#edf6ef","--c-danger":"#d64f4f","--c-danger-soft":"#fbecec","--c-warning":"#ff6400","--c-warning-soft":"#fff1e6","--c-nav-bg":"#0b3b47","--c-nav-ink":"#f7f9fc","--c-nav-ink-2":"#99adb4","--c-pin":"#ff6400","--c-route":"#3f7fe8","--c-route-done":"#b9c3dc","--c-map-land":"#eef2f7","--c-map-road":"#ffffff","--c-map-water":"#c9dcf8","--c-map-park":"#dff0d2","--c-control":"#77daee","--c-on-control":"#0f1626"},"weights":{"display":"700","title-l":"700","title-m":"700","headline":"700","body-xl":"600","body-l":"600","body":"600","body-strong":"600","caption":"600","caption-strong":"600","label":"600","overline":"600"},"radii":[4,8,12,16,24],"ts":100,"th":{"shOn":true,"shK":100,"shB":100,"glOn":false,"glK":100,"glB":100,"pc":null,"pz":100,"pnum":true,"pout":false,"psh":false,"hls":null,"pstk":null,"pw":null,"ptx":null},"ls":{"display":"-0.64px","title-l":"-0.52px","title-m":"-0.4px","headline":"normal","body-xl":"normal","body-l":"normal","body":"normal","body-strong":"normal","caption":"normal","caption-strong":"normal","label":"normal","overline":"0.84px"}}];
+  /* Project defaults for "which text style an element uses" (same idea as the presets above, added once per saved state: S.bpSeed).
+     End Route sheet: summary line (Body + Title M), section title (Overline), destination rows: time (Body, muted) | street (Headline) |
+     customer (Caption), and the "and N more" footer (Caption/Strong). */
+  const PROJECT_BINDS = [
+    { sel: '.node[data-node="end-route"] .finish > span', ts: 'body', rank: 1 },
+    { sel: '.node[data-node="end-route"] .finish > b', ts: 'title-m', rank: 1 },
+    { sel: '.node[data-node="end-route"] .modal__body .label', ts: 'overline', rank: 1 },
+    { sel: '.node[data-node="end-route"] .left__eta', ts: 'body', rank: 1 },
+    { sel: '.node[data-node="end-route"] .left__street', ts: 'headline', rank: 1 },
+    { sel: '.node[data-node="end-route"] .left__meta', ts: 'caption', rank: 1 },
+    { sel: '.node[data-node="end-route"] .left__more', ts: 'caption-strong', rank: 1 },
+  ];
+  /* Project default = the configuration saved on 2026-12-01 (shared copy of the working artifact). A fresh browser, "Reset all" and a new viewer start from it. */
+  const SHARED_DEFAULT = {"tokens":{"--r-pin":{"value":"var(--r-md)"},"--r-sheet":{"value":"var(--r-xl)"},"--c-text-1":{"value":"#1e2b48"},"--c-text-2":{"value":"#5a6888"},"--c-text-3":{"value":"#677189"},"--c-bg":{"value":"#fafcff"},"--c-surface":{"value":"#ffffff"},"--c-surface-2":{"value":"#f3f3f4"},"--c-line":{"value":"#e7e8e9"},"--c-line-strong":{"value":"#d4d5d8"},"--c-primary":{"value":"#333e94"},"--c-primary-soft":{"value":"#e7e8f2"},"--c-action":{"value":"#259753"},"--c-action-press":{"value":"#21884b"},"--c-on-action":{"value":"#ffffff"},"--c-success":{"value":"#259753"},"--c-success-soft":{"value":"#e5f3ea"},"--c-danger":{"value":"#d64f4f"},"--c-danger-soft":{"value":"#fbecec"},"--c-warning":{"value":"#f59e0b"},"--c-warning-soft":{"value":"#fef3e2"},"--c-nav-bg":{"value":"#0b3b47"},"--c-nav-ink":{"value":"#f7f9fc"},"--c-nav-ink-2":{"value":"#99adb4"},"--c-pin":{"value":"#ff6400"},"--c-route":{"value":"#3f7fe8"},"--c-route-done":{"value":"#b9c3dc"},"--c-map-land":{"value":"#eef2f7"},"--c-map-road":{"value":"#ffffff"},"--c-map-water":{"value":"#c9dcf8"},"--c-map-park":{"value":"#dff0d2"},"--c-control":{"value":"#2e48b1"},"--c-on-control":{"value":"#ffffff"},"--r-xs":{"value":"4px"},"--r-sm":{"value":"8px"},"--r-md":{"value":"12px"},"--r-lg":{"value":"16px"},"--r-xl":{"value":"24px"},"--shadow-float":{"value":"0 6px 21px rgba(30, 43, 72,0.175)"},"--shadow-sheet":{"value":"0 -12px 48px rgba(30, 43, 72,0.15)"},"--shadow-card":{"value":"0 1.5px 3px rgba(30, 43, 72,0.05), 0 12px 36px rgba(30, 43, 72,0.075)"},"--shadow-action":{"value":"none"},"--shadow-lift":{"value":"0 18px 48px rgba(30,43,72,0.2), 0 3px 9px rgba(30,43,72,0.075)"},"--c-pressed":{"value":"#f0f7ff"}},"custom":[{"name":"--r-xs","kind":"radius","value":"4px","group":"Radius"},{"name":"--r-sm","kind":"radius","value":"8px","group":"Radius"},{"name":"--r-md","kind":"radius","value":"12px","group":"Radius"},{"name":"--r-lg","kind":"radius","value":"16px","group":"Radius"},{"name":"--r-xl","kind":"radius","value":"28px","group":"Radius"},{"name":"--shadow-lift","kind":"shadow","value":"0 12px 32px rgba(30,43,72,.16), 0 2px 6px rgba(30,43,72,.06)","group":"Elevation"}],"hidden":[],"labels":{"--shadow-lift":"lift","--r-xs":"xs · 4","--r-sm":"sm · 8","--r-md":"md · 12","--r-lg":"lg · 16","--r-xl":"xl · 24"},"styles":[{"id":"display","name":"Heading/Display","scale":true,"key":null,"orig":{"family":"\"Open Sans\", -apple-system, system-ui, sans-serif","size":"32px","weight":"800","lh":"38px","ls":"-0.64px","tt":"none"},"value":{"family":"\"Open Sans\", -apple-system, system-ui, sans-serif","size":"32px","weight":"700","lh":"38px","ls":"-0.64px","tt":"none"}},{"id":"title-l","name":"Heading/Title L","scale":true,"key":null,"orig":{"family":"\"Open Sans\", -apple-system, system-ui, sans-serif","size":"26px","weight":"800","lh":"32px","ls":"-0.52px","tt":"none"},"value":{"family":"\"Open Sans\", -apple-system, system-ui, sans-serif","size":"26px","weight":"700","lh":"32px","ls":"-0.52px","tt":"none"}},{"id":"title-m","name":"Heading/Title M","scale":true,"key":null,"orig":{"family":"\"Open Sans\", -apple-system, system-ui, sans-serif","size":"20px","weight":"800","lh":"26px","ls":"-0.4px","tt":"none"},"value":{"family":"\"Open Sans\", -apple-system, system-ui, sans-serif","size":"20px","weight":"700","lh":"26px","ls":"-0.4px","tt":"none"}},{"id":"headline","name":"Heading/Headline","scale":true,"key":null,"orig":{"family":"\"Open Sans\", -apple-system, system-ui, sans-serif","size":"17px","weight":"700","lh":"24px","ls":"normal","tt":"none"},"value":{"family":"\"Open Sans\", -apple-system, system-ui, sans-serif","size":"17px","weight":"700","lh":"24px","ls":"normal","tt":"none"}},{"id":"body-xl","name":"Body/Extra large","scale":true,"key":null,"orig":{"family":"\"Open Sans\", -apple-system, system-ui, sans-serif","size":"20px","weight":"400","lh":"26px","ls":"normal","tt":"none"},"value":{"family":"\"Open Sans\", -apple-system, system-ui, sans-serif","size":"20px","weight":"700","lh":"26px","ls":"normal","tt":"none"}},{"id":"body-l","name":"Body/Large","scale":true,"key":null,"orig":{"family":"\"Open Sans\", -apple-system, system-ui, sans-serif","size":"17px","weight":"500","lh":"24px","ls":"normal","tt":"none"},"value":{"family":"\"Open Sans\", -apple-system, system-ui, sans-serif","size":"17px","weight":"700","lh":"24px","ls":"normal","tt":"none"}},{"id":"body","name":"Body/Default","scale":true,"key":null,"orig":{"family":"\"Open Sans\", -apple-system, system-ui, sans-serif","size":"15px","weight":"400","lh":"21px","ls":"normal","tt":"none"},"value":{"family":"\"Open Sans\", -apple-system, system-ui, sans-serif","size":"15px","weight":"700","lh":"21px","ls":"normal","tt":"none"}},{"id":"body-strong","name":"Body/Strong","scale":true,"key":null,"orig":{"family":"\"Open Sans\", -apple-system, system-ui, sans-serif","size":"15px","weight":"700","lh":"21px","ls":"normal","tt":"none"},"value":{"family":"\"Open Sans\", -apple-system, system-ui, sans-serif","size":"15px","weight":"600","lh":"21px","ls":"normal","tt":"none"}},{"id":"caption","name":"Caption/Default","scale":true,"key":null,"orig":{"family":"\"Open Sans\", -apple-system, system-ui, sans-serif","size":"13px","weight":"400","lh":"18px","ls":"normal","tt":"none"},"value":{"family":"\"Open Sans\", -apple-system, system-ui, sans-serif","size":"13px","weight":"700","lh":"18px","ls":"normal","tt":"none"}},{"id":"caption-strong","name":"Caption/Strong","scale":true,"key":null,"orig":{"family":"\"Open Sans\", -apple-system, system-ui, sans-serif","size":"13px","weight":"700","lh":"18px","ls":"normal","tt":"none"},"value":{"family":"\"Open Sans\", -apple-system, system-ui, sans-serif","size":"13px","weight":"600","lh":"18px","ls":"normal","tt":"none"}},{"id":"label","name":"Label/Small","scale":true,"key":null,"orig":{"family":"\"Open Sans\", -apple-system, system-ui, sans-serif","size":"12px","weight":"700","lh":"16px","ls":"normal","tt":"none"},"value":{"family":"\"Open Sans\", -apple-system, system-ui, sans-serif","size":"12px","weight":"600","lh":"16px","ls":"normal","tt":"none"}},{"id":"overline","name":"Label/Overline","scale":true,"key":null,"orig":{"family":"\"Open Sans\", -apple-system, system-ui, sans-serif","size":"12px","weight":"700","lh":"16px","ls":"0.84px","tt":"uppercase"},"value":{"family":"\"Open Sans\", -apple-system, system-ui, sans-serif","size":"12px","weight":"600","lh":"16px","ls":"0.84px","tt":"uppercase"}},{"id":"system","name":"System/Status bar","scale":true,"key":null,"orig":{"family":"-apple-system, system-ui, sans-serif","size":"17px","weight":"600","lh":"22px","ls":"normal","tt":"none"},"value":{"family":"-apple-system, system-ui, sans-serif","size":"17px","weight":"600","lh":"22px","ls":"normal","tt":"none"}},{"id":"mono","name":"Mono/Default","scale":true,"key":null,"orig":{"family":"ui-monospace, SFMono-Regular, Menlo, monospace","size":"12px","weight":"400","lh":"16px","ls":"normal","tt":"none"},"value":{"family":"ui-monospace, SFMono-Regular, Menlo, monospace","size":"12px","weight":"400","lh":"16px","ls":"normal","tt":"none"}},{"id":"mono-l","name":"Mono/Code","scale":true,"key":null,"orig":{"family":"ui-monospace, SFMono-Regular, Menlo, monospace","size":"17px","weight":"700","lh":"24px","ls":"0.68px","tt":"none"},"value":{"family":"ui-monospace, SFMono-Regular, Menlo, monospace","size":"17px","weight":"700","lh":"24px","ls":"0.68px","tt":"none"}}],"delKeys":[],"binds":[{"sel":"p.empty__text","ts":"body","rank":0}],"rules":[{"id":"yxeti0","sel":"label.addr","rank":0,"decl":{"padding-right":"16px","padding-left":"16px"}},{"id":"bl1eay","sel":"label.search","rank":0,"decl":{"margin-top":"12px","gap":"8px","padding-right":"12px","padding-left":"12px"}},{"id":"vlyv9v","sel":".node[data-node=\"address-input\"] > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > label:nth-child(3) > button:nth-child(3) > svg:nth-child(1)","rank":2,"decl":{"width":"16px","height":"16px"}},{"id":"co7yy3","sel":".node[data-node=\"my-routes-empty\"] span.steps__icon > svg","rank":1,"decl":{"width":"20px","height":"20px"}},{"id":"9hr99c","sel":"button.btn:not(:disabled) > svg","rank":0,"decl":{"width":"24px","height":"24px"}},{"id":"j9llsk","sel":"button.field__clear > svg","rank":0,"decl":{"width":"16px","height":"16px"}},{"id":"002s9s","sel":".node[data-node=\"address-input\"] span.place__pin.place__pin--accent > svg","rank":1,"decl":{"width":"20px","height":"20px"}},{"id":"lmeg0e","sel":".node[data-node=\"address-input\"] span.place__pin:not(.place__pin--accent) > svg","rank":1,"decl":{"width":"20px","height":"20px"}},{"id":"m1f9kk","sel":".node[data-node=\"address-input\"] :is(button.field__clear, button.search__clear)","rank":1,"decl":{"margin-right":"4px"}},{"id":"0eknl0","sel":".node[data-node=\"address-input\"] span.search__sep","rank":1,"decl":{"margin-right":"-4px"}},{"id":"eihelj","sel":".node[data-node=\"address-input\"] button.search__tool","rank":1,"decl":{"margin-right":"-8px"}},{"id":"synffx","sel":".node[data-node=\"address-input\"] button.place > svg","rank":1,"decl":{"width":"24px","height":"24px"}},{"id":"8o5pwu","sel":"button.place > svg","rank":0,"decl":{"width":"20px","height":"20px"}},{"id":"jkmacw","sel":".node[data-node=\"address-input\"] > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(4) > section:nth-child(1) > button:nth-child(2) > svg:nth-child(3)","rank":2,"decl":{"width":"20px","height":"20px"}},{"id":"rlek74","sel":"span.section__count","rank":0,"decl":{"background-color":"var(--c-line)"}},{"id":"7iadhm","sel":"button.addr__btn","rank":0,"decl":{"margin-right":"-8px"}},{"id":"lugf9l","sel":"button.btn.btn--quiet:not(:disabled)","rank":0,"decl":{"padding-right":"16px","padding-left":"16px"}},{"id":"0abgnb","sel":".node[data-node=\"route-overview-planned\"] > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(3) > button:nth-child(1) > svg:nth-child(1)","rank":2,"decl":{"width":"24px"}},{"id":"71v2vy","sel":".node[data-node=\"route-overview-planned\"] button.icon-btn.icon-btn--float > svg","rank":1,"decl":{"width":"24px","height":"24px"}},{"id":"0lkbjm","sel":".node[data-node=\"destination-detail\"] button.map__adjust svg","rank":1,"decl":{"width":"18px","height":"18px"}},{"id":"t6w84c","sel":".node[data-node=\"destinations-list\"] span.bar__fact > svg","rank":1,"decl":{"width":"18px","height":"18px"}},{"id":"xsch0l","sel":".node[data-node=\"destination-detail\"] label.field:not(.field--filled) > svg","rank":1,"decl":{"width":"20px","height":"20px"}},{"id":"edfj57","sel":".node[data-node=\"destinations-list\"] div.row:not(.row--completed):not(.row--failed):not(.row--locked):not(.row--disabled)","rank":1,"decl":{"padding-left":"12px","padding-right":"12px"}},{"id":"5pozjm","sel":".node[data-node=\"destinations-list\"] button.row__grip > svg","rank":1,"decl":{"width":"20px","height":"20px"}},{"id":"7q03ws","sel":".node[data-node=\"destinations-list\"] span.row__lead:not(.row__lead--lock)","rank":1,"decl":{"margin-right":"4px"}},{"id":"8o93fi","sel":".node[data-node=\"route-overview-late\"] button.icon-btn.icon-btn--float > svg","rank":1,"decl":{"width":"24px","height":"24px"}},{"id":"16xkk1","sel":".node[data-node=\"route-action-menu\"] > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > section:nth-child(2) > div:nth-child(3) > div:nth-child(4)","rank":2,"decl":{"margin-top":"8px"}},{"id":"3sb50v","sel":".node[data-node=\"driver-code\"] span.row__icon > svg","rank":1,"decl":{"width":"18px","height":"18px"}}],"icons":[],"texts":[],"palette":"route","mode":"light","th":{"hw":null,"bw":null,"sw":null,"hls":null,"rs":null,"rm":null,"rl":null,"ts":100,"shOn":true,"shK":100,"shB":100,"glOn":false,"glK":100,"glB":100,"pc":null,"pz":100,"pnum":true,"pout":false,"psh":false,"pstk":null,"pw":null,"ptx":null,"bd":"#0f4835"},"semFix":true,"semFix2":true,"userPresets":[{"id":"rh0u8m","name":"one","mode":"light","iconSet":{"set":"mdi","weight":"regular"},"ui":{"outlines":false,"iconBox":true,"hangBack":false},"colors":{"--c-text-1":"#1e2b48","--c-text-2":"#5a6888","--c-text-3":"#677189","--c-bg":"#fafcff","--c-surface":"#ffffff","--c-surface-2":"#f3f3f4","--c-line":"#e7e8e9","--c-line-strong":"#d4d5d8","--c-primary":"#333e94","--c-primary-soft":"#e7e8f2","--c-action":"#259753","--c-action-press":"#21884b","--c-on-action":"#ffffff","--c-success":"#259753","--c-success-soft":"#e5f3ea","--c-danger":"#d64f4f","--c-danger-soft":"#fbecec","--c-warning":"#f59e0b","--c-warning-soft":"#fef3e2","--c-nav-bg":"#0b3b47","--c-nav-ink":"#f7f9fc","--c-nav-ink-2":"#99adb4","--c-pin":"#ff6400","--c-route":"#3f7fe8","--c-route-done":"#b9c3dc","--c-map-land":"#eef2f7","--c-map-road":"#ffffff","--c-map-water":"#c9dcf8","--c-map-park":"#dff0d2","--c-control":"#2e48b1","--c-on-control":"#ffffff","--c-pressed":"#f0f7ff"},"weights":{"display":"700","title-l":"700","title-m":"700","headline":"700","body-xl":"700","body-l":"700","body":"700","body-strong":"600","caption":"700","caption-strong":"600","label":"600","overline":"600"},"radii":[4,8,12,16,24],"ts":100,"th":{"shOn":true,"shK":100,"shB":100,"glOn":false,"glK":100,"glB":100,"pc":null,"pz":100,"pnum":true,"pout":false,"psh":false,"hls":null,"pstk":null,"pw":null,"ptx":null},"ls":{"display":"-0.64px","title-l":"-0.52px","title-m":"-0.4px","headline":"normal","body-xl":"normal","body-l":"normal","body":"normal","body-strong":"normal","caption":"normal","caption-strong":"normal","label":"normal","overline":"0.84px"}},{"id":"oevjab","name":"two","mode":"light","iconSet":{"set":"phosphor","weight":"bold"},"colors":{"--c-text-1":"#1e2b48","--c-text-2":"#5a6888","--c-text-3":"#677189","--c-bg":"#fafcff","--c-surface":"#ffffff","--c-surface-2":"#e6ecf9","--c-line":"#dbe3f4","--c-line-strong":"#c0cde8","--c-primary":"#1e3a8a","--c-primary-soft":"#e0e8fb","--c-action":"#2563eb","--c-action-press":"#1d4ed8","--c-on-action":"#ffffff","--c-success":"#16a34a","--c-success-soft":"#dcf5e4","--c-danger":"#e11d48","--c-danger-soft":"#fde4ea","--c-warning":"#db4d00","--c-warning-soft":"#fbeae0","--c-nav-bg":"#0f1f4d","--c-nav-ink":"#ffffff","--c-nav-ink-2":"#a9b8e0","--c-pin":"#3b82f6","--c-route":"#2f5fd0","--c-route-done":"#c0cde8","--c-map-land":"#eaf0fa","--c-map-road":"#ffffff","--c-map-water":"#cfe0fb","--c-map-park":"#daf0dc","--c-control":"#2563eb","--c-on-control":"#ffffff"},"weights":{"display":"700","title-l":"700","title-m":"700","headline":"700","body-xl":"500","body-l":"500","body":"500","body-strong":"700","caption":"500","caption-strong":"700","label":"700","overline":"700"},"radii":[4,8,12,16,24],"ts":110,"th":{"shOn":true,"shK":100,"shB":100,"glOn":false,"glK":100,"glB":100,"pc":null,"pz":100,"pnum":true,"pout":false,"psh":false,"hls":-1,"pstk":null,"pw":null,"ptx":null},"ls":{"display":"-0.35px","title-l":"-0.29px","title-m":"-0.22px","headline":"-0.19px","body-xl":"normal","body-l":"normal","body":"normal","body-strong":"normal","caption":"normal","caption-strong":"normal","label":"normal","overline":"0.84px"}},{"id":"1m2gvw","name":"three","mode":"light","iconSet":{"set":"mdi","weight":"regular"},"colors":{"--c-text-1":"#1e2b48","--c-text-2":"#5a6888","--c-text-3":"#677189","--c-bg":"#fafcff","--c-surface":"#ffffff","--c-surface-2":"#e6ecf9","--c-line":"#dbe3f4","--c-line-strong":"#c0cde8","--c-primary":"#2c65d8","--c-primary-soft":"#e6edfa","--c-action":"#037219","--c-action-press":"#036717","--c-on-action":"#f7f9fc","--c-success":"#80bf00","--c-success-soft":"#f0f8e1","--c-danger":"#d64f4f","--c-danger-soft":"#fbecec","--c-warning":"#e8590c","--c-warning-soft":"#fcebe2","--c-nav-bg":"#0f1f4d","--c-nav-ink":"#ffffff","--c-nav-ink-2":"#a9b8e0","--c-pin":"#3b82f6","--c-route":"#2f5fd0","--c-route-done":"#c0cde8","--c-map-land":"#eaf0fa","--c-map-road":"#ffffff","--c-map-water":"#cfe0fb","--c-map-park":"#daf0dc","--c-control":"#2563eb","--c-on-control":"#ffffff"},"weights":{"display":"600","title-l":"600","title-m":"600","headline":"600","body-xl":"500","body-l":"500","body":"500","body-strong":"700","caption":"500","caption-strong":"700","label":"700","overline":"700"},"radii":[4,8,12,16,24],"ts":100,"th":{"shOn":true,"shK":100,"shB":100,"glOn":false,"glK":100,"glB":100,"pc":null,"pz":100,"pnum":true,"pout":false,"psh":false,"hls":null,"pstk":null,"pw":null,"ptx":null},"ls":{"display":"-0.64px","title-l":"-0.52px","title-m":"-0.4px","headline":"normal","body-xl":"normal","body-l":"normal","body":"normal","body-strong":"normal","caption":"normal","caption-strong":"normal","label":"normal","overline":"0.84px"}},{"id":"wsolbc","name":"four","mode":"light","iconSet":{"set":"mdi","weight":"regular"},"colors":{"--c-text-1":"#1e2b48","--c-text-2":"#5a6888","--c-text-3":"#677189","--c-bg":"#fafcff","--c-surface":"#ffffff","--c-surface-2":"#f3f3f4","--c-line":"#e7e8e9","--c-line-strong":"#d4d5d8","--c-primary":"#3180a4","--c-primary-soft":"#e6f0f4","--c-action":"#6cb77b","--c-action-press":"#61a56f","--c-on-action":"#ffffff","--c-success":"#6cb77b","--c-success-soft":"#edf6ef","--c-danger":"#d64f4f","--c-danger-soft":"#fbecec","--c-warning":"#ff6400","--c-warning-soft":"#fff1e6","--c-nav-bg":"#0b3b47","--c-nav-ink":"#f7f9fc","--c-nav-ink-2":"#99adb4","--c-pin":"#ff6400","--c-route":"#3f7fe8","--c-route-done":"#b9c3dc","--c-map-land":"#eef2f7","--c-map-road":"#ffffff","--c-map-water":"#c9dcf8","--c-map-park":"#dff0d2","--c-control":"#77daee","--c-on-control":"#0f1626"},"weights":{"display":"700","title-l":"700","title-m":"700","headline":"700","body-xl":"600","body-l":"600","body":"600","body-strong":"600","caption":"600","caption-strong":"600","label":"600","overline":"600"},"radii":[4,8,12,16,24],"ts":100,"th":{"shOn":true,"shK":100,"shB":100,"glOn":false,"glK":100,"glB":100,"pc":null,"pz":100,"pnum":true,"pout":false,"psh":false,"hls":null,"pstk":null,"pw":null,"ptx":null},"ls":{"display":"-0.64px","title-l":"-0.52px","title-m":"-0.4px","headline":"normal","body-xl":"normal","body-l":"normal","body":"normal","body-strong":"normal","caption":"normal","caption-strong":"normal","label":"normal","overline":"0.84px"}}],"ppSeed":1,"bpSeed":1,"iconSet":{"set":"mdi","weight":"regular"},"presetOn":"rh0u8m","defV":3,"ui":{"outlines":false,"iconBox":true,"hangBack":false}};
+  const blank0 = () => {
     const st = defaultStyles();
     st.forEach(x => { const v = PRESET.styles[x.id]; if (v) x.value = Object.assign({}, x.value, { size: v[0], weight: String(v[1]), lh: v[2], ls: v[3] }); });   // orig keeps the shipped scale (Reset style, type-size slider)
     const tokens = { '--r-pin': { value: 'var(--r-md)' }, '--r-sheet': { value: 'var(--r-xl)' } };
     Object.keys(PRESET.tokens).forEach(k => { tokens[k] = { value: PRESET.tokens[k] }; });
     const labels = defaultLabels(); RSCALE.forEach(r => { labels['--r-' + r[0]] = r[0] + ' · ' + parseFloat(PRESET.tokens['--r-' + r[0]]); });
-    return { v: 2, tokens, custom: defaultCustom(), hidden: [], labels, styles: st, delKeys: [], binds: [], rules: [], icons: [], texts: [],
+    return { v: 2, tokens, custom: defaultCustom(), hidden: [], labels, styles: st, delKeys: [], binds: PROJECT_BINDS.map(b => Object.assign({}, b)), rules: [], icons: [], texts: [],
              palette: PRESET.palette, mode: PRESET.mode, th: Object.assign({}, PRESET.th), semFix: true, semFix2: true,
-             userPresets: JSON.parse(JSON.stringify(PROJECT_PRESETS)), ppSeed: 1 };
+             userPresets: JSON.parse(JSON.stringify(PROJECT_PRESETS)), ppSeed: 1, bpSeed: 1 };
   };
+  const blank = () => Object.assign(blank0(), JSON.parse(JSON.stringify(SHARED_DEFAULT)));
   let S, SKIP = false, _ss = null; const HARD = new Map();
   const SKIPSET = () => _ss || (_ss = new Set(P_RN.concat(C_KEYS, ['--c-control', '--c-on-control'])));
   try {
@@ -204,6 +219,19 @@
   const TH_DEF = () => ({ hw: null, bw: null, sw: null, hls: null, rs: null, rm: null, rl: null, ts: null, shOn: true, shK: 100, shB: 100, glOn: true, glK: 100, glB: 100, pc: null, pz: 100, pnum: true, pout: false, psh: false, pstk: null, pw: null, ptx: null, bd: null });
   const TH = () => S.th || (S.th = TH_DEF());
   const UP = () => S.userPresets || (S.userPresets = []);
+  /* Layout switches (not part of a preset): grey outlines around surfaces, tinted tiles behind icons. They are classes on <html>, patches.css reads them.
+     The components panel (design-system kit on the board) is hidden per browser, only for the demo: it is not shared. */
+  const UI_DEF = () => ({ outlines: false, iconBox: true, hangBack: false });
+  const UIS = () => S.ui || (S.ui = UI_DEF());
+  const KIT_KEY = 'typeface:hideKit';
+  const kitHidden = () => { try { return localStorage.getItem(KIT_KEY) !== '0'; } catch (e) { return true; } }; /* demo mode: hidden unless switched off */
+  function applyUI() {
+    const h = document.documentElement, u = UIS();
+    h.classList.toggle('tf-outlines', !!u.outlines); h.classList.toggle('tf-icon-bare', u.iconBox === false); h.classList.toggle('tf-hang-back', !!u.hangBack); h.classList.toggle('tf-hide-kit', kitHidden());
+    if (kitBtn) { const on = kitHidden(); kitBtn.setAttribute('aria-pressed', String(on)); kitBtn.title = on ? 'Show the components panel' : 'Hide the components panel (demo)'; }
+  }
+  function setKit(hide) { try { localStorage.setItem(KIT_KEY, hide ? '1' : '0'); } catch (e) { /* */ } applyUI(); }
+  let kitBtn = null;
   const setTok = (n, v) => { S.tokens[n] = Object.assign({}, S.tokens[n], { value: v }); };
   const hex2rgb = h => { h = String(h).replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h.slice(0, 6), 16) || 0; return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
   const rgb2hex = a => '#' + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
@@ -237,6 +265,7 @@
     { id: 'action', label: 'Primary Accent (buttons)', tok: '--c-action' },
     { id: 'control', label: 'Secondary Accent (switch, checkbox)', tok: '--c-control', q: '--c-action' },
     { id: 'nav', label: 'Header / dark bars', tok: '--c-nav-bg' },
+    { id: 'pressed', label: 'Pressed / selected row', tok: '--c-pressed', quick: ['#e4e7f1', '#e6ecf9', '#dbeafe', '#e5e7eb', '#dcfce7', '#fde7d3'] },
     { id: 'warning', label: 'Warning (orange)', tok: '--c-warning', grp: 'status', quick: ['#ff6400', '#f59e0b', '#ffb020', '#e8590c', '#ca8a04'] },
     { id: 'danger', label: 'Danger / Red', tok: '--c-danger', grp: 'status', quick: ['#d64f4f', '#e11d48', '#c8274a', '#b91c1c', '#f43f5e'] },
     { id: 'success', label: 'Success', tok: '--c-success', grp: 'status', quick: ['#80bf00', '#16a34a', '#1aa36f', '#0d9488', '#22c55e'] },
@@ -249,6 +278,7 @@
     } else if (id === 'primary') { setTok('--c-primary', hex); setTok('--c-primary-soft', mix(hex, getHex('--c-surface'), .88)); }
     else if (id === 'action') { setTok('--c-action', hex); setTok('--c-success', hex); setTok('--c-success-soft', mix(hex, '#ffffff', .88)); setTok('--c-action-press', mix(hex, '#000000', .1)); setTok('--c-on-action', inkFor(hex)); }
     else if (id === 'warning' || id === 'danger' || id === 'success') { setTok('--c-' + id, hex); setTok('--c-' + id + '-soft', mix(hex, '#ffffff', .88)); }
+    else if (id === 'pressed') setTok('--c-pressed', hex);
     else if (id === 'control') { setTok('--c-control', hex); setTok('--c-on-control', inkFor(hex)); }
     else if (id === 'nav') { const ink = inkFor(hex); setTok('--c-nav-bg', hex); setTok('--c-nav-ink', ink); setTok('--c-nav-ink-2', mix(ink, hex, .4)); }
     applyTheme(); commit(true);
@@ -260,11 +290,19 @@
     if (id === 'primary') return [getHex('--c-primary'), getHex('--c-surface')];
     if (id === 'action') return [getHex('--c-on-action'), getHex('--c-action')];
     if (id === 'control') return [getHex('--c-on-control'), getHex('--c-control')];
+    if (id === 'pressed') return [getHex('--c-text-1'), getHex('--c-pressed')];
     if (id === 'warning' || id === 'danger' || id === 'success') return [getHex('--c-' + id), getHex('--c-surface')];
     return [getHex('--c-nav-ink'), getHex('--c-nav-bg')];
   }
   const scaleShadow = (str, k) => k === 1 ? str : str.replace(/rgba\(([^)]*),\s*([\d.]+)\)/g, (m, c, a) => 'rgba(' + c + ',' + Math.min(1, +(a * k).toFixed(3)) + ')');
   const scaleBlur = (str, k) => k === 1 ? str : str.replace(/(\S+) (-?[\d.]+)px (-?[\d.]+)px (rgba?\([^)]*\))/g, (m, x, y, b, c) => x + ' ' + +(y * k).toFixed(1) + 'px ' + +(b * k).toFixed(1) + 'px ' + c);
+  /* Design-system elevation (Elevation page): Card / Overlay / Modal at 100 % strength and 100 % blur are exactly these values; sheet = Modal pointing up. */
+  const DS_SHADOW = {
+    '--shadow-card': '0px 0px 2px rgba(0, 0, 0, 0.15), 0px 0px 8px rgba(0, 0, 0, 0.05)',
+    '--shadow-float': '0px 0px 2px rgba(0, 0, 0, 0.25), 0px 2px 8px rgba(0, 0, 0, 0.15)',
+    '--shadow-lift': '0px 0px 2px rgba(0, 0, 0, 0.25), 0px 4px 16px rgba(0, 0, 0, 0.15)',
+    '--shadow-sheet': '0px 0px 2px rgba(0, 0, 0, 0.25), 0px -4px 16px rgba(0, 0, 0, 0.15)'
+  };
   function applyTheme() {
     const t = TH(), w = [t.hw, t.bw, t.bw, t.sw];
     S.styles.forEach(s => { if (s.id in P_GRP && w[P_GRP[s.id]] != null) s.value.weight = String(w[P_GRP[s.id]]); });
@@ -272,7 +310,7 @@
     if (t.rm != null) { setTok('--r-md', t.rm + 'px'); setTok('--r-lg', Math.round(t.rm * 4 / 3) + 'px'); }
     if (t.rl != null) setTok('--r-xl', t.rl + 'px');
     P_RN.forEach(n => { S.labels[n] = n.slice(4) + ' · ' + parseFloat(tokVal(TOKMAP[n])); });
-    ['--shadow-card', '--shadow-float', '--shadow-lift', '--shadow-sheet'].forEach(n => setTok(n, !t.shOn || t.shK === 0 ? 'none' : scaleBlur(scaleShadow(TOKMAP[n].def, t.shK / 100), t.shB / 100)));
+    ['--shadow-card', '--shadow-float', '--shadow-lift', '--shadow-sheet'].forEach(n => setTok(n, !t.shOn || t.shK === 0 ? 'none' : scaleBlur(scaleShadow(DS_SHADOW[n], t.shK / 100), t.shB / 100)));
     const rgb = hex2rgb(getHex('--c-action'));       // glow follows the accent colour
     setTok('--shadow-action', !t.glOn || t.glK === 0 ? 'none' : '0 ' + Math.round(8 * t.glB / 100) + 'px ' + Math.round(20 * t.glB / 100) + 'px rgba(' + rgb.join(',') + ',' + Math.min(1, +(.32 * t.glK / 100).toFixed(3)) + ')');
     if (t.ts != null) S.styles.forEach(s => { if (!s.scale || !s.orig) return; const k = t.ts / 100; s.value.size = Math.round(parseFloat(s.orig.size) * k) + 'px'; if (/px$/.test(s.orig.lh)) s.value.lh = Math.round(parseFloat(s.orig.lh) * k) + 'px'; });
@@ -284,21 +322,23 @@
     type: [['hw', 'Heading weight', 300, 800, 100, () => stW('display'), ''], ['bw', 'Body weight', 300, 800, 100, () => stW('body'), ''], ['sw', 'Strong / label weight', 300, 800, 100, () => stW('body-strong'), ''], ['ts', 'Type size', 80, 130, 5, () => 100, ' %'], ['hls', 'Heading letter spacing', -5, 10, 1, () => { const v = (S.styles.find(x => x.id === 'display') || { value: {} }).value; const k = parseFloat(v.ls) / parseFloat(v.size) * 100; return isFinite(k) ? Math.round(k) : 0; }, ' %']],
     corners: [['rs', 'Small (chips, tags)', 0, 12, 1, () => parseFloat(tokVal(TOKMAP['--r-xs'])), ' px'], ['rm', 'Medium (buttons, fields)', 0, 24, 1, () => parseFloat(tokVal(TOKMAP['--r-md'])), ' px'], ['rl', 'Large (sheets, cards)', 0, 48, 1, () => parseFloat(tokVal(TOKMAP['--r-xl'])), ' px']],
     shadow: [['shK', 'Strength', 0, 200, 5, null, ' %'], ['shB', 'Blur / distance', 50, 200, 5, null, ' %']],
-    pins: [['pz', 'Pin size', 60, 160, 5, null, ' %'], ['pw', 'Outline width', 0, 4, .5, () => 1.5, ' px']],
+    pins: [['pz', 'Pin size', 60, 160, 5, null, ' %'], ['pw', 'Outline width', 0, 4, .5, () => 1, ' px']],
     glow: [['glK', 'Intensity', 0, 200, 5, null, ' %'], ['glB', 'Size', 50, 200, 5, null, ' %']],
   };
   const thVal = d => { const v = TH()[d[0]]; return v != null ? v : d[5] ? (d[4] < 1 ? d[5]() : Math.round(d[5]())) : 100; };
   const slider = d => '<label class="tf-sl"><span>' + d[1] + '</span><b data-thv="' + d[0] + '">' + thVal(d) + d[6] + '</b><input type="range" data-th="' + d[0] + '" min="' + d[2] + '" max="' + d[3] + '" step="' + d[4] + '" value="' + thVal(d) + '"></label>';
   const sliderDef = k => [].concat(SLIDERS.type, SLIDERS.corners, SLIDERS.shadow, SLIDERS.glow, SLIDERS.pins).find(d => d[0] === k);
+  const uiToggle = (key, label, on) => '<div class="tf-trow"><span>' + label + '</span><button class="tf-switch' + (on ? ' is-on' : '') + '" role="switch" aria-checked="' + on + '" data-act="ui-toggle" data-v="' + key + '"><i></i></button></div>';
   const toggle = (key, label, on) => '<div class="tf-trow"><span>' + label + '</span><button class="tf-switch' + (on ? ' is-on' : '') + '" role="switch" aria-checked="' + on + '" data-act="th-toggle" data-v="' + key + '"><i></i></button></div>';
 
   /* user presets */
   function snapshot(name) {
     const colors = {}; C_KEYS.concat(['--c-control', '--c-on-control']).forEach(n => { colors[n] = getHex(n); });
+    if (S.tokens['--c-pressed'] && S.tokens['--c-pressed'].value != null) colors['--c-pressed'] = getHex('--c-pressed');
     const weights = {}; S.styles.forEach(s => { if (s.id in P_GRP) weights[s.id] = s.value.weight; });
     const t = TH();
     const ic = ICS();
-    return { id: uid(), name, mode: curMode(), iconSet: { set: ic.set, weight: ic.weight }, colors, weights, radii: P_RN.map(n => parseFloat(tokVal(TOKMAP[n]))), ts: t.ts, th: { shOn: t.shOn, shK: t.shK, shB: t.shB, glOn: t.glOn, glK: t.glK, glB: t.glB, pc: t.pc, pz: t.pz, pnum: t.pnum, pout: t.pout, psh: t.psh, hls: t.hls, pstk: t.pstk, pw: t.pw, ptx: t.ptx }, ls: (() => { const m = {}; S.styles.forEach(s => { if (s.id in P_GRP) m[s.id] = s.value.ls; }); return m; })() };
+    return { id: uid(), name, mode: curMode(), iconSet: { set: ic.set, weight: ic.weight }, ui: { outlines: !!UIS().outlines, iconBox: UIS().iconBox !== false, hangBack: !!UIS().hangBack }, colors, weights, radii: P_RN.map(n => parseFloat(tokVal(TOKMAP[n]))), ts: t.ts, th: { shOn: t.shOn, shK: t.shK, shB: t.shB, glOn: t.glOn, glK: t.glK, glB: t.glB, pc: t.pc, pz: t.pz, pnum: t.pnum, pout: t.pout, psh: t.psh, hls: t.hls, pstk: t.pstk, pw: t.pw, ptx: t.ptx }, ls: (() => { const m = {}; S.styles.forEach(s => { if (s.id in P_GRP) m[s.id] = s.value.ls; }); return m; })() };
   }
   function savePreset() {
     const inp = $('[data-pn]', bodyEl); const name = (inp && inp.value.trim()) || 'Preset ' + (UP().length + 1);
@@ -308,13 +348,37 @@
     const p = UP().find(x => x.id === id); if (!p) return;
     S.mode = p.mode; root && root.setAttribute('data-mode', p.mode);
     Object.keys(p.colors).forEach(n => setTok(n, p.colors[n]));
+    if (!('--c-pressed' in p.colors)) delete S.tokens['--c-pressed'];   // a preset without a pressed colour uses the default (Primary Soft)
     S.styles.forEach(s => { if (s.id in p.weights) s.value.weight = String(p.weights[s.id]); if (p.ls && s.id in p.ls) s.value.ls = p.ls[s.id]; });
     P_RN.forEach((n, i) => setTok(n, p.radii[i] + 'px'));
     S.th = Object.assign(TH_DEF(), p.th, { ts: p.ts == null ? null : p.ts, bd: TH().bd });   // the board colour is not part of a preset
     if (p.ts == null) S.styles.forEach(s => { if (s.scale && s.orig) { s.value.size = s.orig.size; s.value.lh = s.orig.lh; } });
     const pi = p.iconSet || { set: 'default', weight: 'regular' };   // presets saved before icon sets existed mean "default"
     S.iconSet = { set: pi.set || 'default', weight: pi.weight || 'regular' };
+    S.ui = Object.assign(UI_DEF(), p.ui || {});   // layout switches (grey outlines, tile behind icons) are part of a preset
     applyTheme(); applyIcons(); S.presetOn = id; commit();
+  }
+  /* The project default is preset "one" with all its settings (colours, type, corners, shadows, pins, icon set), also for anybody who opens a shared copy.
+     Runs once per saved state (S.defV), before the screen is built: the project presets are synced (corners and pins of every preset follow "one"),
+     and "one" is applied. The user's own presets stay. */
+  const DEF_V = 5;   // 4: design-system shadows, Medium radius 8; 5: outlines off by default
+  function adoptDefault() {
+    S.defV = DEF_V;
+    const one = PROJECT_PRESETS[0], PINS = ['pc', 'pz', 'pnum', 'pout', 'psh', 'pstk', 'pw', 'ptx'];
+    PROJECT_PRESETS.forEach(pp => { if (!UP().some(x => x.id === pp.id)) UP().push(JSON.parse(JSON.stringify(pp))); });
+    UP().forEach(u => { u.radii = one.radii.slice(); u.th = Object.assign({}, u.th); PINS.forEach(k => { u.th[k] = one.th[k]; }); });
+    const p = UP().find(x => x.id === one.id) || one;
+    S.mode = p.mode;
+    Object.keys(p.colors).forEach(n => setTok(n, p.colors[n]));
+    S.tokens['--c-pressed'] = null;
+    S.styles.forEach(st => { if (st.id in p.weights) st.value.weight = String(p.weights[st.id]); if (p.ls && st.id in p.ls) st.value.ls = p.ls[st.id]; });
+    P_RN.forEach((n, i) => setTok(n, p.radii[i] + 'px'));
+    S.th = Object.assign(TH_DEF(), p.th, { ts: p.ts == null ? null : p.ts, bd: TH().bd });
+    if (p.ts == null) S.styles.forEach(st => { if (st.scale && st.orig) { st.value.size = st.orig.size; st.value.lh = st.orig.lh; } });
+    const pi = p.iconSet || { set: 'default', weight: 'regular' };
+    S.iconSet = { set: pi.set || 'default', weight: pi.weight || 'regular' };
+    S.ui = UI_DEF(); S.presetOn = p.id;
+    applyTheme();
   }
   function updateSaved(id) {
     const i = UP().findIndex(x => x.id === id); if (i < 0) return;
@@ -353,7 +417,13 @@
       [['default', 'Default'], ['phosphor', 'Phosphor'], ['mdi', 'MDI']].map(x => '<button class="' + (ic.set === x[0] ? 'is-on' : '') + '" data-act="iconset" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' +
       (ic.set === 'phosphor' ? '<div class="tf-seg" style="margin-top:6px;grid-template-columns:repeat(3,1fr)">' + ['regular', 'bold', 'fill'].map(w => '<button class="' + (ic.weight === w ? 'is-on' : '') + '" data-act="iconw" data-v="' + w + '">' + w[0].toUpperCase() + w.slice(1) + '</button>').join('') + '</div>' : '') +
       '<div class="tf-hint" style="margin-top:8px">' + (ic.set === 'default' ? 'Pick Phosphor or Material Design Icons to swap the whole set at once.' : 'Every icon is swapped for its ' + (ic.set === 'mdi' ? 'Material Design Icons' : 'Phosphor') + ' twin (flag → flag, check → check…).') + ' Icons you replaced by hand in Inspect keep their own choice.</div></div>';
-    return saved + pals + colors + boardSec + iconsSec +
+    const layoutSec = '<div class="tf-sec"><h4>Layout</h4>' +
+      uiToggle('outlines', 'Soft outlines (cards, groups)', !!UIS().outlines) +
+      uiToggle('iconBox', 'Tile behind icons (18px icon). Off: bare 24px icon', UIS().iconBox !== false) +
+      uiToggle('hangBack', 'Back button hangs left: its label starts at the title, the chevron sits outside the left edge', !!UIS().hangBack) +
+      uiToggle('kit', 'Demo mode: hide the components panel (this browser)', kitHidden()) +
+      '</div>';
+    return saved + pals + colors + boardSec + iconsSec + layoutSec +
       '<div class="tf-sec"><h4>Type</h4>' + SLIDERS.type.map(slider).join('') + '</div>' +
       '<div class="tf-sec"><h4>Corners</h4>' + SLIDERS.corners.map(slider).join('') + '</div>' +
       '<div class="tf-sec"><h4>Map pins</h4>' + (() => {
@@ -367,9 +437,9 @@
           '<button class="tf-btn" data-act="pin-text-auto">Auto</button>' + ['#ffffff', '#1f2937', '#000000', '#ffd400'].map(h => '<button class="tf-qs' + (h === t.ptx ? ' is-on' : '') + '" style="background:' + h + '" data-act="pin-text" data-v="' + h + '" aria-label="' + h + '"></button>').join('') +
           '<input type="color" class="tf-cpick" data-pintext value="' + tc + '" aria-label="Pin number colour"></div></div><div style="height:10px"></div>';
       })() + (() => {
-        const sc = TH().pstk || '#ffffff';
+        const sc = TH().pstk || pinStrokeDef(TH().pc || PIN_DEF);
         return '<div class="tf-crow" style="margin-top:0"><div class="tf-clabel"><span>Outline colour</span><span class="tf-cchip" style="background:' + sc + ';color:' + inkFor(sc) + '">' + sc + '</span></div><div class="tf-cctl">' +
-          ['#ffffff', '#1f2937', '#000000', '#ffd400', '#0f2e1d'].map(h => '<button class="tf-qs' + (h === sc ? ' is-on' : '') + '" style="background:' + h + '" data-act="pin-stroke" data-v="' + h + '" aria-label="' + h + '"></button>').join('') +
+          [pinStrokeDef(TH().pc || PIN_DEF), '#ffffff', '#1f2937', '#000000', '#ffd400'].map(h => '<button class="tf-qs' + (h === sc ? ' is-on' : '') + '" style="background:' + h + '" data-act="pin-stroke" data-v="' + h + '" aria-label="' + h + '"></button>').join('') +
           '<input type="color" class="tf-cpick" data-pinstroke value="' + sc + '" aria-label="Pin outline colour"></div></div><div style="height:10px"></div>';
       })() + SLIDERS.pins.map(slider).join('') + toggle('pnum', 'Show numbers', TH().pnum) + toggle('pout', 'Outline style', TH().pout) + toggle('psh', 'Pin shadow', TH().psh) + '<div class="tf-hint">Number and icon colour switch automatically to stay readable.</div></div>' +
       '<div class="tf-sec"><h4>Shadow</h4>' + toggle('shOn', 'Drop shadows (cards, sheets)', TH().shOn) + SLIDERS.shadow.map(slider).join('') + '</div>' +
@@ -377,13 +447,17 @@
   }
   /* Map pins (the numbered markers on the route map are SVG groups .rm__mark with hard-coded fills) */
   const PIN_DEF = '#ff6400', PIN_QUICK = ['#ff6400', '#2563eb', '#16a34a', '#7c3aed', '#e11d48', '#1f2937'];
+  /* Pin outline: by default a dark warm shade of the pin's own colour (45% towards black), 1px. It was white, 1.5px. */
+  const PIN_W = 1;
+  const pinStrokeDef = c => mix(c, '#000000', .45);
   function pinCSS() {
-    const t = TH(); if (t.pc == null && t.pz === 100 && t.pnum && !t.pout && !t.psh && t.pstk == null && t.pw == null && t.ptx == null) return '';
+    const t = TH();
     const c = t.pc || PIN_DEF, ink = inkFor(c), soft = mix(c, '#ffffff', .78), softInk = mix(c, '#000000', .35);
+    const stk = t.pstk || pinStrokeDef(c), sw = t.pw != null ? t.pw : PIN_W;
     const M = '.rm__svg .rm__mark ';
     let o = '';
     if (t.pout) {
-      o += M + 'path[fill="#FF6400" i]{fill:#fff !important;stroke:' + (t.pstk || c) + ' !important;stroke-width:' + (t.pw != null ? t.pw : 2.4) + 'px !important;stroke-opacity:1 !important}\n' +
+      o += M + 'path[fill="#FF6400" i]{fill:#fff !important;stroke:' + stk + ' !important;stroke-width:' + (t.pw != null ? t.pw : 2.4) + 'px !important;stroke-opacity:1 !important}\n' +
            M + 'path[fill="#FFD8BF" i]{fill:#fff !important;stroke:' + soft + ' !important;stroke-width:2.4px !important;stroke-opacity:1 !important}\n' +
            M + 'text[fill="#fff" i],' + M + 'path[fill="#fff" i]{fill:' + (t.ptx || c) + ' !important}\n' +
            M + 'text[fill="#BF4B00" i]{fill:' + softInk + ' !important}\n';
@@ -392,8 +466,8 @@
            M + 'path[fill="#FFD8BF" i]{fill:' + soft + ' !important}\n' +
            M + 'text[fill="#fff" i],' + M + 'path[fill="#fff" i]{fill:' + (t.ptx || ink) + ' !important}\n' +
            M + 'text[fill="#BF4B00" i]{fill:' + softInk + ' !important}\n';
+      o += M + 'path[stroke]{stroke:' + stk + ' !important;stroke-opacity:1 !important;stroke-width:' + sw + 'px !important}\n';
     }
-    if (!t.pout && (t.pstk || t.pw != null)) o += M + 'path[stroke]{' + (t.pstk ? 'stroke:' + t.pstk + ' !important;stroke-opacity:1 !important;' : '') + (t.pw != null ? 'stroke-width:' + t.pw + 'px !important' : '') + '}\n';
     if (t.pz !== 100) o += M + '> path,' + M + '> text{transform:scale(' + (t.pz / 100) + ')}\n';
     if (!t.pnum) o += M + 'text.rm__num{display:none}\n';
     if (t.psh) o += '.rm__svg .rm__mark{filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}\n';
@@ -957,9 +1031,13 @@
     Object.keys(A).forEach(k => CUSE[k].forEach(n => { out += '[data-tf-' + A[k][1] + '="' + n + '"]{' + A[k][0] + ':var(' + n + ') !important}\n'; }));
     RCOMBO.forEach(v => { out += '[data-tf-r="' + v + '"]{border-radius:' + v.split(' ').map(k => /^\d/.test(k) ? (k === '0' ? '0' : k.split(':')[1] + 'px') : 'var(--r-' + k + ')').join(' ') + ' !important}\n'; });
     out += pinCSS();
+    applyUI();
     out += boardCSS();
+    const bare = UIS().iconBox === false;   // bare icons: 24px everywhere, so hand-set icon sizes (Inspect rules on an svg) do not apply, except clear buttons, map controls and header facts
+    const KEEP_SZ = /clear|map__adjust|bar__fact/;
     S.rules.slice().sort((a, b) => a.rank - b.rank).forEach(r => {
-      const d = Object.keys(r.decl).map(p => p + ':' + r.decl[p] + ' !important').join(';');
+      const skipSz = bare && /svg/.test(r.sel) && !KEEP_SZ.test(r.sel);
+      const d = Object.keys(r.decl).filter(p => !(skipSz && (p === 'width' || p === 'height'))).map(p => p + ':' + r.decl[p] + ' !important').join(';');
       if (d) out += r.sel + '{' + d + '}\n';
     });
     styleEl.textContent = out;
@@ -1058,6 +1136,7 @@
     plus: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
     chev: '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
     trash: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>',
+    eye: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>',
     diamond: '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M12 2l10 10-10 10L2 12z"/></svg>',
   };
   let root, panel, bodyEl, gear, ovHover, ovSel, ovPad, ovMar, tagEl, menuEl;
@@ -1083,7 +1162,7 @@
       '</div>' +
       '<div class="tf-ov tf-ov--mar"></div><div class="tf-ov tf-ov--pad"></div><div class="tf-ov tf-ov--hover"></div><div class="tf-ov tf-ov--sel"></div><div class="tf-tag"></div>';
     document.body.appendChild(root);
-    gear = $('.tf-gear', root); panel = $('.tf-panel', root); bodyEl = $('.tf-body', root);
+    kitBtn = $('.tf-kit', root); gear = $('.tf-gear', root); panel = $('.tf-panel', root); bodyEl = $('.tf-body', root);
     ovMar = $('.tf-ov--mar', root); ovPad = $('.tf-ov--pad', root); ovHover = $('.tf-ov--hover', root); ovSel = $('.tf-ov--sel', root); tagEl = $('.tf-tag', root);
     ['keydown', 'keyup', 'wheel', 'pointerdown', 'mousedown', 'click', 'dblclick', 'contextmenu'].forEach(ev => root.addEventListener(ev, e => {
       if (ev === 'keydown' && e.key === 'Escape') return;
@@ -1106,7 +1185,7 @@
   function placeUI() {
     const insp = $('.inspector:not(.inspector--window)');
     const off = insp ? insp.offsetWidth : 0;
-    gear.style.right = (12 + off) + 'px'; panel.style.right = (12 + off) + 'px';
+    gear.style.right = (12 + off) + 'px'; panel.style.right = (12 + off) + 'px'; if (kitBtn) kitBtn.style.right = (12 + off + 44) + 'px';
   }
   let rT = 0;
   function scheduleRender() { if (rT) return; rT = requestAnimationFrame(() => { rT = 0; render(); }); }
@@ -1601,6 +1680,8 @@
       case 'up-del': deleteSaved(v); break;
       case 'board': setBoard(v); render(); break;
       case 'role': setRole(b.dataset.role, v); render(); break;
+      case 'ui-toggle': { if (v === 'kit') setKit(!kitHidden()); else { const u = UIS(); u[v] = v === 'iconBox' ? !(u[v] !== false) : !u[v]; commit(true); } render(); break; }
+      case 'kit-eye': setKit(!kitHidden()); render(); break;
       case 'th-toggle': { const t = TH(); t[v] = !t[v]; applyTheme(); commit(); break; }
       case 'mode': setMode(v); break;
       case 'palette': setPalette(v); break;
@@ -1751,7 +1832,7 @@
   }
   function resetAll() {
     $$('svg[data-tf-icon]').forEach(restoreIcon); $$('[data-tf-tx]').forEach(restoreText);
-    S = blank(); $$('[data-tf-ts]').forEach(e => e.removeAttribute('data-tf-ts')); $$('[data-tf-b]').forEach(e => e.removeAttribute('data-tf-b'));
+    S = blank(); adoptDefault(); $$('[data-tf-ts]').forEach(e => e.removeAttribute('data-tf-ts')); $$('[data-tf-b]').forEach(e => e.removeAttribute('data-tf-b'));
     seen = new WeakSet(); RCOMBO.clear(); Object.keys(CUSE).forEach(k => CUSE[k].clear());
     ['r', 'fg', 'bg', 'bd', 'sh'].forEach(a => $$('[data-tf-' + a + ']').forEach(e => e.removeAttribute('data-tf-' + a)));
     try { localStorage.removeItem(KEY); } catch (e) { /* */ }
@@ -1933,7 +2014,7 @@
     const o = svg.getAttribute('data-tf-orig'); if (!o) return;
     try { const d = JSON.parse(o); svg.innerHTML = d.html; ['fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'viewBox'].forEach(a => { if (d[a] == null) svg.removeAttribute(a); else svg.setAttribute(a, d[a]); }); } catch (e) { /* */ }
     if (svg.hasAttribute('data-tf-fs')) { svg.style.removeProperty('fill'); svg.removeAttribute('data-tf-fs'); }
-    ['data-tf-orig', 'data-tf-od', 'data-tf-icon', 'data-tf-ph'].forEach(a => svg.removeAttribute(a));
+    ['data-tf-orig', 'data-tf-od', 'data-tf-icon', 'data-tf-ph', 'data-tf-vdots'].forEach(a => svg.removeAttribute(a));
   }
   function paintIcon(svg, name) {
     const it = MDI && MDI.by[name]; if (!it || svg.getAttribute('data-tf-icon') === name) return;
@@ -1987,6 +2068,7 @@
     svg.setAttribute('viewBox', vb); svg.setAttribute('fill', 'currentColor'); svg.setAttribute('stroke', 'none');
     svg.removeAttribute('stroke-width'); svg.removeAttribute('stroke-linecap'); svg.removeAttribute('stroke-linejoin');
     svg.setAttribute('data-tf-ph', key);
+    if (sig === 'M12 12h.01M19 12h.01M5 12h.01') svg.setAttribute('data-tf-vdots', '1');   // horizontal "more" dots are vertical in this app (patches.css rotates them)
   }
   function applyIconSet() {
     const c = ICS(), on = c.set !== 'default', key = on ? iconKey(c) : '';
@@ -2067,10 +2149,12 @@
 
   /* ───────────────────────── boot ───────────────────────── */
   function boot() {
+    if (!S.bpSeed) { S.bpSeed = 1; PROJECT_BINDS.forEach(b => { if (!S.binds.some(x => x.sel === b.sel)) S.binds.push(Object.assign({}, b)); }); save(); }   // project defaults reach states saved before they existed
     if (!S.semFix) { SEM.forEach(n => { delete S.tokens[n]; }); S.semFix = true; }
     if (!S.semFix2) { S.semFix2 = true; const a = S.tokens['--c-action'] && S.tokens['--c-action'].value; if (a && /^#[0-9a-f]{6}$/i.test(a) && a.toLowerCase() !== '#80bf00') { S.tokens['--c-success'] = { value: a }; S.tokens['--c-success-soft'] = { value: mix(a, '#ffffff', .88) }; } }   // earlier palettes recoloured success / warning / danger: restore the originals
     build();
     discoverTokens();
+    if (S.defV !== DEF_V) { adoptDefault(); discoverTokens(); save(); }
     reindex();
     applyBinds();
     emitCSS();
