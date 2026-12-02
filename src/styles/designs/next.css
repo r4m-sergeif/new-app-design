@@ -1,0 +1,20 @@
+/* Design system overrides: R4M Next. Active while the phone root has .r4m-next.t-next. */
+.r4m-next.t-next .screen-header__back,
+.r4m-next.t-next .rs__back,
+.r4m-next.t-next .au__link,
+.r4m-next.t-next .lc__change,
+.r4m-next.t-next .head__sub {
+  min-height: 44px;
+}
+.r4m-next.t-next .seg__item {
+  height: 40px;
+}
+.r4m-next.t-next .stepper__btn {
+  height: 44px;
+}
+.r4m-next.t-next .item__tools .icon-btn {
+  width: 44px;
+}
+.r4m-next.t-next .mv__row--on {
+  background: 0 0;
+}

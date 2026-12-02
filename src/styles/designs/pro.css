@@ -1,0 +1,223 @@
+/* Design system overrides: R4M Pro. Active while the phone root has .r4m-next.t-pro. */
+.r4m-next.t-pro {
+  --pro-hero: linear-gradient(160deg, #24365f 0%, #1e2b48 55%, #172239 100%);
+  --pro-hero-ink-2: #aab4cb;
+  --pro-caption: 600 12px/16px var(--font);
+  --hdr-solid: #24365f;
+  --hdr-grad: linear-gradient(180deg, #24365f 0%, #1e2b48 100%);
+  --hdr-accent: #b5e35a;
+  --hdr-accent-2: #9bd32a;
+}
+.r4m-next.t-pro .btn--primary {
+  background: linear-gradient(#2c3d64 0%, #1e2b48 100%);
+}
+.r4m-next.t-pro .btn--success {
+  background: linear-gradient(#77b80c 0%, #64a000 100%);
+}
+.r4m-next.t-pro .btn--secondary {
+  box-shadow: 0 1px 2px #1018280d;
+}
+/* shared by R4M Pro and R4M Next */
+.r4m-next:is(.t-pro, .t-next) .metrics__label,
+.r4m-next:is(.t-pro, .t-next) .fields__label,
+.r4m-next p.section,
+.r4m-next:is(.t-pro, .t-next) .section__title,
+.r4m-next:is(.t-pro, .t-next) .tasks__title,
+.r4m-next:is(.t-pro, .t-next) .today__section,
+.r4m-next:is(.t-pro, .t-next) .today__later,
+.r4m-next:is(.t-pro, .t-next) .sheet__h,
+.r4m-next:is(.t-pro, .t-next) .next__caption,
+.r4m-next:is(.t-pro, .t-next) .dock__caption,
+.r4m-next:is(.t-pro, .t-next) .block__title {
+  font-family: var(--ts-overline-family);
+  font-size: var(--ts-overline-size);
+  font-weight: var(--ts-overline-weight);
+  line-height: var(--ts-overline-lh);
+  letter-spacing: var(--ts-overline-ls);
+  text-transform: var(--ts-overline-tt);
+  color: var(--c-text-2);
+}
+/* shared by R4M Pro and R4M Next */
+.r4m-next:is(.t-pro, .t-next) .tasks__list {
+  border: var(--card-border);
+  border-radius: var(--r-card);
+  background: var(--c-surface);
+  box-shadow: var(--shadow-card);
+  gap: 0;
+  overflow: hidden;
+}
+/* shared by R4M Pro and R4M Next */
+.r4m-next:is(.t-pro, .t-next) .tasks__list .task {
+  box-shadow: none;
+  border: none;
+  border-radius: 0;
+  gap: 12px;
+}
+/* shared by R4M Pro and R4M Next */
+.r4m-next:is(.t-pro, .t-next) .tasks__list .task + .task {
+  box-shadow: inset 0 1px 0 var(--c-line);
+}
+/* shared by R4M Pro and R4M Next */
+.r4m-next:is(.t-pro, .t-next) .tasks__list .task__icon {
+  width: 40px;
+  height: 40px;
+}
+.r4m-next.t-pro .tasks__title--optional {
+  margin-top: 14px;
+}
+.r4m-next.t-pro .metrics__value {
+  letter-spacing: -0.01em;
+  font-weight: 600;
+}
+.r4m-next.t-pro .task__icon,
+.r4m-next.t-pro .asset-icon {
+  background: var(--c-surface-2);
+  color: var(--c-text-1);
+}
+.r4m-next.t-pro .task--done .task__icon {
+  background: var(--c-success-soft);
+  border-color: #0000;
+}
+.r4m-next.t-pro .intent,
+.r4m-next.t-pro .head__badge,
+.r4m-next.t-pro .tasks__count {
+  border-radius: 6px;
+}
+.r4m-next.t-pro .chip {
+  border-radius: 8px;
+}
+.r4m-next.t-pro .chip--selected {
+  box-shadow: none;
+}
+.r4m-next.t-pro .today .status,
+.r4m-next.t-pro .arrival .status,
+.r4m-next.t-pro .assets .status,
+.r4m-next.t-pro .detail .status {
+  color: #fff;
+}
+.r4m-next.t-pro .today__head {
+  background: var(--hdr-solid);
+  color: #fff;
+}
+.r4m-next.t-pro .days {
+  background: var(--hdr-grad);
+  color: #fff;
+  border-radius: 0 0 24px 24px;
+  margin-bottom: 18px;
+  padding-bottom: 20px;
+}
+.r4m-next.t-pro .today__date,
+.r4m-next.t-pro .days__name {
+  color: var(--pro-hero-ink-2);
+}
+.r4m-next.t-pro .days__day--on {
+  color: var(--c-text-1);
+  background: #fff;
+  box-shadow: 0 6px 16px #00000040;
+}
+.r4m-next.t-pro .days__day--on .days__name {
+  color: var(--c-text-2);
+}
+.r4m-next.t-pro .days__day--on .days__dot {
+  background: var(--c-pin);
+}
+.r4m-next.t-pro .days__dot--on {
+  background: var(--hdr-accent-2);
+}
+.r4m-next.t-pro .arrival__bar {
+  background: var(--hdr-solid);
+  color: #fff;
+}
+.r4m-next.t-pro .arrival__bar .icon-btn {
+  color: #fff;
+}
+.r4m-next.t-pro .arrival__step {
+  color: var(--pro-hero-ink-2);
+}
+.r4m-next.t-pro .arrival .head {
+  background: var(--hdr-grad);
+  color: #fff;
+  border-radius: 0 0 24px 24px;
+  padding-bottom: 50px;
+}
+.r4m-next.t-pro .arrival .head__city {
+  color: var(--pro-hero-ink-2);
+}
+.r4m-next.t-pro .arrival .head__badge {
+  color: var(--hdr-accent);
+  background: #9bd32a2e;
+}
+.r4m-next.t-pro .arrival .head__photo {
+  box-shadow: 0 0 0 3px #ffffff1f;
+}
+.r4m-next.t-pro .arrival:not(.arrival--hero) .customer {
+  margin-top: -34px;
+  position: relative;
+  box-shadow:
+    0 1px 2px #1018280f,
+    0 10px 24px #1018281a;
+}
+.r4m-next.t-pro .screen-header {
+  background: var(--pro-hero);
+  color: #fff;
+  border-radius: 0 0 24px 24px;
+  padding-bottom: 22px;
+}
+.r4m-next.t-pro .screen-header__back {
+  color: var(--hdr-accent);
+}
+.r4m-next.t-pro .screen-header__back:active {
+  background: #ffffff1a;
+}
+.r4m-next.t-pro .screen-header__overline,
+.r4m-next.t-pro .screen-header__subtitle,
+.r4m-next.t-pro .screen-header .assets__count {
+  color: var(--pro-hero-ink-2);
+}
+.r4m-next.t-pro .screen-header .assets__count b {
+  color: #fff;
+}
+.r4m-next.t-pro .screen-header .cells__cell {
+  background: #ffffff29;
+}
+.r4m-next.t-pro .screen-header .cells__cell--completed {
+  background: var(--hdr-accent-2);
+}
+.r4m-next.t-pro .summary__check {
+  box-shadow:
+    0 0 0 10px var(--c-success-soft),
+    0 8px 20px #64a0004d;
+}
+.r4m-next.t-pro .toast {
+  border-radius: 12px;
+}
+.r4m-next.t-pro .routes .status {
+  color: #fff;
+}
+.r4m-next.t-pro .routes__head,
+.r4m-next.t-pro .routes > .month {
+  background: var(--hdr-solid);
+  color: #fff;
+  margin: 0;
+}
+.r4m-next.t-pro .routes > .month {
+  height: 44px;
+  padding: 0 var(--sp-gutter);
+  color: var(--hdr-accent);
+  border-radius: 0;
+  align-self: stretch;
+}
+.r4m-next.t-pro .routes__date {
+  color: var(--pro-hero-ink-2);
+}
+.r4m-next.t-pro .routes__tools .icon-btn {
+  color: #fff;
+  background: #ffffff14;
+  border-color: #ffffff29;
+}
+.r4m-next.t-pro .status:has(~ .screen-header) {
+  color: #fff;
+}
+.r4m-next.t-pro .detail .map .status {
+  color: var(--c-text-1);
+}

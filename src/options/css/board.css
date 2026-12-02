@@ -1,0 +1,54 @@
+/* Board: each block applies only while its option is on (html.opt-<id>, see src/options/registry.ts). */
+/* Ground */
+html.opt-board-ground .board.board {
+  background-color: var(--cv-ground);
+  background-image: radial-gradient(circle at center, var(--cv-dot) 0.75px, transparent 1.25px);
+  background-size: 32px 32px;            /* canvas.js updates size / position while panning */
+}
+/* Board titles: no screen counter, navy ink */
+html.opt-board-board-titles-no-screen-counter .flowhead.flowhead { gap: 0; }
+html.opt-board-board-titles-no-screen-counter .flowhead__name.flowhead__name { color: var(--cv-ink); }
+html.opt-board-board-titles-no-screen-counter .flowhead__count.flowhead__count { display: none; }
+/* Screen names */
+html.opt-board-screen-names .node__name.node__name { color: var(--cv-ink-2); font-weight: 600; }
+/* Flow arrows */
+html.opt-board-flow-arrows .board__edges path[stroke] { stroke: var(--cv-edge); }
+html.opt-board-flow-arrows .board__edges marker path { fill: var(--cv-edge); }
+html.opt-board-flow-arrows .elabel.elabel { color: var(--cv-ink-2); font-weight: 600; }
+/* Design system block (left of the divider): same ink as the board titles */
+html.opt-board-design-system-block-same-ink .kithead__name.kithead__name { color: var(--cv-ink); }
+html.opt-board-design-system-block-same-ink .kithead__over.kithead__over { color: var(--cv-ink-2); }
+html.opt-board-design-system-block-same-ink .kit.kit { color: var(--cv-ink); }
+html.opt-board-design-system-block-same-ink .kit__font.kit__font { color: var(--cv-ink-2); }
+/* Dividers between sections (horizontal between boards, vertical beside the design system): removed.
+ * White space and the big titles already separate the sections. */
+html.opt-board-dividers-between-sections-removed .hline.hline, html.opt-board-dividers-between-sections-removed .vline.vline { display: none; }
+html.opt-board-dividers-between-sections-removed .sw__name.sw__name { color: var(--cv-ink); }
+html.opt-board-dividers-between-sections-removed .mt__name.mt__name { color: var(--cv-ink-2); }
+/* Phone: no frame at all, the screen itself is the object (rounded 46px, soft shadow). The box keeps its old
+ * footprint (390x844) through the 11px margin, so the layout, the screen position and the flow arrows do not move. */
+html.opt-board-phone-no-frame-all-screen:root .phone.phone {
+  width: 368px; height: 822px; padding: 0; margin: 11px;
+  background: transparent;
+  border-radius: 46px;
+  box-shadow: 0 24px 60px #00000047;
+}
+/* Solo view (a click on a screen): same light ground and navy ink as the board, instead of the dark stage. */
+html.opt-board-solo-view-same-light-ground .solo.solo { background: var(--cv-ground); }
+html.opt-board-solo-view-same-light-ground .sb__board.sb__board, html.opt-board-solo-view-same-light-ground .sb__back.sb__back, html.opt-board-solo-view-same-light-ground .solonext__btn.solonext__btn { background: #fff; color: var(--cv-ink); box-shadow: 0 0 0 1px rgba(30, 43, 72, .12), 0 1px 2px rgba(30, 43, 72, .06); }
+html.opt-board-solo-view-same-light-ground .sb__title.sb__title { color: var(--cv-ink); }
+html.opt-board-solo-view-same-light-ground .solonext__cap.solonext__cap, html.opt-board-solo-view-same-light-ground .solonext__btn.solonext__btn i { color: var(--cv-ink-2); }
+html.opt-board-solo-view-same-light-ground .sb__board.sb__board, html.opt-board-solo-view-same-light-ground .sb__back.sb__back, html.opt-board-solo-view-same-light-ground .solonext__btn.solonext__btn { border-color: transparent; outline-color: transparent; }
+/* Native scrollbars are hidden everywhere: the phone screens draw their own overlay scrollbars (.ovs). */
+html.opt-board-hide-native-scrollbars,
+html.opt-board-hide-native-scrollbars * {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+html.opt-board-hide-native-scrollbars::-webkit-scrollbar,
+html.opt-board-hide-native-scrollbars *::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}

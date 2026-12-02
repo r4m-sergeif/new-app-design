@@ -1,10 +1,14 @@
 services:
   r4m-next:
-    build: .
+    image: node:24-alpine
     container_name: r4m-next
+    working_dir: /app
+    command: sh -c "npm install --no-audit --no-fund && npm run dev"
     ports:
-      - "5185:80"
+      - "5185:5185"
+    environment:
+      # file events from the host folder do not always reach the container: poll instead
+      - VITE_POLL=1
     volumes:
-      # project folder is served live: edits show up without rebuilding
-      - ./:/usr/share/nginx/html:ro
+      - ./:/app
     restart: unless-stopped

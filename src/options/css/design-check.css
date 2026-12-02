@@ -1,0 +1,608 @@
+/* Design check: each block applies only while its option is on (html.opt-<id>, see src/options/registry.ts). */
+/* Top row: every icon button is a circle (design-check rule 27) */
+html.opt-dc-top-row-icon-button-circle .r4m-next
+  :is(
+    .lh,
+    .head,
+    .head__bar,
+    .screen-header,
+    .bar,
+    .today__tools,
+    .routes__tools,
+    .add__bar,
+    .hero__bar,
+    .summary__hero,
+    .rc__head,
+    .sc__top
+  )
+  :is(.icon-btn, .lh__back, .head__menu, .bar__back, .bar__more, .bar__search, .summary__more):not(
+    .screen-header__back,
+    .card__more,
+    .acts__more
+  ) {
+  border-radius: 50% !important;
+  aspect-ratio: 1/1;
+}
+/* Surfaces (design-check rules 28-30): one radius, one outline, no shadow on static surfaces */
+html.opt-dc-surfaces-radius-outline-no-shadow .r4m-next.r4m-next.r4m-next,
+html.opt-dc-surfaces-radius-outline-no-shadow .r4m-next.r4m-next.r4m-next * {
+  --r-ui: var(--r-md);   /* the one radius of cards, buttons and fields: Typeface's Medium slider */
+  --sp-field: 16px;
+  --sp-group: 24px;
+  --sp-title: 8px;
+  --sp-section: var(--sp-group);
+  --r-card: var(--r-ui);
+  --r-control: var(--r-ui);
+  --card-border: 1px solid var(--c-line-strong);
+  --shadow-card: none;
+}
+html.opt-dc-surfaces-radius-outline-no-shadow .r4m-next .settings__body > .field + :is(.field, .group) {
+  margin-top: calc(var(--sp-field) - var(--sp-group));
+}
+/* Date and time "Starts" component: vertical (design-check rule 32) */
+html.opt-dc-date-time-starts-component-vertical .r4m-next .group__card .row:has(> .pills) {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 12px 14px 14px;
+  height: auto;
+  min-height: 0;
+}
+html.opt-dc-date-time-starts-component-vertical .r4m-next .group__card .row:has(> .pills) .row__text {
+  flex: none;
+}
+html.opt-dc-date-time-starts-component-vertical .r4m-next .group__card .row:has(> .pills) .row__label {
+  font-size: var(--ts-caption-size);
+  font-weight: var(--ts-caption-weight);
+  line-height: var(--ts-caption-lh);
+  color: var(--c-text-2);
+}
+html.opt-dc-date-time-starts-component-vertical .r4m-next .group__card .row:has(> .pills) > .pills {
+  display: flex;
+  width: 100%;
+  gap: 8px;
+}
+html.opt-dc-date-time-starts-component-vertical .r4m-next .group__card .row:has(> .pills) > .pills .pill {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  height: 44px;
+  border-radius: var(--r-md);
+}
+/* Dividers between parts of a settings group touch both edges (design-check rule 9) */
+html.opt-dc-dividers-between-parts-settings-group .r4m-next .settings .group__card .end::before {
+  left: 0 !important;
+  right: 0 !important;
+}
+/* Spacing + titles (design-check rules 31, 33): field 12, group 24, title to group 8, title to counter 8 */
+html.opt-dc-spacing-titles-field-12-group .r4m-next :is(.group__title, .section__title) {
+  font-size: var(--ts-overline-size);
+  font-weight: var(--ts-overline-weight);
+  line-height: var(--ts-overline-lh);
+  letter-spacing: var(--ts-overline-ls);
+  text-transform: var(--ts-overline-tt);
+  color: var(--c-text-2);
+  margin: 0;
+}
+html.opt-dc-spacing-titles-field-12-group .r4m-next .group__title {
+  margin-bottom: var(--sp-title);
+  padding: 0;
+}
+html.opt-dc-spacing-titles-field-12-group .r4m-next h3.section {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-title);
+  margin: var(--sp-group) 0 var(--sp-title);
+  padding: 0;
+}
+html.opt-dc-spacing-titles-field-12-group .r4m-next .section__count {
+  font-size: var(--ts-overline-size);
+  font-weight: var(--ts-overline-weight);
+  line-height: var(--ts-overline-lh);
+  letter-spacing: var(--ts-overline-ls);
+  color: var(--c-text-2);
+}
+html.opt-dc-spacing-titles-field-12-group .r4m-next .field:not(.field-stack > .field) + .field:not(.field-stack > .field) {
+  margin-top: var(--sp-field);
+}
+html.opt-dc-spacing-titles-field-12-group .r4m-next h3.section + * {
+  margin-top: 0;
+}
+/* Segmented control: container fits its 40px items (design-check rule 34) */
+html.opt-dc-segmented-control-container-fits-40px .r4m-next.t-next .seg {
+  height: 44px;
+  box-sizing: border-box;
+  align-items: stretch;
+}
+html.opt-dc-segmented-control-container-fits-40px .r4m-next .seg__item {
+  align-items: center;
+  justify-content: center;
+  line-height: 1.2;
+}
+/* Ghost button: quiet actions are outlined buttons, not links (design-check rule 35) */
+html.opt-dc-ghost-button-quiet-actions-outlined .r4m-next .btn.btn--quiet {
+  background: transparent;
+  border: 1px solid var(--c-line-strong);
+  box-shadow: none;
+  border-radius: var(--r-control);
+}
+html.opt-dc-ghost-button-quiet-actions-outlined .r4m-next .btn.btn--quiet.btn--block {
+  height: 56px;
+  min-height: 56px;
+  font-size: 17px;
+}
+html.opt-dc-ghost-button-quiet-actions-outlined .r4m-next .btn.btn--quiet.btn--block .btn__label {
+  font-family: var(--ts-headline-family);
+  font-size: var(--ts-headline-size);
+  font-weight: var(--ts-headline-weight);
+  line-height: var(--ts-headline-lh);
+  letter-spacing: var(--ts-headline-ls);
+  text-transform: var(--ts-headline-tt);
+}
+/* Proximity (design-check rules 36-37): title 4px above its subtitle, 12px before the list, no hint on the unoptimized list */
+html.opt-dc-proximity-title-4px-above-subtitle .r4m-next .node[data-node='destinations-list'] .plan__scroll > .hint,
+html.opt-dc-proximity-title-4px-above-subtitle .node[data-node='destinations-list'] .plan__scroll > .hint {
+  display: none;
+}
+html.opt-dc-proximity-title-4px-above-subtitle .r4m-next .plan__scroll > .head {
+  padding-bottom: 0;
+}
+html.opt-dc-proximity-title-4px-above-subtitle .r4m-next .plan__scroll > .head .head__title {
+  line-height: var(--ts-title-m-lh);
+  margin: 0;
+}
+html.opt-dc-proximity-title-4px-above-subtitle .r4m-next.r4m-next .plan__scroll > .head .head__sub {
+  margin-top: 4px;
+  line-height: 20px;
+  row-gap: 0;
+  min-height: 0;
+  align-items: center;
+}
+html.opt-dc-proximity-title-4px-above-subtitle .r4m-next .plan__scroll > .hint {
+  margin: 12px 0 0;
+}
+html.opt-dc-proximity-title-4px-above-subtitle .r4m-next .plan__scroll > .list {
+  margin-top: 12px;
+}
+html.opt-dc-proximity-title-4px-above-subtitle .r4m-next .row__home {
+  border-radius: 50%;
+  aspect-ratio: 1/1;
+}
+/* Numbered destination list: no rail, grey numbered circle 24px (design-check rule 40) */
+html.opt-dc-numbered-destination-list-no-rail .r4m-next .sheet__body {
+  counter-reset: stop;
+}
+html.opt-dc-numbered-destination-list-no-rail .r4m-next .sheet__body > .row--circuit {
+  counter-increment: stop;
+  gap: 12px;
+  padding: 12px 20px;
+  align-items: flex-start;
+}
+html.opt-dc-numbered-destination-list-no-rail .r4m-next .sheet__body > .row--circuit::before,
+html.opt-dc-numbered-destination-list-no-rail .r4m-next .sheet__body > .row--circuit::after {
+  display: none !important;
+}
+html.opt-dc-numbered-destination-list-no-rail .r4m-next .sheet__body > .row--circuit .row__gutter {
+  width: 24px;
+  flex: none;
+  align-items: flex-start;
+  justify-content: center;
+}
+html.opt-dc-numbered-destination-list-no-rail .r4m-next .sheet__body > .row--circuit .row__index {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  align-items: center;
+  justify-content: center;
+  display: flex;
+}
+html.opt-dc-numbered-destination-list-no-rail .r4m-next .sheet__body > .row--circuit .row__index:empty::after {
+  content: counter(stop);
+}
+/* Destination Assets: group gap 24, field gap 12, no extra margin on a group's own title (design-check rules 31, 36) */
+html.opt-dc-destination-assets-group-gap-24 .r4m-next section > h3.section:first-child {
+  margin-top: 0;
+}
+html.opt-dc-destination-assets-group-gap-24 .r4m-next .assets__body > .search + .assets__groups {
+  margin-top: var(--sp-field);
+}
+html.opt-dc-destination-assets-group-gap-24 .r4m-next .assets__groups {
+  gap: var(--sp-group);
+}
+html.opt-dc-destination-assets-group-gap-24 .r4m-next .assets__rows {
+  gap: var(--sp-field);
+}
+html.opt-dc-destination-assets-group-gap-24 .r4m-next .asset-row {
+  gap: 12px;
+}
+/* Barcode is an icon button, never a drawn barcode (design-check rule 42) */
+html.opt-dc-barcode-icon-button-never-drawn .r4m-next .detail__code .detail__barcode {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  box-sizing: border-box;
+  border: 1px solid var(--c-line-strong);
+  border-radius: 50%;
+  background: var(--c-surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%231e2b48' d='M2,6H4V18H2V6M5,6H6V18H5V6M7,6H10V18H7V6M11,6H12V18H11V6M14,6H16V18H14V6M17,6H20V18H17V6M21,6H22V18H21V6Z'/%3E%3C/svg%3E")
+    center/20px 20px no-repeat;
+  color: transparent;
+}
+html.opt-dc-barcode-icon-button-never-drawn .r4m-next .detail__code .detail__barcode > * {
+  display: none;
+}
+/* Side menu divider runs edge to edge of the panel (design-check rule 9) */
+html.opt-dc-side-menu-divider-runs-edge .r4m-next .md__panel > .md__rule {
+  margin: 8px -16px;
+}
+/* Utilization: stacked metric blocks (Pieces, Weight, Cube) sit 8px apart (design-check rule 31) */
+html.opt-dc-utilization-stacked-metric-blocks-sit .r4m-next .rr__body:has(> .ld) {
+  gap: 8px;
+}
+html.opt-dc-utilization-stacked-metric-blocks-sit .r4m-next.t-next .seg__item,
+html.opt-dc-utilization-stacked-metric-blocks-sit .r4m-next.t-next .seg__item--on,
+html.opt-dc-utilization-stacked-metric-blocks-sit .r4m-next.t-next .seg__item .seg__label {
+  font-size: var(--ts-body-strong-size);
+  font-weight: var(--ts-body-strong-weight);
+}
+/* Action icons: one tile colour and one icon colour for every action in a menu (design-check rule 45) */
+html.opt-dc-action-icons-tile-colour-icon .r4m-next .action.action--primary .action__icon {
+  background: var(--c-surface-2, #f0f3f9);
+  color: var(--c-text-1);
+}
+html.opt-dc-action-icons-tile-colour-icon .r4m-next .action.action--primary .action__icon svg {
+  color: var(--c-text-1);
+}
+/* More button is vertical dots (design-check rule 46: Icon.vue draws more_vert for `more`); Origin shares the time column of the rows (rule 47) */
+html.opt-dc-more-button-vertical-dots .r4m-next .dd-list > .origin {
+  padding-right: 48px;
+}
+/* Visit times: the same two right-aligned columns in every row and in the legend (design-check rule 49) */
+html.opt-dc-visit-times-same-two-right .r4m-next .tl__row {
+  grid-template-columns: 1fr 76px 84px;
+  column-gap: 8px;
+}
+html.opt-dc-visit-times-same-two-right .r4m-next .tl__row > b {
+  text-align: right;
+}
+html.opt-dc-visit-times-same-two-right .r4m-next .tl__legend {
+  display: grid;
+  grid-template-columns: 1fr 76px 84px;
+  column-gap: 8px;
+  align-items: start;
+  gap: 0 8px;
+}
+html.opt-dc-visit-times-same-two-right .r4m-next .tl__legend > span {
+  text-align: right;
+  line-height: var(--ts-caption-lh);
+}
+html.opt-dc-visit-times-same-two-right .r4m-next .tl__legend > span:nth-child(1) {
+  grid-column: 2;
+}
+html.opt-dc-visit-times-same-two-right .r4m-next .tl__legend > span:nth-child(2) {
+  grid-column: 3;
+}
+/* Scan match sheet header: eyebrow, title, subtitle on one left edge; no icon tile, no icons in the label or the value (design-check rules 50-51) */
+html.opt-dc-scan-match-sheet-header-eyebrow .r4m-next .sheet__asset {
+  display: block;
+  margin: 0;
+}
+html.opt-dc-scan-match-sheet-header-eyebrow .r4m-next .sheet__asset > .asset-icon {
+  display: none;
+}
+html.opt-dc-scan-match-sheet-header-eyebrow .r4m-next .sheet__asset-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+html.opt-dc-scan-match-sheet-header-eyebrow .r4m-next .sheet__asset-text .intent {
+  height: auto;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  gap: 0;
+  font-size: var(--ts-overline-size);
+  line-height: var(--ts-overline-lh);
+  font-weight: var(--ts-overline-weight);
+  letter-spacing: var(--ts-overline-ls);
+  text-transform: var(--ts-overline-tt);
+  color: var(--c-text-2);
+}
+html.opt-dc-scan-match-sheet-header-eyebrow .r4m-next .sheet__asset-text .intent svg {
+  display: none;
+}
+html.opt-dc-scan-match-sheet-header-eyebrow .r4m-next .sheet__asset-text .sheet__name {
+  margin: 0;
+  font-size: var(--ts-title-l-size);
+  line-height: var(--ts-title-l-lh);
+}
+html.opt-dc-scan-match-sheet-header-eyebrow .r4m-next .sheet__asset-text .sheet__type {
+  margin: 0;
+  line-height: var(--ts-body-lh);
+}
+html.opt-dc-scan-match-sheet-header-eyebrow .r4m-next .sheet__place {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--r-ui);
+}
+html.opt-dc-scan-match-sheet-header-eyebrow .r4m-next .sheet__place-label {
+  font-size: var(--ts-caption-size);
+  line-height: var(--ts-caption-lh);
+  font-weight: var(--ts-caption-weight);
+  color: var(--c-text-2);
+}
+html.opt-dc-scan-match-sheet-header-eyebrow .r4m-next .sheet__place-value {
+  font-size: var(--ts-title-m-size);
+  line-height: var(--ts-title-m-lh);
+  font-weight: var(--ts-title-m-weight);
+  gap: 0;
+}
+html.opt-dc-scan-match-sheet-header-eyebrow .r4m-next .sheet__place-value svg {
+  display: none;
+}
+html.opt-dc-scan-match-sheet-header-eyebrow .r4m-next .sheet > .banner + .sheet__asset {
+  margin-top: 16px;
+}
+html.opt-dc-scan-match-sheet-header-eyebrow .r4m-next .sheet > .sheet__asset + .sheet__body {
+  margin-top: 12px;
+}
+html.opt-dc-scan-match-sheet-header-eyebrow .r4m-next .sheet > .sheet__grabber {
+  margin-bottom: 16px;
+}
+html.opt-dc-scan-match-sheet-header-eyebrow .r4m-next .sheet > .sheet__h {
+  margin: 24px 0 8px;
+}
+/* Map toasts sit 8px above the bottom sheet, never over the middle of the map (design-check rule 53) */
+html.opt-dc-map-toasts-sit-8px-above .node[data-node='t-copied'] .mo-toast,
+html.opt-dc-map-toasts-sit-8px-above .node[data-node='e-saved'] .mo-toast {
+  top: auto !important;
+  bottom: 508px !important;
+}
+html.opt-dc-map-toasts-sit-8px-above .node[data-node='e-mapinfo'] .mo-toast {
+  display: none !important;
+}
+/* Dividers between rows of a group run edge to edge (design-check rule 9) */
+html.opt-dc-dividers-between-rows-group-run .r4m-next .group__card > .row:not(.row--circuit)::before {
+  left: 0 !important;
+  right: 0 !important;
+}
+html.opt-dc-dividers-between-rows-group-run .r4m-next .group__card .sp__seg::before,
+html.opt-dc-dividers-between-rows-group-run .r4m-next .group__card .cmp::before,
+html.opt-dc-dividers-between-rows-group-run .r4m-next .group .sp__seg::before,
+html.opt-dc-dividers-between-rows-group-run .r4m-next .group .cmp::before {
+  left: 0 !important;
+  right: 0 !important;
+}
+/* No bottom tab bar on any screen (design-check rule 54) */
+html.opt-dc-no-bottom-tab-bar-any .r4m-next nav.tb {
+  display: none !important;
+}
+/* Delivery codes: large, vertically centred, right-aligned at the end of the row (design-check rule 55) */
+html.opt-dc-delivery-codes-large-vertically-centred .r4m-next .row.code .row__value {
+  align-self: center;
+  flex: none;
+  width: 56px;
+  text-align: right;
+  font-size: var(--ts-mono-l-size);
+  line-height: var(--ts-mono-l-lh);
+  font-weight: var(--ts-mono-l-weight);
+  letter-spacing: var(--ts-mono-l-ls);
+  color: var(--c-text-1);
+}
+html.opt-dc-delivery-codes-large-vertically-centred .r4m-next .row.code .code__check:not(:has(*)) {
+  display: none;
+}
+html.opt-dc-delivery-codes-large-vertically-centred .r4m-next .tv,
+html.opt-dc-delivery-codes-large-vertically-centred .tv {
+  bottom: 0 !important;
+  height: auto !important;
+}
+/* Route cards in the lists lift off the page with a large soft shadow (design-check rule 30, exception) */
+html.opt-dc-route-cards-lists-lift-off .r4m-next .today__list > article.card,
+html.opt-dc-route-cards-lists-lift-off .r4m-next .rc__card {
+  box-shadow:
+    0 12px 32px rgba(30, 43, 72, 0.16),
+    0 2px 6px rgba(30, 43, 72, 0.06);
+}
+html.opt-dc-route-cards-lists-lift-off .r4m-next .ac__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+html.opt-dc-route-cards-lists-lift-off .r4m-next .ac__head .icon-btn,
+html.opt-dc-route-cards-lists-lift-off .r4m-next .rc__head .icon-btn {
+  border-radius: 50% !important;
+  aspect-ratio: 1/1;
+}
+/* Route header (classic view): icon row 12px above the title, title 4px above its subtitle, blocks 16px apart (design-check rules 36, 57) */
+html.opt-dc-route-header-icon-row-12px .r4m-next.r4m-next .head--classic {
+  gap: 16px;
+  padding-bottom: 16px;
+}
+html.opt-dc-route-header-icon-row-12px .r4m-next.r4m-next .head--classic .head__bar {
+  row-gap: 12px;
+}
+html.opt-dc-route-header-icon-row-12px .r4m-next.r4m-next .head--classic .head__title {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+html.opt-dc-route-header-icon-row-12px .r4m-next.r4m-next .head--classic .head__name {
+  margin: 0;
+  line-height: 24px;
+}
+html.opt-dc-route-header-icon-row-12px .r4m-next.r4m-next .head--classic .head__sub {
+  min-height: 0;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  line-height: 20px;
+}
+html.opt-dc-route-header-icon-row-12px .r4m-next.r4m-next .head--classic .head__progress {
+  gap: 8px;
+}
+/* Top row side gutter equals the content gutter, 20px on both sides (design-check rule 58) */
+html.opt-dc-top-row-side-gutter-equals .r4m-next.r4m-next .screen-header__back {
+  margin-left: 0;
+}
+html.opt-dc-top-row-side-gutter-equals .r4m-next.r4m-next .rc__head {
+  padding-left: 20px;
+  padding-right: 20px;
+}
+html.opt-dc-top-row-side-gutter-equals .r4m-next.r4m-next .scanner__top {
+  padding-left: 20px;
+  padding-right: 20px;
+}
+html.opt-dc-top-row-side-gutter-equals .r4m-next.r4m-next .sc__top {
+  padding-left: 20px;
+  padding-right: 20px;
+}
+html.opt-dc-top-row-side-gutter-equals .r4m-next.r4m-next .di__bar,
+html.opt-dc-top-row-side-gutter-equals .r4m-next.r4m-next .lc__float {
+  left: 20px;
+  right: 20px;
+}
+/* Divider inside a bottom dock runs across the whole sheet (design-check rule 9) */
+html.opt-dc-divider-inside-bottom-dock-runs .r4m-next .dock > .dock__row {
+  margin-left: -20px;
+  margin-right: -20px;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+html.opt-dc-divider-inside-bottom-dock-runs .r4m-next .no__sheet > .no__next {
+  margin-left: -20px;
+  margin-right: -20px;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+/* Action colour on primary/success buttons, the dock ETA, the done check and the scan frame badges. */
+html.opt-dc-action-colour-primary-success-buttons .r4m-next .btn--primary,
+html.opt-dc-action-colour-primary-success-buttons .r4m-next .btn--success {
+  color: var(--c-on-action, #fff) !important;
+}
+html.opt-dc-action-colour-primary-success-buttons .r4m-next .btn--success:not(:disabled) {
+  background: var(--c-action) !important;
+}
+html.opt-dc-action-colour-primary-success-buttons .r4m-next .dock:not(.dock--circuit) .dock__eta b {
+  color: var(--c-action) !important;
+}
+html.opt-dc-action-colour-primary-success-buttons .r4m-next .summary__check {
+  background: var(--c-action) !important;
+  color: var(--c-on-action) !important;
+  box-shadow:
+    0 0 0 12px color-mix(in srgb, var(--c-action) 18%, #fff),
+    0 0 0 26px color-mix(in srgb, var(--c-action) 9%, #fff),
+    var(--shadow-action) !important;
+}
+html.opt-dc-action-colour-primary-success-buttons .r4m-next .frame__badge {
+  background: var(--c-action) !important;
+  color: var(--c-on-action) !important;
+  box-shadow:
+    0 0 0 10px color-mix(in srgb, var(--c-action) 22%, transparent),
+    0 10px 30px #00000059 !important;
+}
+html.opt-dc-action-colour-primary-success-buttons .r4m-next .su__done-icon {
+  background: var(--c-action) !important;
+  color: var(--c-on-action) !important;
+}
+html.opt-dc-action-colour-primary-success-buttons .r4m-next .frame--match i {
+  border-color: var(--c-action) !important;
+}
+html.opt-dc-action-colour-primary-success-buttons .r4m-next .frame--matched {
+  --frame: var(--c-action);
+}
+/* Route End (New Route Settings): one tappable row with the value under the label and a chevron, the native select over it. */
+html.opt-dc-route-end-tappable-row-value .r4m-next .end > .end__label {
+  display: none;
+}
+html.opt-dc-route-end-tappable-row-value .r4m-next .end__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: 'l c' 'v c';
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 2px;
+  padding: 4px 0;
+  cursor: pointer;
+  color: var(--c-text-2);
+}
+html.opt-dc-route-end-tappable-row-value .r4m-next .end__rl {
+  grid-area: l;
+  font-family: var(--ts-body-l-family);
+  font-size: var(--ts-body-l-size);
+  font-weight: var(--ts-body-l-weight);
+  line-height: var(--ts-body-l-lh);
+  color: var(--c-text-1);
+}
+html.opt-dc-route-end-tappable-row-value .r4m-next .end__rv {
+  grid-area: v;
+  font-size: var(--ts-body-size);
+  line-height: var(--ts-body-lh);
+  font-weight: var(--ts-body-weight);
+  color: var(--c-text-2);
+}
+html.opt-dc-route-end-tappable-row-value .r4m-next .end__row > svg {
+  grid-area: c;
+  color: var(--c-text-2);
+}
+html.opt-dc-route-end-tappable-row-value .r4m-next .end__select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  font: inherit;
+}
+html.opt-dc-route-end-tappable-row-value .r4m-next .end__select:disabled {
+  cursor: default;
+}
+html.opt-dc-route-end-tappable-row-value .r4m-next .end--off .end__row {
+  opacity: 0.5;
+}
+/* Scan frame, problem state: the badge is red. */
+html.opt-dc-scan-frame-problem-state-badge .r4m-next .frame--problem .frame__badge {
+  background: var(--c-danger) !important;
+  color: #fff !important;
+  box-shadow:
+    0 0 0 10px color-mix(in srgb, var(--c-danger) 22%, transparent),
+    0 10px 30px #00000059 !important;
+}
+/* Action colour on the Arrived badge and the scan line; Control colour on switches, radios, checkboxes and progress cells. */
+html.opt-dc-action-colour-arrived-badge-scan .r4m-next .hero__badge--arrived {
+  background: color-mix(in srgb, var(--c-action) 25%, transparent) !important;
+  color: color-mix(in srgb, var(--c-action) 45%, #fff) !important;
+}
+html.opt-dc-action-colour-arrived-badge-scan .r4m-next .frame__laser {
+  background: var(--c-action) !important;
+  box-shadow:
+    0 0 12px 2px color-mix(in srgb, var(--c-action) 55%, transparent),
+    0 0 2px #fff !important;
+}
+html.opt-dc-action-colour-arrived-badge-scan .r4m-next .switch--on,
+html.opt-dc-action-colour-arrived-badge-scan .r4m-next .cells__cell--completed {
+  background: var(--c-control) !important;
+  color: var(--c-on-control) !important;
+}
+html.opt-dc-action-colour-arrived-badge-scan .r4m-next .radio--on,
+html.opt-dc-action-colour-arrived-badge-scan .r4m-next .checkbox--on {
+  background: var(--c-control) !important;
+  border-color: var(--c-control) !important;
+  color: var(--c-on-control) !important;
+}

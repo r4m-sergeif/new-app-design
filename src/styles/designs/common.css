@@ -1,0 +1,88 @@
+/* Design system overrides: all designs. Active while the phone root has .r4m-next.t-<design>. */
+.r4m-next {
+  --pro-caption: 700 12px/16px var(--font);
+}
+.r4m-next.is-dark .seg {
+  background: #ffffff14;
+}
+.r4m-next.is-dark .seg__thumb {
+  box-shadow: none;
+  background: #3a404b;
+}
+.r4m-next.is-dark .limit__sign {
+  color: #111316;
+}
+.r4m-next.is-dark .icon-btn {
+  border-color: var(--c-line-strong);
+  background: var(--c-surface-2);
+  color: var(--c-text-1);
+}
+.r4m-next.is-dark .seg__item--on {
+  color: var(--c-text-1);
+}
+.r4m-next
+  :is(
+    .seg__item,
+    .screen-header__back,
+    .field__clear,
+    .search__clear,
+    .chip,
+    .icon-btn,
+    .stepper__btn,
+    .row__more,
+    .search__tool,
+    .scanner__glass,
+    .sheet__link,
+    .rs__back,
+    .toast__action,
+    .au__show,
+    .au__link,
+    .lc__change,
+    .su__chip,
+    .btn--small,
+    .tabs__tab,
+    .rc__name,
+    .pills__item
+  ),
+.r4m-next :is(.pills .pill, .hx-pills .hx-pill, button.month) {
+  position: relative;
+}
+.r4m-next
+  :is(
+    .seg__item,
+    .screen-header__back,
+    .field__clear,
+    .search__clear,
+    .chip,
+    .icon-btn,
+    .pills .pill,
+    .hx-pills .hx-pill,
+    .pills__item,
+    button.month,
+    .stepper__btn,
+    .row__more,
+    .search__tool,
+    .scanner__glass,
+    .sheet__link,
+    .rs__back,
+    .toast__action,
+    .au__show,
+    .au__link,
+    .lc__change,
+    .su__chip,
+    .btn--small,
+    .tabs__tab,
+    .rc__name,
+    .switch,
+    .frame__expand,
+    .map__adjust,
+    .detail__shoot
+  ):after {
+  content: '';
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}

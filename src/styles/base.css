@@ -1,0 +1,152 @@
+/* Unconditional base styles and extra design tokens (always on). */
+/* Global base: box sizing, page background, legacy ink tokens. */
+:root {
+  -webkit-font-smoothing: antialiased;
+  font-family: -apple-system, system-ui, sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  background: #2b2d31;
+  margin: 0;
+}
+:root {
+  --ink-1: #000000de;
+  --ink-2: #0000008c;
+  --ink-3: #0000006b;
+  --surface: #fff;
+  --surface-2: #f5f6f7;
+  --cta: #82bd23;
+  --cta-ink: #fff;
+  --green: #37be5f;
+  --danger: #d64f4f;
+  --pin: #ff6400;
+  --font: 'Open Sans', -apple-system, system-ui, sans-serif;
+}
+/* Theme scale. The components read these; Typeface (Presets) writes the live values over them.
+ *  --r-xs … --r-xl      the radius scale (chips · small controls · buttons/fields · cards · sheets)
+ *  --ts-<style>-<prop>  the text styles: family, size, weight, lh (line height), ls (letter spacing), tt (text transform) */
+:root {
+  --r-xs: 4px;
+  --r-sm: 8px;
+  --r-md: 6px;
+  --r-lg: 8px;
+  --r-xl: 24px;
+  --shadow-lift: 0 12px 32px rgba(30, 43, 72, 0.16), 0 2px 6px rgba(30, 43, 72, 0.06);
+  --ts-display-family: "Open Sans", -apple-system, system-ui, sans-serif;
+  --ts-display-size: 32px;
+  --ts-display-weight: 700;
+  --ts-display-lh: 38px;
+  --ts-display-ls: -0.64px;
+  --ts-display-tt: none;
+  --ts-title-l-family: "Open Sans", -apple-system, system-ui, sans-serif;
+  --ts-title-l-size: 26px;
+  --ts-title-l-weight: 700;
+  --ts-title-l-lh: 32px;
+  --ts-title-l-ls: -0.52px;
+  --ts-title-l-tt: none;
+  --ts-title-m-family: "Open Sans", -apple-system, system-ui, sans-serif;
+  --ts-title-m-size: 20px;
+  --ts-title-m-weight: 700;
+  --ts-title-m-lh: 26px;
+  --ts-title-m-ls: -0.4px;
+  --ts-title-m-tt: none;
+  --ts-headline-family: "Open Sans", -apple-system, system-ui, sans-serif;
+  --ts-headline-size: 17px;
+  --ts-headline-weight: 700;
+  --ts-headline-lh: 24px;
+  --ts-headline-ls: normal;
+  --ts-headline-tt: none;
+  --ts-body-xl-family: "Open Sans", -apple-system, system-ui, sans-serif;
+  --ts-body-xl-size: 20px;
+  --ts-body-xl-weight: 700;
+  --ts-body-xl-lh: 26px;
+  --ts-body-xl-ls: normal;
+  --ts-body-xl-tt: none;
+  --ts-body-l-family: "Open Sans", -apple-system, system-ui, sans-serif;
+  --ts-body-l-size: 17px;
+  --ts-body-l-weight: 700;
+  --ts-body-l-lh: 24px;
+  --ts-body-l-ls: normal;
+  --ts-body-l-tt: none;
+  --ts-body-family: "Open Sans", -apple-system, system-ui, sans-serif;
+  --ts-body-size: 15px;
+  --ts-body-weight: 700;
+  --ts-body-lh: 21px;
+  --ts-body-ls: normal;
+  --ts-body-tt: none;
+  --ts-body-strong-family: "Open Sans", -apple-system, system-ui, sans-serif;
+  --ts-body-strong-size: 15px;
+  --ts-body-strong-weight: 600;
+  --ts-body-strong-lh: 21px;
+  --ts-body-strong-ls: normal;
+  --ts-body-strong-tt: none;
+  --ts-caption-family: "Open Sans", -apple-system, system-ui, sans-serif;
+  --ts-caption-size: 13px;
+  --ts-caption-weight: 700;
+  --ts-caption-lh: 18px;
+  --ts-caption-ls: normal;
+  --ts-caption-tt: none;
+  --ts-caption-strong-family: "Open Sans", -apple-system, system-ui, sans-serif;
+  --ts-caption-strong-size: 13px;
+  --ts-caption-strong-weight: 600;
+  --ts-caption-strong-lh: 18px;
+  --ts-caption-strong-ls: normal;
+  --ts-caption-strong-tt: none;
+  --ts-label-family: "Open Sans", -apple-system, system-ui, sans-serif;
+  --ts-label-size: 12px;
+  --ts-label-weight: 600;
+  --ts-label-lh: 16px;
+  --ts-label-ls: normal;
+  --ts-label-tt: none;
+  --ts-overline-family: "Open Sans", -apple-system, system-ui, sans-serif;
+  --ts-overline-size: 12px;
+  --ts-overline-weight: 600;
+  --ts-overline-lh: 16px;
+  --ts-overline-ls: 0.84px;
+  --ts-overline-tt: uppercase;
+  --ts-system-family: -apple-system, system-ui, sans-serif;
+  --ts-system-size: 17px;
+  --ts-system-weight: 600;
+  --ts-system-lh: 22px;
+  --ts-system-ls: normal;
+  --ts-system-tt: none;
+  --ts-mono-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ts-mono-size: 12px;
+  --ts-mono-weight: 400;
+  --ts-mono-lh: 16px;
+  --ts-mono-ls: normal;
+  --ts-mono-tt: none;
+  --ts-mono-l-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ts-mono-l-size: 17px;
+  --ts-mono-l-weight: 700;
+  --ts-mono-l-lh: 24px;
+  --ts-mono-l-ls: 0.68px;
+  --ts-mono-l-tt: none;
+}
+/* Control colour tokens (the Control role in Typeface → Presets → Colours). */
+.r4m-next {
+  --c-control: #80bf00;
+  --c-on-control: #ffffff;
+}
+/* Tokens added here are picked up by Typeface like the bundle's own (Styles → Color, and Presets → Colours):
+ *  --c-pressed   the colour of a pressed / selected row (was Primary Soft on the Start row and on the pressed search tool and back
+ *                button, Surface 2 on the other pressed rows). One colour now, one control.
+ *  --c-icon      the ink of icons in neutral tiles: dark grey, not the near-black text colour (an icon set with filled glyphs, MDI,
+ *                looked almost black next to the text).
+ *  --c-grp-*     the three destination groups: Drop-Off blue, To Pick Up grey, Done green. */
+.r4m-next.r4m-next {
+  --c-pressed: var(--c-primary-soft);
+  --c-icon: color-mix(in srgb, var(--c-text-1) 78%, var(--c-surface));
+  --c-grp-drop: var(--c-route);
+  --c-grp-pickup: var(--c-text-2);
+  --c-grp-done: var(--c-success);
+}
+:root {
+  --cv-ground: #eceef2;          /* neutral, slightly cool; not white, so white screens keep their edge */
+  --cv-dot: rgba(30, 43, 72, .07);   /* faint: a texture, not a pattern */
+  --cv-ink: #1e2b48;             /* titles: product navy */
+  --cv-ink-2: #5b6578;           /* screen names */
+  --cv-edge: #9aa3b2;            /* flow arrows */
+}

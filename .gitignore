@@ -1,2 +1,5 @@
 .DS_Store
 _backup/
+node_modules/
+dist/
+tools/decompile/warnings.txt

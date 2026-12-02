@@ -1,0 +1,25 @@
+/* Design system overrides: R4M Meridian. Active while the phone root has .r4m-next.t-meridian. */
+.r4m-next.t-meridian {
+  font-variant-numeric: tabular-nums;
+}
+.r4m-next.t-meridian .modal__cap {
+  font-size: var(--fs-caption);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--c-text-2);
+  font-weight: 500;
+  line-height: 16px;
+}
+.r4m-next.t-meridian .group__card .row {
+  min-height: 56px;
+}
+.r4m-next.t-meridian .reasons__row[aria-checked='true'] {
+  background: var(--c-primary-soft);
+}
+.r4m-next.t-meridian .reasons__row[aria-checked='true'] .row__label {
+  font-weight: 600;
+}
+.r4m-next.t-meridian .lg {
+  gap: 12px;
+  padding-right: 14px;
+}

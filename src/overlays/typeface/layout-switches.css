@@ -1,0 +1,37 @@
+/* ─── Switches in Typeface → Presets → Layout (classes on <html>, set by typeface.js) ─── */
+/* No outlines (default): surfaces lose the grey outline, controls get a quiet fill instead, so they still read on a white sheet. */
+html:not(.tf-outlines) .r4m-next :is(.group__card, .group, .list, .tasks__list, .am-group, .pk, .customer, .unload, .assets, .acct, .card, .later, .block,
+  .asset-row, .rc__cal, .ld, .steps, .apps, .metrics, .detail__card, .rc__card, .ac__plan, .rs__list, .sheet__place, .md__current, .md__plan, .tl, .mv,
+  .field-stack, .slide, .frame) { border-color: transparent; }
+/* Outlines on (default): cards and groups get a softer outline than the raw --c-line; fields, search and chips keep their normal outline in both modes. */
+html.tf-outlines .r4m-next :is(.group__card, .group, .list, .tasks__list, .am-group, .pk, .customer, .unload, .assets, .acct, .card, .later, .block,
+  .asset-row, .rc__cal, .ld, .steps, .apps, .metrics, .detail__card, .rc__card, .ac__plan, .rs__list, .sheet__place, .md__current, .md__plan, .tl, .mv,
+  .field-stack, .slide, .frame) { border-color: color-mix(in srgb, var(--c-line) 55%, transparent); }
+/* Buttons (Call, Share ETA, Arrived, three dots, tools) stay white with their own outline, as they were. */
+html:not(.tf-outlines) .r4m-next .field--error, html:not(.tf-outlines) .r4m-next .field.is-error { border-color: var(--c-danger); }
+/* Icon containers. On (default): the tinted tile with an 18px icon. Off: no tile, the icon is 24px, the row keeps its 12px gap. */
+html .r4m-next :is(.action__icon, .row__icon, .task__icon, .unload__icon, .steps__icon, .place__pin) > svg { width: 18px; height: 18px; }
+html.tf-icon-bare .r4m-next :is(.action__icon, .row__icon, .task__icon, .unload__icon, .steps__icon, .place__pin, .place__add, .rs__start, .asset-icon) {
+  background: none !important; box-shadow: none !important; border-color: transparent !important; width: 24px; height: 24px; min-width: 24px; }
+html.tf-icon-bare .r4m-next :is(.action__icon, .row__icon, .task__icon, .unload__icon, .steps__icon, .place__pin, .place__add, .rs__start, .asset-icon) > svg { width: 24px; height: 24px; }
+/* every icon button and tool shows a 24px icon in bare mode (Add Address mic / camera, map tools, more dots, header buttons) */
+html.tf-icon-bare .r4m-next :is(.icon-btn, .tool, .bar__more, .row__more, .addr__btn, .search__tool, .card__more, .stepper__btn, .detail__shoot) > svg { width: 24px; height: 24px; }
+/* ...and every other icon in a row, field, button, search bar or label (Alias, Phone, Use Current Location, Plan the Route, Add Destination, drag handles ...).
+ * Not touched: icons inside small badges, tags, chips, counters, checkboxes, clear buttons and the map. */
+html.tf-icon-bare .r4m-next svg.icon:not(.tag svg, .head__badge svg, .row__home svg, .row__index svg, .checkbox svg, .field__clear svg, .search__clear svg,
+  .asset-icon__check svg, .rm__svg svg, .status svg, .chip svg, .pill svg, .badge svg, .origin__index svg, .next__index svg, .map__adjust svg,
+  .section__icon svg, .seg svg, .radio svg, .switch svg, .section__count svg, .intent svg, .next__chip svg, .banner__icon svg, .cf__icon svg, .app__logo svg,
+  .summary__check svg, .frame__badge svg, .vo__mic svg, .su__done-icon svg, .rs__back svg) { width: 24px; height: 24px; }
+html.tf-icon-bare .r4m-next :is(.row__grip, .row__lead--lock) > svg { width: 24px; height: 24px; }
+/* Notices (.notice: banners, the End Route warning, destination notes), independent of the card outlines; each sets its --tone.
+ * Outline: an inset 1px line in the notice's tone. Left edge: a 4px stripe painted as a background layer, so the notice's
+ * rounded corners clip its outer side while the inner side stays straight; neither moves the content. */
+html.tf-notice-outline .r4m-next .notice { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 35%, transparent); }
+html.tf-notice-edge .r4m-next .notice {
+  background-image: linear-gradient(var(--tone), var(--tone));
+  background-size: 4px 100%;
+  background-position: left top;
+  background-repeat: no-repeat;
+}
+/* Components panel on the board (the design-system kit to the left of the screens): hidden for the demo with the eye button next to the gear. */
+html.tf-hide-kit .board .kithead, html.tf-hide-kit .board .kitbody, html.tf-hide-kit .board .vline { display: none; }
