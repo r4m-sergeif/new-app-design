@@ -145,7 +145,7 @@ body {
 }
 :root {
   --cv-ground: #eceef2;          /* neutral, slightly cool; not white, so white screens keep their edge */
-  --cv-dot: rgba(30, 43, 72, .07);   /* faint: a texture, not a pattern */
+  --cv-dot: rgba(30, 43, 72, .09);   /* faint: a texture, not a pattern */
   --cv-ink: #1e2b48;             /* titles: product navy */
   --cv-ink-2: #5b6578;           /* screen names */
   --cv-edge: #9aa3b2;            /* flow arrows */

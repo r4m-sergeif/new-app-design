@@ -2,7 +2,7 @@
 /* Ground */
 html.opt-board-ground .board.board {
   background-color: var(--cv-ground);
-  background-image: radial-gradient(circle at center, var(--cv-dot) 0.75px, transparent 1.25px);
+  background-image: radial-gradient(circle at center, var(--cv-dot) 1px, transparent 1.5px);
   background-size: 32px 32px;            /* canvas.js updates size / position while panning */
 }
 /* Board titles: no screen counter, navy ink */

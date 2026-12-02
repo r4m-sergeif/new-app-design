@@ -2,4 +2,5 @@
 _backup/
 node_modules/
 dist/
+dist-single/
 tools/decompile/warnings.txt

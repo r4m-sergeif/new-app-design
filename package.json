@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:single": "vite build --mode single && node tools/inline-single.mjs",
     "preview": "vite preview",
     "typecheck": "vue-tsc --noEmit"
   },

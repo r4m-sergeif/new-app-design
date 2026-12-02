@@ -10,7 +10,19 @@ const root = fileURLToPath(new URL('.', import.meta.url))
    Keeping them makes patches/patches.css and the overlays keep working unchanged. */
 const scopeIds: Record<string, string> = JSON.parse(readFileSync(new URL('./src/scope-ids.json', import.meta.url), 'utf8'))
 
-export default defineConfig({
+/* `vite build --mode single` (npm run build:single): one self-contained HTML page. Every image and font becomes a
+   data: URI, the CSS and the JS are one file each, and tools/inline-single.mjs puts both into the page. */
+export default defineConfig(({ mode }) => ({
+  build:
+    mode === 'single'
+      ? {
+          outDir: 'dist-single',
+          assetsInlineLimit: () => true,
+          cssCodeSplit: false,
+          modulePreload: false,
+          rolldownOptions: { output: { inlineDynamicImports: true } },
+        }
+      : {},
   plugins: [
     vue({
       features: {
@@ -26,4 +38,4 @@ export default defineConfig({
     strictPort: true,
     watch: process.env.VITE_POLL === '1' ? { usePolling: true, interval: 300 } : undefined,
   },
-})
+}))

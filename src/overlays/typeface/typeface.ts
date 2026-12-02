@@ -562,8 +562,8 @@ export function startTypeface(): void {
   const BOARD_DEF = '#eceef2';
   const boardCSS = () => {
     const c = TH().bd; if (!c) return '';
-    const dot = lum(c) > .5 ? 'rgba(30,43,72,.07)' : 'rgba(255,255,255,.07)';
-    let o = 'html .board.board{background-color:' + c + ' !important;background-image:radial-gradient(circle,' + dot + ' 0.75px,rgba(0,0,0,0) 1.25px) !important}\n';
+    const dot = lum(c) > .5 ? 'rgba(30,43,72,.09)' : 'rgba(255,255,255,.12)';
+    let o = 'html .board.board{background-color:' + c + ' !important;background-image:radial-gradient(circle,' + dot + ' 1px,rgba(0,0,0,0) 1.5px) !important}\n';
     if (lum(c) <= .5) {   // dark board: the titles and labels that hang on it (not inside a screen) turn light
       const ink = '#f1f4f9', soft = mix(ink, c, .32), faint = mix(ink, c, .5);
       o += 'html .board .flowhead__name.flowhead__name,html .board .kithead__name.kithead__name{color:' + ink + ' !important}\n' +
