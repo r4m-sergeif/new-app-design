@@ -361,9 +361,9 @@ html.opt-fix-danger-actions-keep-their-red .r4m-next .action.action--danger .act
 /* The pressed colour wins over a token that Typeface may have bound to the row's own background (data-tf-bg), so changing it always shows. */
 html.opt-fix-pressed-colour-wins-over-token .row--start.row--start { background: var(--c-pressed) !important; }
 html.opt-fix-pressed-colour-wins-over-token .search__tool.search__tool:active, html.opt-fix-pressed-colour-wins-over-token .screen-header__back.screen-header__back:active, html.opt-fix-pressed-colour-wins-over-token .row--link.row--link:active, html.opt-fix-pressed-colour-wins-over-token .place.place:active, html.opt-fix-pressed-colour-wins-over-token .md__item.md__item:active, html.opt-fix-pressed-colour-wins-over-token .action.action:active, html.opt-fix-pressed-colour-wins-over-token .lh__back.lh__back:active, html.opt-fix-pressed-colour-wins-over-token .pk__row.pk__row:active { background: var(--c-pressed) !important; }
-/* Buttons that had their own fill keep it when outlines are off: the dark translucent icon buttons in the hero header (Destination Card:
- * back and map, like "Current destination"), and the green call button in the customer card. */
-html.opt-fix-buttons-that-had-their-own .r4m-next .hero__bar > .icon-btn.icon-btn { background-color: rgb(15 23 41 / 40%) !important; }
+/* Buttons that had their own fill keep it when outlines are off: the round icon buttons in the hero header are white on every photo header
+ * (same as Destination Info), and the green call button in the customer card. */
+html.opt-fix-buttons-that-had-their-own .r4m-next .hero__bar > .icon-btn.icon-btn { background-color: var(--c-surface) !important; color: var(--c-text-1) !important; }
 html.opt-fix-buttons-that-had-their-own .r4m-next .customer > .icon-btn.icon-btn { background-color: var(--c-success-soft) !important; }
 /* Destination List / Edit Route, top part: menu, route menu, map tools and the Map tips ("i") button use the dark grey icon ink;
  */

@@ -270,6 +270,7 @@ const totalPieces = demoDestinations.reduce((sum, destination) => sum + destinat
   border: var(--card-border);
   border-radius: var(--r-card);
   background: var(--c-surface);
+  box-shadow: var(--shadow-card);
   overflow: hidden;
 }
 .prog {

@@ -7,6 +7,14 @@ html:not(.tf-outlines) .r4m-next :is(.group__card, .group, .list, .tasks__list, 
 html.tf-outlines .r4m-next :is(.group__card, .group, .list, .tasks__list, .am-group, .pk, .customer, .unload, .assets, .acct, .card, .later, .block,
   .asset-row, .rc__cal, .ld, .steps, .apps, .metrics, .detail__card, .rc__card, .ac__plan, .rs__list, .sheet__place, .md__current, .md__plan, .tl, .mv,
   .field-stack, .slide, .frame) { border-color: color-mix(in srgb, var(--c-line) 55%, transparent); }
+/* White ground (bottom sheets): groups sit on white, so they get a visible outline instead of a shadow (the shadow is for white cards on a grey ground), whatever the Soft outlines switch says. */
+:root .r4m-next :is(.modal__sheet, .sheet--ui) :is(.group__card, .group, .list, .tasks__list, .am-group, .pk, .customer, .unload, .assets, .acct, .card, .later, .block,
+  .asset-row, .rc__cal, .ld, .steps, .apps, .metrics, .detail__card, .rc__card, .ac__plan, .rs__list, .sheet__place, .md__current, .md__plan, .tl, .mv,
+  .field-stack, .slide, .frame) { border-color: var(--c-line-strong); }
+/* Destination Details is a white-ground screen (screen-fixes: destination-details-destinations-list-white): same rule, outline instead of shadow. */
+html.opt-fix-destination-details-destinations-list-white:root .node[data-node="destination-detail"] .r4m-next .sheet :is(.group__card, .group, .list, .tasks__list, .am-group, .pk, .customer, .unload, .assets, .acct, .card, .later, .block,
+  .asset-row, .rc__cal, .ld, .steps, .apps, .metrics, .detail__card, .rc__card, .ac__plan, .rs__list, .sheet__place, .md__current, .md__plan, .tl, .mv,
+  .field-stack, .slide, .frame) { border-color: var(--c-line-strong); box-shadow: none; }
 /* Buttons (Call, Share ETA, Arrived, three dots, tools) stay white with their own outline, as they were. */
 html:not(.tf-outlines) .r4m-next .field--error, html:not(.tf-outlines) .r4m-next .field.is-error { border-color: var(--c-danger); }
 /* Icon containers. On (default): the tinted tile with an 18px icon. Off: no tile, the icon is 24px, the row keeps its 12px gap. */

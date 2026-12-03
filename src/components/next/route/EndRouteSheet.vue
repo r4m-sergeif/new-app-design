@@ -73,7 +73,7 @@ const hiddenCount = computed(() => remaining.value.length - shownRemaining.value
 }
 .warn {
   --tone: var(--c-warning);
-  margin-top: var(--sp-gap);
+  margin-top: 12px;
   border-radius: var(--r-card);
   background: var(--c-warning-soft);
   color: var(--c-text-1);

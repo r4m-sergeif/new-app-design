@@ -21,6 +21,7 @@ defineProps<{
   border: var(--card-border);
   border-radius: var(--r-card);
   background: var(--c-surface);
+  box-shadow: var(--shadow-card);
   margin: 0;
   display: grid;
   overflow: hidden;

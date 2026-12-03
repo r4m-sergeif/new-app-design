@@ -11,7 +11,7 @@ withDefaults(
 </script>
 
 <template>
-  <section class="sheet" :style="height ? { height: `${height}px` } : undefined">
+  <section class="sheet sheet--ui" :style="height ? { height: `${height}px` } : undefined">
     <div v-if="grabber" class="sheet__grabber"></div>
     <div class="sheet__body">
       <slot />
@@ -34,6 +34,13 @@ withDefaults(
   bottom: 0;
   left: 0;
   right: 0;
+}
+/* White ground: groups inside a sheet get a visible outline instead of a shadow; the shadow is for white cards on a grey ground.
+   Applied to descendants with !important because the Typeface overlay forces tokens on every element
+   (:root + 4x .r4m-next), so this selector has to outweigh it. */
+:root .r4m-next.r4m-next.r4m-next.r4m-next .sheet :deep(*) {
+  --shadow-card: none !important;
+  --card-border: 1px solid var(--c-line-strong) !important;
 }
 .sheet__grabber {
   background: var(--c-line-strong);

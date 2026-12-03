@@ -174,7 +174,7 @@ export const OPTIONS: OptionDef[] = [
   {
     id: 'dc-route-cards-lists-lift-off',
     source: 'Design check',
-    default: true,
+    default: false,
     label: 'Route cards in the lists lift off the page with a large soft shadow',
     description:
       'Route cards in the lists lift off the page with a large soft shadow (design-check rule 30, exception)',

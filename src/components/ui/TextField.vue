@@ -92,7 +92,8 @@ const model = defineModel<string>({
   padding: 0;
 }
 .field__input::placeholder {
-  color: var(--c-text-3);
+  /* lighter than the label (--c-text-2) so a hint never reads as a value or a caption */
+  color: color-mix(in srgb, var(--c-text-3) 62%, var(--c-surface));
 }
 .field__clear {
   color: #fff;

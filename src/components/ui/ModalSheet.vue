@@ -63,6 +63,13 @@ defineEmits<{ close: [] }>()
   display: flex;
   position: relative;
 }
+/* White ground: groups inside a sheet get a visible outline instead of a shadow; the shadow is for white cards on a grey ground.
+   Applied to descendants with !important because the Typeface overlay forces tokens on every element
+   (:root + 4x .r4m-next), so this selector has to outweigh it. */
+:root .r4m-next.r4m-next.r4m-next.r4m-next .modal__sheet :deep(*) {
+  --shadow-card: none !important;
+  --card-border: 1px solid var(--c-line-strong) !important;
+}
 .modal__sheet--tall {
   height: 88%;
 }

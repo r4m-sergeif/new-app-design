@@ -250,6 +250,7 @@ const toggleUseCase = (useCase: string) =>
   border: var(--card-border);
   border-radius: var(--r-card);
   background: var(--c-surface);
+  box-shadow: var(--shadow-card);
   font: inherit;
   font-size: var(--fs-body);
   line-height: var(--lh-body);

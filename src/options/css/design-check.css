@@ -412,9 +412,7 @@ html.opt-dc-delivery-codes-large-vertically-centred .tv {
 /* Route cards in the lists lift off the page with a large soft shadow (design-check rule 30, exception) */
 html.opt-dc-route-cards-lists-lift-off .r4m-next .today__list > article.card,
 html.opt-dc-route-cards-lists-lift-off .r4m-next .rc__card {
-  box-shadow:
-    0 12px 32px rgba(30, 43, 72, 0.16),
-    0 2px 6px rgba(30, 43, 72, 0.06);
+  box-shadow: var(--shadow-card); /* one card shadow everywhere (design-check rule 30): the former lift-off exception is retired */
 }
 html.opt-dc-route-cards-lists-lift-off .r4m-next .ac__head {
   display: flex;

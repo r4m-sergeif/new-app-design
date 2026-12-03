@@ -267,6 +267,7 @@ const onPrimaryAction = () => (routeState.value === `planned` ? session?.actions
   border: var(--card-border);
   border-radius: var(--r-card);
   background: var(--c-surface);
+  box-shadow: var(--shadow-card);
   overflow: hidden;
 }
 .rc__top {
@@ -356,6 +357,7 @@ const onPrimaryAction = () => (routeState.value === `planned` ? session?.actions
   border: var(--card-border);
   border-radius: var(--r-card);
   background: var(--c-surface);
+  box-shadow: var(--shadow-card);
   align-items: center;
   gap: 14px;
   display: flex;

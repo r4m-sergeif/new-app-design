@@ -53,11 +53,10 @@ defineProps<{
   position: absolute;
 }
 .hero__bar :deep(.icon-btn) {
-  color: #fff;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  background: #0f172966;
-  border-color: #ffffff2e;
+  color: var(--c-text-1);
+  background: var(--c-surface);
+  border: none;
+  box-shadow: var(--shadow-float);
 }
 .hero__step {
   font-variant-numeric: tabular-nums;
